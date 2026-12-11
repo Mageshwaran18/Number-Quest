@@ -1,0 +1,1499 @@
+/*
+ * Number Quest: Sumi Ink theme, three-panel layout.
+ *
+ * The page is built to the viewport: header on top, then
+ *   [ 1 Play ][ 2 Hints   ]
+ *   [        ][ 3 History ]
+ * Nothing scrolls. Content that could grow (game history, event log) is
+ * paged instead. On small screens the panels become tabs.
+ * Contrast ratios for every text pairing are listed in docs/ui-design.md.
+ */
+:root {
+  /* Palette from the UI brief */
+  --paper: #f5f3ee; /* page background */
+  --ink: #252b2d; /* headings, body text, primary buttons */
+  --stone: #9b9c98; /* non-text only: used dots, input borders (2.5:1 on paper, too light for text) */
+  --vermilion: #b44c46; /* highlights, focus, errors */
+  --sand: #d8d1c5; /* borders, secondary backgrounds */
+  --white: #ffffff; /* cards, inputs */
+
+  /* Derived tones (needed to keep text readable; see docs/ui-design.md) */
+  --ink-soft: #5e615e; /* secondary text: 6.3:1 on white, 5.7:1 on paper */
+  --ink-hover: #3a4245;
+  --ink-pressed: #161a1b;
+  --sand-soft: #ebe6dd;
+  --vermilion-dark: #9a3d38;
+  --vermilion-tint: #faf1ef;
+  --moss: #3d6b4f; /* success: 6.2:1 on white */
+  --moss-dark: #2f5a40;
+  --moss-tint: #eef3ee;
+
+  --radius-card: 14px;
+  --radius-button: 10px;
+  --radius-small: 8px;
+  --shadow: 0 1px 2px rgba(37, 43, 45, 0.05), 0 4px 16px rgba(37, 43, 45, 0.05);
+  --motion: 200ms ease;
+  --tap: 2.75rem; /* 44px touch targets */
+  --gap: 1rem; /* space between panels */
+  --pad: 1.5rem; /* inside panels */
+  --layout-width: 90rem;
+
+  /* Segoe UI Symbol keeps arrows like ↑ as plain ink glyphs instead of colour emoji on Windows. */
+  font-family: Inter, 'Segoe UI', 'Segoe UI Symbol', Arial, sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/*
+ * The body is exactly one viewport tall. Overflow is deliberately NOT hidden:
+ * if a screen is ever too small for the content, the browser can still scroll
+ * rather than cut controls off. Tests check that this never happens at the
+ * supported sizes.
+ */
+body {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Header (unchanged content and arrangement; only its width matches the layout)
+ * ------------------------------------------------------------------------- */
+
+.site-header {
+  flex: none;
+  border-bottom: 1px solid var(--sand);
+  background: var(--paper);
+}
+
+.site-header-inner {
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  flex-wrap: wrap;
+}
+
+.site-header h1 {
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+}
+
+.player-chip {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sand);
+  border-radius: 999px;
+  background: var(--white);
+}
+
+.player-chip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.player-chip:empty {
+  display: none;
+}
+
+.header-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--sand);
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 2px;
+  padding: 0.6rem 0.25rem;
+  border-radius: var(--radius-small);
+  transition: text-decoration-color var(--motion);
+}
+
+.header-link:hover {
+  text-decoration-color: var(--vermilion);
+}
+
+/* ---------------------------------------------------------------------------
+ * Page grid: the three sections from the layout drawing
+ * ------------------------------------------------------------------------- */
+
+.page {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: var(--gap) 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  /* Drawing: play area slightly wider on the left; hints above history on the right (about 60/40). */
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  /* The hints row never goes below its content, so hint results can never overflow it. */
+  grid-template-rows: minmax(auto, 3fr) minmax(0, 2fr);
+  grid-template-areas:
+    'play hints'
+    'play history';
+  gap: var(--gap);
+}
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--pad);
+  min-width: 0;
+  animation: rise 220ms ease both;
+}
+
+.panel-play {
+  grid-area: play;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* Centre the round in tall windows; "safe" falls back to the top if space is short. */
+  justify-content: safe center;
+}
+
+.panel-hints {
+  grid-area: hints;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  container-type: inline-size;
+  container-name: hints;
+}
+
+.panel-history {
+  grid-area: history;
+  min-height: 0;
+  container-type: inline-size;
+  container-name: history;
+}
+
+.panel-tabs {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Type
+ * ------------------------------------------------------------------------- */
+
+.card-title {
+  font-size: 1.75rem; /* 28px main heading */
+}
+
+.section-title {
+  font-size: 1.25rem; /* 20px section heading */
+}
+
+.section-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.lead {
+  color: var(--ink-soft);
+}
+
+.hint-text {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.loading {
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------- */
+
+.button {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  min-height: var(--tap);
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-button);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--motion),
+    border-color var(--motion),
+    color var(--motion),
+    transform var(--motion),
+    box-shadow var(--motion);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button-primary {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--ink-hover);
+  box-shadow: 0 2px 8px rgba(37, 43, 45, 0.18);
+}
+
+.button-primary:active:not(:disabled) {
+  background: var(--ink-pressed);
+  box-shadow: none;
+}
+
+.button-secondary {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--sand);
+}
+
+.button-secondary:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.button-secondary:active:not(:disabled) {
+  background: var(--sand-soft);
+}
+
+.button-quiet {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+  padding: 0.55rem 1.1rem;
+}
+
+.button-quiet:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.button-text {
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 0.5rem 0.6rem;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-color: var(--sand);
+  text-underline-offset: 0.25em;
+}
+
+.button-text:hover:not(:disabled) {
+  color: var(--ink);
+  text-decoration-color: var(--vermilion);
+}
+
+.button-small {
+  font-size: 0.875rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.button-large {
+  font-size: 1.0625rem;
+  padding: 0.8rem 1.6rem;
+}
+
+/* Disabled: dimmed and flat; the text nearby says why (hint state, result, disabled input). */
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+.button-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Inputs
+ * ------------------------------------------------------------------------- */
+
+.field-label {
+  display: block;
+  font-weight: 600;
+}
+
+.text-input,
+.guess-input {
+  font: inherit;
+  color: var(--ink);
+  background: var(--white);
+  border: 1.5px solid var(--stone);
+  border-radius: var(--radius-button);
+  min-height: var(--tap);
+  transition:
+    border-color var(--motion),
+    box-shadow var(--motion);
+}
+
+.text-input {
+  width: 100%;
+  max-width: 22rem;
+  font-size: 1.0625rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.text-input:hover,
+.guess-input:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+}
+
+.text-input:focus,
+.guess-input:focus {
+  border-color: var(--ink);
+}
+
+.text-input[aria-invalid='true'],
+.guess-input[aria-invalid='true'] {
+  border-color: var(--vermilion);
+}
+
+.guess-input:disabled {
+  background: var(--sand-soft);
+  color: var(--ink-soft);
+  border-color: var(--sand);
+  cursor: not-allowed;
+}
+
+.notice {
+  color: var(--vermilion-dark);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.notice:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Section 1: welcome
+ * ------------------------------------------------------------------------- */
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.welcome .section-label {
+  margin-top: 0.4rem;
+}
+
+.rules {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.rules li + li {
+  margin-top: 0.25rem;
+}
+
+.rules li::marker {
+  color: var(--stone);
+}
+
+.player-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sand);
+}
+
+.player-form .button-row {
+  margin-top: 0.35rem;
+}
+
+.player-prompt {
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--vermilion);
+  background: var(--paper);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+}
+
+.player-prompt:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Section 1: the round
+ * ------------------------------------------------------------------------- */
+
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+}
+
+.game > .lead {
+  margin-top: -0.6rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin: 0;
+  width: 100%;
+}
+
+.stat {
+  background: var(--paper);
+  border-radius: var(--radius-button);
+  padding: 0.55rem 0.6rem;
+  text-align: center;
+  min-width: 0;
+}
+
+.stat dt {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-of {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.attempt-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+
+.dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  transition:
+    background-color var(--motion),
+    border-color var(--motion),
+    transform var(--motion);
+}
+
+.dot-used {
+  background: transparent;
+  border-color: var(--stone);
+  transform: scale(0.85);
+}
+
+.feedback {
+  font-size: 1.125rem;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-button);
+  width: 100%;
+  max-width: 32rem;
+  background: var(--paper);
+}
+
+.feedback:empty {
+  display: none;
+}
+
+.feedback[data-tone='success'] {
+  background: var(--moss-tint);
+  color: var(--moss-dark);
+}
+
+.feedback[data-tone='danger'] {
+  background: var(--vermilion-tint);
+  color: var(--vermilion-dark);
+}
+
+.guess-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+/* The input and Submit sit side by side: the most prominent controls on the page. */
+.guess-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.guess-input {
+  width: 7.5rem;
+  font-size: 2.25rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 0.2rem 0.5rem;
+  border-width: 2px;
+  border-radius: var(--radius-card);
+}
+
+/* When the round is over the result takes the guess form's place (the form is
+   disabled by then), so the play panel never grows past the viewport. */
+.game[data-status='won'] .guess-form,
+.game[data-status='lost'] .guess-form {
+  display: none;
+}
+
+/* The result heading says the same as the last feedback line, so the line is
+   dropped once the round ends. The result section takes focus and is announced. */
+.game[data-status='won'] .feedback,
+.game[data-status='lost'] .feedback {
+  display: none;
+}
+
+.guesses {
+  width: 100%;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--sand);
+}
+
+.guesses-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: var(--tap);
+}
+
+.guesses-head .button-text {
+  position: absolute;
+  right: 0;
+}
+
+.guesses .hint-text {
+  margin-top: 0.1rem;
+}
+
+.guess-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.guess-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 5.75rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-button);
+  background: var(--white);
+  animation: rise 200ms ease both;
+}
+
+.guess-attempt {
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.guess-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.guess-feedback {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.guess-badge[data-feedback='correct'] {
+  border-color: var(--moss);
+  background: var(--moss-tint);
+}
+
+.guess-badge[data-feedback='correct'] .guess-feedback {
+  color: var(--moss-dark);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+ * Section 1: result (replaces the guess form when the round ends)
+ * ------------------------------------------------------------------------- */
+
+.result {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  animation: rise 220ms ease both;
+}
+
+/* Focus moves here by script so screen readers announce the result. It is not
+   interactive, so it draws no ring (the Play Again button does). */
+.result:focus,
+.result:focus-visible {
+  outline: none;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.result-title {
+  font-size: 1.5rem;
+}
+
+.result-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--ink-soft);
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.result-mark::before {
+  content: '–';
+}
+
+.result[data-outcome='won'] .result-mark {
+  border-color: var(--moss);
+  color: var(--moss);
+  animation: stamp 220ms ease-out both;
+}
+
+.result[data-outcome='won'] .result-mark::before {
+  content: '✓';
+}
+
+.result[data-outcome='won'] .result-title {
+  color: var(--moss-dark);
+}
+
+.result-details {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.result-details div {
+  background: var(--paper);
+  border-radius: var(--radius-button);
+  padding: 0.35rem 0.9rem;
+}
+
+.result-details dt {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.result-details dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * Section 2: hints
+ * ------------------------------------------------------------------------- */
+
+.hints > .hint-text {
+  margin: 0.15rem 0 0.75rem;
+}
+
+.hint-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+/* Wide hint panel: three cards side by side. Narrow: one compact row per hint. */
+@container hints (min-width: 34rem) {
+  .hint-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+.hint-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-button);
+  padding: 0.85rem 1rem;
+  transition:
+    border-color var(--motion),
+    background-color var(--motion);
+}
+
+.hint-card[data-state='available']:hover {
+  border-color: var(--stone);
+}
+
+.hint-card[data-state='used'] {
+  background: var(--paper);
+}
+
+.hint-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hint-title {
+  font-size: 1rem;
+}
+
+.hint-state {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.hint-card[data-state='available'] .hint-state {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hint-description {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  flex-grow: 1;
+}
+
+/* Two lines are always reserved, so a result appearing never changes the card's height. */
+.hint-result {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  min-height: 2.6em;
+  padding-left: 0.6rem;
+  border-left: 3px solid transparent;
+  display: flex;
+  align-items: center;
+}
+
+.hint-card[data-state='used'] .hint-result {
+  border-left-color: var(--vermilion);
+  animation: reveal 200ms ease both;
+}
+
+.hint-button {
+  width: 100%;
+}
+
+/* Narrow hint panel (tablet, phone tab): name, state and button in one row. */
+@container hints (max-width: 33.99rem) {
+  .hint-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head button'
+      'desc button'
+      'result result';
+    column-gap: 0.75rem;
+    row-gap: 0.2rem;
+    padding: 0.7rem 0.9rem;
+  }
+
+  .hint-head {
+    grid-area: head;
+  }
+
+  .hint-description {
+    grid-area: desc;
+  }
+
+  .hint-result {
+    grid-area: result;
+    min-height: 1.6em;
+  }
+
+  .hint-button {
+    grid-area: button;
+    width: auto;
+    align-self: center;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Section 3: My Game History
+ * ------------------------------------------------------------------------- */
+
+.panel-history {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.my-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+}
+
+.my-history:focus,
+.my-history:focus-visible {
+  outline: none;
+}
+
+.my-history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+}
+
+.history-stats {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Compact tiles: value and label on one line. */
+.history-stats .stat {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.history-stats .stat dd {
+  font-size: 1.125rem;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pager-status {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  min-width: 4.5rem;
+  text-align: center;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+}
+
+.history-table th,
+.history-table td {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--sand);
+}
+
+.history-table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.history-table tbody tr {
+  transition: background-color var(--motion);
+}
+
+.history-table tbody tr:hover {
+  background: var(--paper);
+}
+
+.history-table td.result-win {
+  color: var(--moss);
+  font-weight: 600;
+}
+
+.history-table td.result-loss {
+  color: var(--vermilion-dark);
+  font-weight: 600;
+}
+
+/* Narrow history panel: each game is a compact two-line block with labels. */
+@container history (max-width: 30rem) {
+  .history-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+  }
+}
+
+@container history (max-width: 48rem) {
+  .history-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .history-table,
+  .history-table tbody {
+    display: block;
+  }
+
+  .history-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.9rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .history-table td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .history-table td::before {
+    content: attr(data-label) ' ';
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+  }
+
+  /* Result first and unlabelled; the date moves to the end of the block. */
+  .history-table td:nth-child(2) {
+    order: -1;
+  }
+
+  .history-table td:nth-child(1),
+  .history-table td:nth-child(2) {
+    font-weight: 600;
+  }
+
+  .history-table td:nth-child(1) {
+    order: 9;
+    flex-basis: 100%;
+    font-weight: 400;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .history-table td:nth-child(1)::before,
+  .history-table td:nth-child(2)::before {
+    content: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Event log dialog
+ * ------------------------------------------------------------------------- */
+
+.event-dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 40px rgba(37, 43, 45, 0.18);
+  padding: var(--pad);
+  color: var(--ink);
+  background: var(--white);
+}
+
+.event-dialog::backdrop {
+  background: rgba(37, 43, 45, 0.35);
+}
+
+.event-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  animation: reveal 200ms ease both;
+}
+
+.event-dialog-head,
+.event-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.event-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.event-list li {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8125rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--sand-soft);
+}
+
+.event-dialog .pager {
+  justify-content: flex-end;
+}
+
+/* ---------------------------------------------------------------------------
+ * Banner: floats at the bottom so errors never push the panels off screen
+ * ------------------------------------------------------------------------- */
+
+.banner {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(40rem, calc(100vw - 2rem));
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: var(--vermilion-tint);
+  color: var(--vermilion-dark);
+  border: 1px solid var(--vermilion);
+  border-radius: var(--radius-card);
+  box-shadow: 0 8px 28px rgba(37, 43, 45, 0.16);
+  padding: 0.75rem 1.1rem;
+}
+
+.banner p {
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+ * Utilities
+ * ------------------------------------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  z-index: 30;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 0.75rem;
+  background: var(--white);
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-small);
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion (180–220 ms, never essential to understanding)
+ * ------------------------------------------------------------------------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-in {
+  animation: reveal 200ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Short or narrow windows: hints take only what their cards need, and history
+   gets the rest, for more rows per page. */
+@media (max-height: 820px), (max-width: 1000px) {
+  .layout {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Shorter windows (for example 1366 × 768 and 1280 × 720): tighter spacing,
+ * same text sizes.
+ * ------------------------------------------------------------------------- */
+
+@media (max-height: 820px) {
+  :root {
+    --pad: 1.15rem;
+    --gap: 0.75rem;
+  }
+
+
+  .card-title {
+    font-size: 1.5rem;
+  }
+
+  .game {
+    gap: 0.65rem;
+  }
+
+  .game > .lead {
+    margin-top: -0.45rem;
+  }
+
+  .stat dd {
+    font-size: 1.3rem;
+  }
+
+  .feedback {
+    padding: 0.45rem 1rem;
+  }
+
+  .welcome {
+    gap: 0.45rem;
+  }
+
+  .player-form {
+    padding-top: 0.75rem;
+  }
+}
+
+/* Large windows (for example 1920 × 1080): bigger numbers in the play area. */
+@media (min-height: 950px) and (min-width: 1200px) {
+  .card-title {
+    font-size: 2rem;
+  }
+
+  .game {
+    gap: 1.1rem;
+  }
+
+  .stat dd {
+    font-size: 1.75rem;
+  }
+
+  .guess-input {
+    width: 9rem;
+    font-size: 2.75rem;
+  }
+
+  .guess-value {
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Small screens: tabs instead of three panels, still no scrolling
+ * ------------------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  :root {
+    --pad: 1rem;
+    --gap: 0.6rem;
+  }
+
+  .site-header-inner {
+    padding: 0.6rem 1rem;
+    row-gap: 0.4rem;
+  }
+
+  /* Two header rows: the title, then player, history link and New Game on one line. */
+  .header-nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .player-chip {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-link,
+  .header-nav .button {
+    flex: none;
+  }
+
+  .chip-prefix {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .page {
+    padding: 0.6rem 0.75rem 0.75rem;
+    gap: 0.6rem;
+  }
+
+  .panel-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+    flex: none;
+    padding: 0.25rem;
+    background: var(--sand-soft);
+    border-radius: var(--radius-button);
+  }
+
+  .panel-tab {
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    min-height: var(--tap);
+    border: none;
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition:
+      background-color var(--motion),
+      color var(--motion);
+  }
+
+  .panel-tab[aria-selected='true'] {
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'panel';
+  }
+
+  .panel {
+    grid-area: panel;
+  }
+
+  .panel:not(.is-active) {
+    display: none;
+  }
+
+  /* One panel fills the screen: start at the top rather than floating in the middle. */
+  .panel-hints {
+    justify-content: flex-start;
+  }
+
+  .card-title {
+    font-size: 1.5rem;
+  }
+
+  .game {
+    gap: 0.6rem;
+  }
+
+  .stat dd {
+    font-size: 1.25rem;
+  }
+
+  .feedback {
+    font-size: 1rem;
+  }
+
+  .history-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .button-row .button {
+    flex: 1 1 auto;
+  }
+
+  .guess-badge {
+    width: 5.25rem;
+    min-width: 0;
+    padding: 0.3rem 0.35rem;
+  }
+
+  .guess-feedback {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+  }
+
+  .result-title {
+    font-size: 1.25rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Suggest Next Guess (in the hints section)
+ * The button sits in the title row. The result takes the place of the helper
+ * line under it, so showing a suggestion never makes the panel taller.
+ * ------------------------------------------------------------------------- */
+
+.hints-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.hints-head .section-title {
+  margin: 0;
+}
+
+/* A little shorter than other small buttons, so the title row stays one title tall. */
+.hints-head .button {
+  padding: 0.3rem 0.75rem;
+  margin-block: -0.25rem;
+}
+
+.suggest-status {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.suggest-status:empty,
+.hints:has(.suggest-status:not(:empty)) > .hint-text:not(.suggest-status) {
+  display: none;
+}

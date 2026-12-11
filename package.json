@@ -1,0 +1,29 @@
+{
+  "name": "number-quest",
+  "version": "0.1.0",
+  "description": "Guess a hidden whole number from 1 to 20 in six attempts, with three mathematical hints.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server/main.js",
+    "dev": "npm run build && npm start",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:dotnet": "node scripts/e2e-dotnet.mjs",
+    "test:dotnet": "dotnet test dotnet/NumberQuest.slnx",
+    "start:dotnet": "npm run build && dotnet run --project dotnet/NumberQuest.Api",
+    "test:all": "npm run typecheck && npm test && npm run test:e2e",
+    "release": "npm run build && node scripts/release.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

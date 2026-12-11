@@ -1,0 +1,194 @@
+# Rebuild check: the submission files copied to a new empty folder, then built and tested from scratch.
+# (npm ci was run first and exited 0: 0 vulnerabilities.) The folder path is replaced with <clean folder>.
+
+# npm run build
+
+> number-quest@0.1.0 build
+> tsc -p tsconfig.json
+
+exit code: 0
+
+# npm run typecheck
+
+> number-quest@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+exit code: 0
+
+# npx vitest run
+
+ RUN  v4.1.12 <clean folder>
+
+
+ Test Files  9 passed (9)
+      Tests  393 passed (393)
+   Start at  23:28:08
+   Duration  4.71s (transform 374ms, setup 0ms, import 661ms, tests 5.35s, environment 154ms)
+
+exit code: 0
+
+# dotnet test dotnet/NumberQuest.slnx
+  Determining projects to restore...
+  Restored <clean folder>\dotnet\NumberQuest.Engine\NumberQuest.Engine.csproj (in 83 ms).
+  Restored <clean folder>\dotnet\NumberQuest.Api\NumberQuest.Api.csproj (in 1.24 sec).
+  Restored <clean folder>\dotnet\NumberQuest.Tests\NumberQuest.Tests.csproj (in 1.29 sec).
+  NumberQuest.Engine -> <clean folder>\dotnet\NumberQuest.Engine\bin\Debug\net10.0\NumberQuest.Engine.dll
+  NumberQuest.Api -> <clean folder>\dotnet\NumberQuest.Api\bin\Debug\net10.0\NumberQuest.Api.dll
+  NumberQuest.Tests -> <clean folder>\dotnet\NumberQuest.Tests\bin\Debug\net10.0\NumberQuest.Tests.dll
+Test run for <clean folder>\dotnet\NumberQuest.Tests\bin\Debug\net10.0\NumberQuest.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   219, Skipped:     0, Total:   219, Duration: 1 s - NumberQuest.Tests.dll (net10.0)
+exit code: 0
+
+# npx playwright test
+[WebServer] [startup] test mode: using a fixed secret provider
+
+Running 106 tests using 1 worker
+
+(node:22488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   1 [desktop-chromium] › tests\e2e\history.spec.ts:37:1 › a name is required and validated before a game starts (631ms)
+  ok   2 [desktop-chromium] › tests\e2e\history.spec.ts:50:1 › finished games appear in My Game History with statistics (1.7s)
+  ok   3 [desktop-chromium] › tests\e2e\history.spec.ts:95:1 › a returning player sees their history in a new browser session (1.2s)
+  ok   4 [desktop-chromium] › tests\e2e\history.spec.ts:124:1 › View my history with an unknown name explains that nothing is stored (432ms)
+  ok   5 [desktop-chromium] › tests\e2e\history.spec.ts:133:1 › a history failure is reported in the panel and does not stop play (515ms)
+  ok   6 [desktop-chromium] › tests\e2e\history.spec.ts:154:1 › history is not shown to the next person after the tab is closed (859ms)
+  ok   7 [desktop-chromium] › tests\e2e\history.spec.ts:168:1 › Play Again reloads the page and asks the next player for their name (1.8s)
+  ok   8 [desktop-chromium] › tests\e2e\history.spec.ts:206:1 › reloading the page in the middle of a round still resumes it (979ms)
+  ok   9 [desktop-chromium] › tests\e2e\journeys.spec.ts:43:1 › welcome screen explains the game and starts a fresh round (541ms)
+  ok  10 [desktop-chromium] › tests\e2e\journeys.spec.ts:58:1 › win journey: the example playthrough from the brief (1.7s)
+  ok  11 [desktop-chromium] › tests\e2e\journeys.spec.ts:120:1 › loss journey: five wrong guesses reveal the secret (928ms)
+  ok  12 [desktop-chromium] › tests\e2e\journeys.spec.ts:146:1 › invalid guesses are explained and never spend an attempt (1.0s)
+  ok  13 [desktop-chromium] › tests\e2e\journeys.spec.ts:178:1 › the secret is not exposed in the page or browser storage while playing (593ms)
+  ok  14 [desktop-chromium] › tests\e2e\journeys.spec.ts:195:1 › event log matches the visible state (710ms)
+  ok  15 [desktop-chromium] › tests\e2e\journeys.spec.ts:209:1 › keyboard only: start, guess with Enter, and use a hint (321ms)
+  ok  16 [desktop-chromium] › tests\e2e\journeys.spec.ts:231:3 › failure handling › configuration HTTP failure shows a message and recovers on retry (288ms)
+  ok  17 [desktop-chromium] › tests\e2e\journeys.spec.ts:245:3 › failure handling › malformed configuration JSON is reported (167ms)
+  ok  18 [desktop-chromium] › tests\e2e\journeys.spec.ts:253:3 › failure handling › unexpected configuration is reported (169ms)
+  ok  19 [desktop-chromium] › tests\e2e\journeys.spec.ts:265:3 › failure handling › loading state is shown while settings load (163ms)
+  ok  20 [desktop-chromium] › tests\e2e\journeys.spec.ts:278:3 › failure handling › a failed guess request keeps progress and can be retried (625ms)
+  ok  21 [desktop-chromium] › tests\e2e\journeys.spec.ts:296:3 › failure handling › a failed reload keeps the last confirmed state, then resumes (1.0s)
+  ok  22 [desktop-chromium] › tests\e2e\journeys.spec.ts:319:3 › failure handling › a reload of a session the server no longer has returns to the welcome screen (641ms)
+  ok  23 [desktop-chromium] › tests\e2e\layout.spec.ts:73:3 › 1920×1080: every game state fits without scrolling (2.3s)
+  ok  24 [desktop-chromium] › tests\e2e\layout.spec.ts:73:3 › 1366×768: every game state fits without scrolling (2.5s)
+  ok  25 [desktop-chromium] › tests\e2e\layout.spec.ts:73:3 › 1280×720: every game state fits without scrolling (2.5s)
+  ok  26 [desktop-chromium] › tests\e2e\layout.spec.ts:73:3 › 768×1024: every game state fits without scrolling (2.5s)
+  ok  27 [desktop-chromium] › tests\e2e\layout.spec.ts:73:3 › 390×844: every game state fits without scrolling (6.4s)
+  ok  28 [desktop-chromium] › tests\e2e\layout.spec.ts:117:1 › wide screens follow the drawing: play on the left, hints above history on the right (1.7s)
+  ok  29 [desktop-chromium] › tests\e2e\layout.spec.ts:140:1 › small screens use accessible tabs, and the header link opens History (712ms)
+  ok  30 [desktop-chromium] › tests\e2e\layout.spec.ts:172:1 › game history is paged, never scrolled (1.9s)
+  ok  31 [desktop-chromium] › tests\e2e\layout.spec.ts:203:1 › the event log opens in a dialog with pages and closes again (1.1s)
+  ok  32 [desktop-chromium] › tests\e2e\layout.spec.ts:229:1 › an error banner floats over the panels instead of pushing them off screen (772ms)
+  ok  33 [desktop-chromium] › tests\e2e\suggestion.spec.ts:28:3 › with the real server › shows a suggestion and uses no attempt (587ms)
+  ok  34 [desktop-chromium] › tests\e2e\suggestion.spec.ts:41:3 › with the real server › follows the range after a guess, and the old suggestion is cleared (620ms)
+  ok  35 [desktop-chromium] › tests\e2e\suggestion.spec.ts:55:3 › with the real server › is turned off when the round is over (503ms)
+  ok  36 [desktop-chromium] › tests\e2e\suggestion.spec.ts:65:3 › when the suggestion cannot be used › a failing request shows a plain message and the game carries on (594ms)
+  ok  37 [desktop-chromium] › tests\e2e\suggestion.spec.ts:77:3 › when the suggestion cannot be used › a request that never answers gives up after a few seconds (4.9s)
+  ok  38 [desktop-chromium] › tests\e2e\suggestion.spec.ts:87:3 › when the suggestion cannot be used › a server error shows the same plain message (554ms)
+  ok  39 [desktop-chromium] › tests\e2e\suggestion.spec.ts:98:3 › when the suggestion cannot be used › a number that does not fit the game is never shown (592ms)
+  ok  40 [desktop-chromium] › tests\e2e\suggestion.spec.ts:117:3 › when the suggestion cannot be used › an answer that arrives after a guess is ignored (880ms)
+  ok  41 [desktop-chromium] › tests\e2e\ui.spec.ts:27:1 › the header shows the player, a Game History link and New Game once a round exists (596ms)
+  ok  42 [desktop-chromium] › tests\e2e\ui.spec.ts:42:1 › the description, attempt dots and counts follow the game config (586ms)
+  ok  43 [desktop-chromium] › tests\e2e\ui.spec.ts:57:1 › hint cards show a name, description, Use Hint button, then the result (587ms)
+  ok  44 [desktop-chromium] › tests\e2e\ui.spec.ts:76:1 › guesses appear as badges with the attempt number and direction (562ms)
+  ok  45 [desktop-chromium] › tests\e2e\ui.spec.ts:88:1 › an invalid guess is explained under the input (550ms)
+  ok  46 [desktop-chromium] › tests\e2e\ui.spec.ts:95:1 › the win screen shows the number, attempts used and hints used (647ms)
+  ok  47 [desktop-chromium] › tests\e2e\ui.spec.ts:112:1 › the lose screen shows Game Over, the number and attempts used (641ms)
+  ok  48 [desktop-chromium] › tests\e2e\ui.spec.ts:120:1 › New Game asks before abandoning a round in progress (616ms)
+  ok  49 [desktop-chromium] › tests\e2e\ui.spec.ts:143:1 › New Game does not ask when no guess has been made yet (538ms)
+  ok  50 [desktop-chromium] › tests\e2e\ui.spec.ts:155:1 › no horizontal scrolling and history rows stay readable at this viewport (526ms)
+  ok  51 [desktop-chromium] › tests\e2e\ui.spec.ts:165:1 › the main controls are at least 44px tall (490ms)
+  ok  52 [desktop-chromium] › tests\e2e\ui.spec.ts:175:1 › keyboard focus is clearly visible on the guess input (472ms)
+  ok  53 [desktop-chromium] › tests\e2e\ui.spec.ts:184:1 › reduced motion turns animations off (238ms)
+(node:15612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  54 [mobile-chromium] › tests\e2e\history.spec.ts:37:1 › a name is required and validated before a game starts (620ms)
+  ok  55 [mobile-chromium] › tests\e2e\history.spec.ts:50:1 › finished games appear in My Game History with statistics (2.5s)
+  ok  56 [mobile-chromium] › tests\e2e\history.spec.ts:95:1 › a returning player sees their history in a new browser session (1.7s)
+  ok  57 [mobile-chromium] › tests\e2e\history.spec.ts:124:1 › View my history with an unknown name explains that nothing is stored (503ms)
+  ok  58 [mobile-chromium] › tests\e2e\history.spec.ts:133:1 › a history failure is reported in the panel and does not stop play (593ms)
+  ok  59 [mobile-chromium] › tests\e2e\history.spec.ts:154:1 › history is not shown to the next person after the tab is closed (676ms)
+  ok  60 [mobile-chromium] › tests\e2e\history.spec.ts:168:1 › Play Again reloads the page and asks the next player for their name (1.5s)
+  ok  61 [mobile-chromium] › tests\e2e\history.spec.ts:206:1 › reloading the page in the middle of a round still resumes it (568ms)
+  ok  62 [mobile-chromium] › tests\e2e\journeys.spec.ts:43:1 › welcome screen explains the game and starts a fresh round (462ms)
+  ok  63 [mobile-chromium] › tests\e2e\journeys.spec.ts:58:1 › win journey: the example playthrough from the brief (1.9s)
+  ok  64 [mobile-chromium] › tests\e2e\journeys.spec.ts:120:1 › loss journey: five wrong guesses reveal the secret (955ms)
+  ok  65 [mobile-chromium] › tests\e2e\journeys.spec.ts:146:1 › invalid guesses are explained and never spend an attempt (1.2s)
+  ok  66 [mobile-chromium] › tests\e2e\journeys.spec.ts:178:1 › the secret is not exposed in the page or browser storage while playing (968ms)
+  ok  67 [mobile-chromium] › tests\e2e\journeys.spec.ts:195:1 › event log matches the visible state (755ms)
+  ok  68 [mobile-chromium] › tests\e2e\journeys.spec.ts:209:1 › keyboard only: start, guess with Enter, and use a hint (294ms)
+  ok  69 [mobile-chromium] › tests\e2e\journeys.spec.ts:231:3 › failure handling › configuration HTTP failure shows a message and recovers on retry (240ms)
+  ok  70 [mobile-chromium] › tests\e2e\journeys.spec.ts:245:3 › failure handling › malformed configuration JSON is reported (131ms)
+  ok  71 [mobile-chromium] › tests\e2e\journeys.spec.ts:253:3 › failure handling › unexpected configuration is reported (139ms)
+  ok  72 [mobile-chromium] › tests\e2e\journeys.spec.ts:265:3 › failure handling › loading state is shown while settings load (150ms)
+  ok  73 [mobile-chromium] › tests\e2e\journeys.spec.ts:278:3 › failure handling › a failed guess request keeps progress and can be retried (760ms)
+  ok  74 [mobile-chromium] › tests\e2e\journeys.spec.ts:296:3 › failure handling › a failed reload keeps the last confirmed state, then resumes (1.3s)
+  ok  75 [mobile-chromium] › tests\e2e\journeys.spec.ts:319:3 › failure handling › a reload of a session the server no longer has returns to the welcome screen (530ms)
+  -   76 [mobile-chromium] › tests\e2e\layout.spec.ts:73:3 › 1920×1080: every game state fits without scrolling
+  -   77 [mobile-chromium] › tests\e2e\layout.spec.ts:73:3 › 1366×768: every game state fits without scrolling
+  -   78 [mobile-chromium] › tests\e2e\layout.spec.ts:73:3 › 1280×720: every game state fits without scrolling
+  -   79 [mobile-chromium] › tests\e2e\layout.spec.ts:73:3 › 768×1024: every game state fits without scrolling
+  -   80 [mobile-chromium] › tests\e2e\layout.spec.ts:73:3 › 390×844: every game state fits without scrolling
+  -   81 [mobile-chromium] › tests\e2e\layout.spec.ts:117:1 › wide screens follow the drawing: play on the left, hints above history on the right
+  -   82 [mobile-chromium] › tests\e2e\layout.spec.ts:140:1 › small screens use accessible tabs, and the header link opens History
+  -   83 [mobile-chromium] › tests\e2e\layout.spec.ts:172:1 › game history is paged, never scrolled
+  -   84 [mobile-chromium] › tests\e2e\layout.spec.ts:203:1 › the event log opens in a dialog with pages and closes again
+  -   85 [mobile-chromium] › tests\e2e\layout.spec.ts:229:1 › an error banner floats over the panels instead of pushing them off screen
+  ok  86 [mobile-chromium] › tests\e2e\suggestion.spec.ts:28:3 › with the real server › shows a suggestion and uses no attempt (966ms)
+  ok  87 [mobile-chromium] › tests\e2e\suggestion.spec.ts:41:3 › with the real server › follows the range after a guess, and the old suggestion is cleared (1.4s)
+  ok  88 [mobile-chromium] › tests\e2e\suggestion.spec.ts:55:3 › with the real server › is turned off when the round is over (667ms)
+  ok  89 [mobile-chromium] › tests\e2e\suggestion.spec.ts:65:3 › when the suggestion cannot be used › a failing request shows a plain message and the game carries on (984ms)
+  ok  90 [mobile-chromium] › tests\e2e\suggestion.spec.ts:77:3 › when the suggestion cannot be used › a request that never answers gives up after a few seconds (5.4s)
+  ok  91 [mobile-chromium] › tests\e2e\suggestion.spec.ts:87:3 › when the suggestion cannot be used › a server error shows the same plain message (918ms)
+  ok  92 [mobile-chromium] › tests\e2e\suggestion.spec.ts:98:3 › when the suggestion cannot be used › a number that does not fit the game is never shown (972ms)
+  ok  93 [mobile-chromium] › tests\e2e\suggestion.spec.ts:117:3 › when the suggestion cannot be used › an answer that arrives after a guess is ignored (1.4s)
+  ok  94 [mobile-chromium] › tests\e2e\ui.spec.ts:27:1 › the header shows the player, a Game History link and New Game once a round exists (551ms)
+  ok  95 [mobile-chromium] › tests\e2e\ui.spec.ts:42:1 › the description, attempt dots and counts follow the game config (693ms)
+  ok  96 [mobile-chromium] › tests\e2e\ui.spec.ts:57:1 › hint cards show a name, description, Use Hint button, then the result (922ms)
+  ok  97 [mobile-chromium] › tests\e2e\ui.spec.ts:76:1 › guesses appear as badges with the attempt number and direction (735ms)
+  ok  98 [mobile-chromium] › tests\e2e\ui.spec.ts:88:1 › an invalid guess is explained under the input (600ms)
+  ok  99 [mobile-chromium] › tests\e2e\ui.spec.ts:95:1 › the win screen shows the number, attempts used and hints used (1.1s)
+  ok 100 [mobile-chromium] › tests\e2e\ui.spec.ts:112:1 › the lose screen shows Game Over, the number and attempts used (781ms)
+  ok 101 [mobile-chromium] › tests\e2e\ui.spec.ts:120:1 › New Game asks before abandoning a round in progress (716ms)
+  ok 102 [mobile-chromium] › tests\e2e\ui.spec.ts:143:1 › New Game does not ask when no guess has been made yet (606ms)
+  ok 103 [mobile-chromium] › tests\e2e\ui.spec.ts:155:1 › no horizontal scrolling and history rows stay readable at this viewport (626ms)
+  ok 104 [mobile-chromium] › tests\e2e\ui.spec.ts:165:1 › the main controls are at least 44px tall (607ms)
+  ok 105 [mobile-chromium] › tests\e2e\ui.spec.ts:175:1 › keyboard focus is clearly visible on the guess input (800ms)
+  ok 106 [mobile-chromium] › tests\e2e\ui.spec.ts:184:1 › reduced motion turns animations off (244ms)
+
+  10 skipped
+  96 passed (1.7m)
+exit code: 0
+
+# node scripts/persistence-check.mjs
+history before restart: {"player":{"id":"e06aa7ff-8b1a-4564-bc58-4e72b06fc805","username":"Persist Check","createdAt":"2026-12-11T18:00:22.940Z"},"stats":{"gamesPlayed":1,"wins":1,"losses":0,"winPercentage":100},"games":[{"gameId":"852d6c53-9049-4b44-999b-334abededb3a","startedAt":"2026-12-11T18:00:22.944Z","finishedAt":"2026-12-11T18:00:22.950Z","result":"win","secret":14,"attemptsUsed":2,"guesses":[10,14],"hintsUsed":0}]}
+history after restart:  {"player":{"id":"e06aa7ff-8b1a-4564-bc58-4e72b06fc805","username":"Persist Check","createdAt":"2026-12-11T18:00:22.940Z"},"stats":{"gamesPlayed":1,"wins":1,"losses":0,"winPercentage":100},"games":[{"gameId":"852d6c53-9049-4b44-999b-334abededb3a","startedAt":"2026-12-11T18:00:22.944Z","finishedAt":"2026-12-11T18:00:22.950Z","result":"win","secret":14,"attemptsUsed":2,"guesses":[10,14],"hintsUsed":0}]}
+PASS  active round identical after process restart
+PASS  game history identical after process restart
+PASS  history contains the finished game with its secret
+PASS  returning player recognised by name after restart
+PASS  duplicate guess after restart rejected with 409
+PASS  rejected request left stored state unchanged
+PASS  round finished after restart recorded once (2 games total)
+exit code: 0
+
+# npm run release
+
+> number-quest@0.1.0 release
+> npm run build && node scripts/release.mjs
+
+
+> number-quest@0.1.0 build
+> tsc -p tsconfig.json
+
+PASS  GET /healthz
+PASS  GET /api/game-config
+PASS  GET / serves page
+PASS  GET /js/client/main.js
+PASS  POST /api/players creates player (SQLite migrated)
+PASS  POST /api/games hides secret
+PASS  POST guess accepted
+PASS  GET history (active game not listed)
+Release number-quest-0.1.0 packaged in release\number-quest-0.1.0 and smoke-tested.
+exit code: 0

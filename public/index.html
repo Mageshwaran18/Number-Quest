@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Number Quest</title>
+    <meta name="description" content="Guess the hidden number from 1 to 30 in five attempts." />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/js/client/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to game</a>
+
+    <header class="site-header">
+      <div class="site-header-inner">
+        <h1>Number Quest</h1>
+        <nav class="header-nav" aria-label="Game">
+          <p id="playing-as" class="player-chip"></p>
+          <a id="history-link" class="header-link" href="#my-history" hidden>Game History</a>
+          <button id="new-game" type="button" class="button button-quiet" hidden>New Game</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="page">
+      <!-- Floats over the layout, so an error never pushes the panels off screen. -->
+      <div id="banner" class="banner" role="alert" hidden>
+        <p id="banner-text"></p>
+        <button id="banner-retry" type="button" class="button button-secondary" hidden>Try again</button>
+      </div>
+
+      <!-- Small screens only: one panel at a time instead of scrolling. Hidden by CSS on wider screens. -->
+      <div id="panel-tabs" class="panel-tabs" role="tablist" aria-label="Game sections">
+        <button id="tab-play" type="button" role="tab" class="panel-tab" data-panel="panel-play" aria-controls="panel-play" aria-selected="true">Play</button>
+        <button id="tab-hints" type="button" role="tab" class="panel-tab" data-panel="panel-hints" aria-controls="panel-hints" aria-selected="false" tabindex="-1">Hints</button>
+        <button id="tab-history" type="button" role="tab" class="panel-tab" data-panel="panel-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">History</button>
+      </div>
+
+      <div class="layout">
+        <!-- Section 1: main play area -->
+        <div id="panel-play" class="panel panel-play is-active">
+          <p id="loading" class="loading" role="status" aria-live="polite">Loading game settings…</p>
+
+          <section id="welcome" class="welcome" aria-labelledby="welcome-title" hidden>
+            <h2 id="welcome-title" class="card-title">Guess the Hidden Number</h2>
+            <p id="welcome-description" class="lead">Find the hidden number between 1 and 30 within five attempts.</p>
+
+            <h3 class="section-label">How to play</h3>
+            <ul class="rules">
+              <li>A whole number from <strong>1 to 30</strong> is hidden.</li>
+              <li>You have <strong>5 guesses</strong>. After each one you will be told to try higher or lower.</li>
+              <li>Three maths hints are available, once each. Hints never cost a guess.</li>
+              <li>Invalid or repeated guesses are turned away without using an attempt.</li>
+            </ul>
+
+            <form id="player-form" class="player-form" novalidate>
+              <p id="player-prompt" class="player-prompt" role="status" aria-live="polite"></p>
+              <label for="username" class="field-label">Your name</label>
+              <p id="username-help" class="hint-text">
+                2–20 letters or numbers. Enter the same name next time to see your game history. This is a display
+                name, not a password: anyone who enters it can see its history.
+              </p>
+              <input
+                id="username"
+                class="text-input"
+                name="username"
+                type="text"
+                autocomplete="nickname"
+                maxlength="40"
+                spellcheck="false"
+                aria-describedby="username-help player-notice"
+              />
+              <p id="player-notice" class="notice" role="status" aria-live="assertive" aria-atomic="true"></p>
+              <div class="button-row">
+                <button id="start" type="submit" class="button button-primary">Start Game</button>
+                <button id="view-history" type="button" class="button button-secondary">View my history</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="game" class="game" aria-labelledby="game-title" hidden>
+            <h2 id="game-title" class="card-title">Guess the Hidden Number</h2>
+            <p id="game-description" class="lead">Find the hidden number between 1 and 30 within five attempts.</p>
+
+            <dl class="stats">
+              <div class="stat">
+                <dt>Possible range</dt>
+                <dd id="range">–</dd>
+              </div>
+              <div class="stat">
+                <dt>Attempts left</dt>
+                <dd>
+                  <span id="attempts">–</span><span id="attempts-of" class="stat-of"></span>
+                  <span id="attempt-dots" class="attempt-dots" aria-hidden="true"></span>
+                </dd>
+              </div>
+              <div class="stat">
+                <dt>Hints left</dt>
+                <dd id="hints-left">–</dd>
+              </div>
+            </dl>
+
+            <p id="feedback" class="feedback" data-tone="neutral" role="status" aria-live="polite" aria-atomic="true"></p>
+
+            <form id="guess-form" class="guess-form" novalidate>
+              <label for="guess-input" class="field-label">Your guess (1–30)</label>
+              <div class="guess-row">
+                <input
+                  id="guess-input"
+                  class="guess-input"
+                  name="guess"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="12"
+                  aria-describedby="notice"
+                />
+                <button id="guess-submit" type="submit" class="button button-primary button-large">Submit Guess</button>
+              </div>
+              <p id="notice" class="notice" role="status" aria-live="assertive" aria-atomic="true"></p>
+            </form>
+
+            <section id="result" class="result" aria-labelledby="result-title" tabindex="-1" hidden>
+              <div class="result-head">
+                <span class="result-mark" aria-hidden="true"></span>
+                <h3 id="result-title" class="result-title"></h3>
+              </div>
+              <p id="result-text" class="lead"></p>
+              <dl id="result-details" class="result-details"></dl>
+              <div class="result-actions">
+                <button id="play-again" type="button" class="button button-primary" aria-describedby="play-again-note">Play Again</button>
+                <p id="play-again-note" class="hint-text">Back to the start screen for the next player.</p>
+              </div>
+            </section>
+
+            <div class="guesses" aria-labelledby="history-title">
+              <div class="guesses-head">
+                <h3 id="history-title" class="section-label">Your guesses</h3>
+                <button id="event-open" type="button" class="button button-text" aria-haspopup="dialog">Event log</button>
+              </div>
+              <p id="history-empty" class="hint-text">No guesses yet.</p>
+              <ol id="history" class="guess-list"></ol>
+            </div>
+          </section>
+        </div>
+
+        <!-- Section 2: hints -->
+        <div id="panel-hints" class="panel panel-hints">
+          <section class="hints" aria-labelledby="hints-title">
+            <div class="hints-head">
+              <h2 id="hints-title" class="section-title">Hints</h2>
+              <button id="suggest" type="button" class="button button-secondary button-small" disabled>
+                Suggest Next Guess
+              </button>
+            </div>
+            <p class="hint-text">Each hint can be used once and does not cost a guess.</p>
+            <!-- A suggestion shows here, in place of the line above, so the panel keeps its height. -->
+            <p id="suggest-status" class="hint-text suggest-status" role="status" aria-live="polite"></p>
+            <ul id="hint-list" class="hint-grid"></ul>
+          </section>
+        </div>
+
+        <!-- Section 3: My Game History -->
+        <div id="panel-history" class="panel panel-history">
+          <div id="history-placeholder" class="history-placeholder">
+            <h2 class="section-title">My Game History</h2>
+            <p class="hint-text">Enter your name to start a game or to view your history. Your results appear here.</p>
+          </div>
+
+          <section id="my-history" class="my-history" aria-labelledby="my-history-title" tabindex="-1" hidden>
+            <div class="my-history-head">
+              <div>
+                <h2 id="my-history-title" class="section-title">My Game History</h2>
+                <p id="my-history-player" class="hint-text"></p>
+              </div>
+              <div id="history-pager" class="pager" hidden>
+                <button id="history-newer" type="button" class="button button-secondary button-small">
+                  <span aria-hidden="true">‹</span> Newer
+                </button>
+                <p id="history-page" class="pager-status" aria-live="polite"></p>
+                <button id="history-older" type="button" class="button button-secondary button-small">
+                  Older <span aria-hidden="true">›</span>
+                </button>
+              </div>
+            </div>
+            <dl class="stats history-stats">
+              <div class="stat">
+                <dt>Games played</dt>
+                <dd id="stat-played">–</dd>
+              </div>
+              <div class="stat">
+                <dt>Wins</dt>
+                <dd id="stat-wins">–</dd>
+              </div>
+              <div class="stat">
+                <dt>Losses</dt>
+                <dd id="stat-losses">–</dd>
+              </div>
+              <div class="stat">
+                <dt>Win rate</dt>
+                <dd id="stat-rate">–</dd>
+              </div>
+            </dl>
+            <p id="my-history-status" class="hint-text" role="status" aria-live="polite"></p>
+            <!-- Explicit roles: in narrow panels rows are restyled as blocks, which can drop native table semantics. -->
+            <table id="my-history-table" class="history-table" role="table" hidden>
+              <caption class="visually-hidden">Your completed games, most recent first</caption>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Played</th>
+                  <th scope="col" role="columnheader">Result</th>
+                  <th scope="col" role="columnheader">Number</th>
+                  <th scope="col" role="columnheader">Attempts used</th>
+                  <th scope="col" role="columnheader">Guesses</th>
+                  <th scope="col" role="columnheader">Hints used</th>
+                </tr>
+              </thead>
+              <tbody id="my-history-rows" role="rowgroup"></tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+
+      <!-- The event log is a developer aid; it opens on demand so it never takes layout space. -->
+      <dialog id="event-log" class="event-dialog" aria-labelledby="event-log-title">
+        <div class="event-dialog-head">
+          <h2 id="event-log-title" class="section-title">Round events</h2>
+          <button id="event-close" type="button" class="button button-secondary button-small">Close</button>
+        </div>
+        <p class="hint-text">Actions recorded by the server for this round. Useful for checking the game against what you see.</p>
+        <div class="event-actions">
+          <button id="event-refresh" type="button" class="button button-secondary button-small">Refresh log</button>
+          <p id="event-status" class="hint-text" role="status"></p>
+        </div>
+        <ol id="event-list" class="event-list"></ol>
+        <div id="event-pager" class="pager" hidden>
+          <button id="event-prev" type="button" class="button button-secondary button-small">Earlier</button>
+          <p id="event-page" class="pager-status" aria-live="polite"></p>
+          <button id="event-next" type="button" class="button button-secondary button-small">Later</button>
+        </div>
+      </dialog>
+    </main>
+  </body>
+</html>

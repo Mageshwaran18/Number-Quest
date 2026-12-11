@@ -1,0 +1,11 @@
+# node scripts/persistence-check.mjs
+history before restart: {"player":{"id":"0b9ca838-d13e-4c1c-a537-1447a8600c4b","username":"Persist Check","createdAt":"2026-12-11T17:48:15.333Z"},"stats":{"gamesPlayed":1,"wins":1,"losses":0,"winPercentage":100},"games":[{"gameId":"e49befb6-1df5-4e7d-905b-303f9fc7e466","startedAt":"2026-12-11T17:48:15.337Z","finishedAt":"2026-12-11T17:48:15.341Z","result":"win","secret":14,"attemptsUsed":2,"guesses":[10,14],"hintsUsed":0}]}
+history after restart:  {"player":{"id":"0b9ca838-d13e-4c1c-a537-1447a8600c4b","username":"Persist Check","createdAt":"2026-12-11T17:48:15.333Z"},"stats":{"gamesPlayed":1,"wins":1,"losses":0,"winPercentage":100},"games":[{"gameId":"e49befb6-1df5-4e7d-905b-303f9fc7e466","startedAt":"2026-12-11T17:48:15.337Z","finishedAt":"2026-12-11T17:48:15.341Z","result":"win","secret":14,"attemptsUsed":2,"guesses":[10,14],"hintsUsed":0}]}
+PASS  active round identical after process restart
+PASS  game history identical after process restart
+PASS  history contains the finished game with its secret
+PASS  returning player recognised by name after restart
+PASS  duplicate guess after restart rejected with 409
+PASS  rejected request left stored state unchanged
+PASS  round finished after restart recorded once (2 games total)
+exit code: 0

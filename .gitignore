@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+release/
+bin/
+obj/
+*.tmp
+
+# Database and session data (never commit these)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+sessions.json
+
+# Test output
+test-results/
+playwright-report/
+TestResults/
+
+# Editor and local files
+.vs/
+.vscode/
+*.user
+.env

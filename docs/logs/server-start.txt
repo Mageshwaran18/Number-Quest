@@ -1,0 +1,18 @@
+# node dist/server/main.js  (what "npm start" runs; PORT=4178, temporary data folder)
+Number Quest listening on http://127.0.0.1:4178
+Sessions: <temporary folder>\sessions.json
+History database: <temporary folder>\number-quest.db
+GET /healthz 200 1ms
+GET / 200 2ms
+GET /styles.css 200 1ms
+GET /js/client/main.js 200 1ms
+GET /js/client/present.js 200 3ms
+GET /js/shared/username.js 200 3ms
+GET /js/client/api.js 200 3ms
+GET /js/shared/suggestion.js 200 1ms
+GET /js/shared/models.js 200 1ms
+GET /api/game-config 200 0ms
+POST /api/players 201 5ms
+POST /api/games 201 2ms
+GET /api/players/1fdd78df-61df-4d79-8e09-e4cdf18a97e1/history 200 1ms
+POST /api/games/24620115-48e0-48f1-99a9-d330f3d05be6/guesses 200 1ms

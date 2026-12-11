@@ -1,0 +1,65 @@
+# NQ_BROWSER=edge node scripts/layout-check.mjs
+[startup] test mode: using a fixed secret provider
+Number Quest listening on http://127.0.0.1:4176
+Sessions: in memory only
+History database: in memory only
+PASS 1920x1080 1-welcome              
+PASS 1920x1080 2-playing              
+PASS 1920x1080 2-suggestion           
+PASS 1920x1080 2-suggestion-failed    
+PASS 1920x1080 3-won                  
+PASS 1920x1080 layout (hints 59%, play 51%) 
+PASS 1920x1080 4-history-page-2       
+PASS 1920x1080 5-lost                 
+PASS 1920x1080 6-event-log            
+PASS 1366x768  1-welcome              
+PASS 1366x768  2-playing              
+PASS 1366x768  2-suggestion           
+PASS 1366x768  2-suggestion-failed    
+PASS 1366x768  3-won                  
+PASS 1366x768  layout (hints 47%, play 51%) 
+PASS 1366x768  4-history-page-2       
+PASS 1366x768  5-lost                 
+PASS 1366x768  6-event-log            
+PASS 1280x720  1-welcome              
+PASS 1280x720  2-playing              
+PASS 1280x720  2-suggestion           
+PASS 1280x720  2-suggestion-failed    
+PASS 1280x720  3-won                  
+PASS 1280x720  layout (hints 51%, play 51%) 
+PASS 1280x720  4-history-page-2       
+PASS 1280x720  5-lost                 
+PASS 1280x720  6-event-log            
+PASS 768x1024  1-welcome              
+PASS 768x1024  2-playing              
+PASS 768x1024  2-suggestion           
+PASS 768x1024  2-suggestion-failed    
+PASS 768x1024  3-won                  
+PASS 768x1024  layout (hints 57%, play 50%) 
+PASS 768x1024  4-history-page-2       
+PASS 768x1024  5-lost                 
+PASS 768x1024  6-event-log            
+PASS 390x844   1-welcome-play         
+PASS 390x844   1-welcome-hints        
+PASS 390x844   1-welcome-history      
+PASS 390x844   2-playing-play         
+PASS 390x844   2-playing-hints        
+PASS 390x844   2-playing-history      
+PASS 390x844   2-suggestion-play      
+PASS 390x844   2-suggestion-hints     
+PASS 390x844   2-suggestion-history   
+PASS 390x844   2-suggestion-failed-play 
+PASS 390x844   2-suggestion-failed-hints 
+PASS 390x844   2-suggestion-failed-history 
+PASS 390x844   3-won-play             
+PASS 390x844   3-won-hints            
+PASS 390x844   3-won-history          
+PASS 390x844   4-history-page-2       
+PASS 390x844   5-lost-play            
+PASS 390x844   5-lost-hints           
+PASS 390x844   5-lost-history         
+PASS 390x844   6-event-log            
+
+All layout checks passed
+Screenshots in test-results/screenshots/layout-edge/
+exit code: 0

@@ -1,0 +1,218 @@
+{
+  "description": "Number Quest contract cases with literal expected outcomes. Written by hand from the game contract, not generated from the implementation. Shared by the TypeScript tests and the C# xUnit tests, which must give identical results.",
+  "version": 3,
+  "config": {"min":1,"max":30,"maxAttempts":5},
+  "hints": [
+    {"secret":1,"parity":"odd","primality":"neither","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":2,"parity":"even","primality":"prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":3,"parity":"odd","primality":"prime","divisibleBy3":true,"divisibleBy5":false},
+    {"secret":4,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":5,"parity":"odd","primality":"prime","divisibleBy3":false,"divisibleBy5":true},
+    {"secret":6,"parity":"even","primality":"not-prime","divisibleBy3":true,"divisibleBy5":false},
+    {"secret":7,"parity":"odd","primality":"prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":8,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":9,"parity":"odd","primality":"not-prime","divisibleBy3":true,"divisibleBy5":false},
+    {"secret":10,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":true},
+    {"secret":11,"parity":"odd","primality":"prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":12,"parity":"even","primality":"not-prime","divisibleBy3":true,"divisibleBy5":false},
+    {"secret":13,"parity":"odd","primality":"prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":14,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":15,"parity":"odd","primality":"not-prime","divisibleBy3":true,"divisibleBy5":true},
+    {"secret":16,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":17,"parity":"odd","primality":"prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":18,"parity":"even","primality":"not-prime","divisibleBy3":true,"divisibleBy5":false},
+    {"secret":19,"parity":"odd","primality":"prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":20,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":true},
+    {"secret":21,"parity":"odd","primality":"not-prime","divisibleBy3":true,"divisibleBy5":false},
+    {"secret":22,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":23,"parity":"odd","primality":"prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":24,"parity":"even","primality":"not-prime","divisibleBy3":true,"divisibleBy5":false},
+    {"secret":25,"parity":"odd","primality":"not-prime","divisibleBy3":false,"divisibleBy5":true},
+    {"secret":26,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":27,"parity":"odd","primality":"not-prime","divisibleBy3":true,"divisibleBy5":false},
+    {"secret":28,"parity":"even","primality":"not-prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":29,"parity":"odd","primality":"prime","divisibleBy3":false,"divisibleBy5":false},
+    {"secret":30,"parity":"even","primality":"not-prime","divisibleBy3":true,"divisibleBy5":true}
+  ],
+  "rounds": [
+    {
+      "name": "example playthrough (secret 14)",
+      "secret": 14,
+      "steps": [
+        {"action":"guess","input":10,"accepted":true,"status":"playing","attemptsRemaining":4,"hintsRemaining":3,"interval":[11,30],"lastFeedback":"higher","message":"Try higher"},
+        {"action":"hint","input":"parity","accepted":true,"status":"playing","attemptsRemaining":4,"hintsRemaining":2,"interval":[11,30],"hintText":"Even","message":"Hint: Even."},
+        {"action":"guess","input":16,"accepted":true,"status":"playing","attemptsRemaining":3,"hintsRemaining":2,"interval":[11,15],"lastFeedback":"lower","message":"Try lower"},
+        {"action":"hint","input":"prime","accepted":true,"status":"playing","attemptsRemaining":3,"hintsRemaining":1,"interval":[11,15],"hintText":"Not prime","message":"Hint: Not prime."},
+        {"action":"guess","input":14,"accepted":true,"status":"won","attemptsRemaining":2,"hintsRemaining":0,"interval":[14,14],"lastFeedback":"correct","revealedSecret":14,"message":"Correct! The number was 14. You found it in 3 guesses."},
+        {"action":"guess","input":15,"accepted":false,"code":"GAME_OVER","status":"won","attemptsRemaining":2,"hintsRemaining":0,"interval":[14,14],"message":"This round is over. Choose Play Again to start a new one."}
+      ]
+    },
+    {
+      "name": "correct guess on the last (fifth) attempt wins",
+      "secret": 7,
+      "steps": [
+        {"action":"guess","input":1,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[2,30],"lastFeedback":"higher","message":"Try higher"},
+        {"action":"guess","input":30,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[2,29],"lastFeedback":"lower","message":"Try lower"},
+        {"action":"guess","input":2,"accepted":true,"status":"playing","attemptsRemaining":2,"interval":[3,29],"lastFeedback":"higher","message":"Try higher"},
+        {"action":"guess","input":29,"accepted":true,"status":"playing","attemptsRemaining":1,"interval":[3,28],"lastFeedback":"lower","message":"Try lower"},
+        {"action":"guess","input":7,"accepted":true,"status":"won","attemptsRemaining":0,"interval":[7,7],"lastFeedback":"correct","revealedSecret":7,"message":"Correct! The number was 7. You found it in 5 guesses."}
+      ]
+    },
+    {
+      "name": "fifth incorrect guess loses and reveals the secret",
+      "secret": 7,
+      "steps": [
+        {"action":"guess","input":1,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[2,30],"message":"Try higher"},
+        {"action":"guess","input":30,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[2,29],"message":"Try lower"},
+        {"action":"guess","input":2,"accepted":true,"status":"playing","attemptsRemaining":2,"interval":[3,29],"message":"Try higher"},
+        {"action":"guess","input":29,"accepted":true,"status":"playing","attemptsRemaining":1,"interval":[3,28],"message":"Try lower"},
+        {"action":"guess","input":8,"accepted":true,"status":"lost","attemptsRemaining":0,"hintsRemaining":0,"interval":[3,7],"lastFeedback":"lower","revealedSecret":7,"message":"Try lower, but that was your last attempt. The number was 7."},
+        {"action":"hint","input":"parity","accepted":false,"code":"GAME_OVER","status":"lost","attemptsRemaining":0,"message":"Hints are unavailable because this round is over."}
+      ]
+    },
+    {
+      "name": "invalid guesses are rejected without spending attempts",
+      "secret": 12,
+      "steps": [
+        {"action":"guess","input":"","accepted":false,"code":"EMPTY_GUESS","status":"playing","attemptsRemaining":5,"interval":[1,30],"message":"Enter a number before submitting."},
+        {"action":"guess","input":"   ","accepted":false,"code":"EMPTY_GUESS","status":"playing","attemptsRemaining":5,"message":"Enter a number before submitting."},
+        {"action":"guess","input":"7.5","accepted":false,"code":"NOT_INTEGER","status":"playing","attemptsRemaining":5,"message":"Use a whole number, not a decimal."},
+        {"action":"guess","input":7.5,"accepted":false,"code":"NOT_INTEGER","status":"playing","attemptsRemaining":5,"message":"Use a whole number, not a decimal."},
+        {"action":"guess","input":"ten","accepted":false,"code":"NOT_A_NUMBER","status":"playing","attemptsRemaining":5,"message":"\"ten\" is not a whole number."},
+        {"action":"guess","input":"10abc","accepted":false,"code":"NOT_A_NUMBER","status":"playing","attemptsRemaining":5,"message":"\"10abc\" is not a whole number."},
+        {"action":"guess","input":"1e1","accepted":false,"code":"NOT_A_NUMBER","status":"playing","attemptsRemaining":5,"message":"\"1e1\" is not a whole number."},
+        {"action":"guess","input":0,"accepted":false,"code":"OUT_OF_RANGE","status":"playing","attemptsRemaining":5,"message":"Choose a number from 1 to 30."},
+        {"action":"guess","input":"31","accepted":false,"code":"OUT_OF_RANGE","status":"playing","attemptsRemaining":5,"message":"Choose a number from 1 to 30."},
+        {"action":"guess","input":"-3","accepted":false,"code":"OUT_OF_RANGE","status":"playing","attemptsRemaining":5,"message":"Choose a number from 1 to 30."},
+        {"action":"guess","input":" 5 ","accepted":true,"status":"playing","attemptsRemaining":4,"interval":[6,30],"lastFeedback":"higher","message":"Try higher"},
+        {"action":"guess","input":5,"accepted":false,"code":"DUPLICATE_GUESS","status":"playing","attemptsRemaining":4,"interval":[6,30],"message":"You already guessed 5. Try a different number."},
+        {"action":"hint","input":"divisibility","accepted":true,"status":"playing","attemptsRemaining":4,"hintsRemaining":2,"hintText":"Divisible by 3; not divisible by 5","message":"Hint: Divisible by 3; not divisible by 5."},
+        {"action":"hint","input":"divisibility","accepted":false,"code":"HINT_ALREADY_USED","status":"playing","attemptsRemaining":4,"hintsRemaining":2,"message":"You have already used that hint this round."},
+        {"action":"hint","input":"colour","accepted":false,"code":"UNKNOWN_HINT","status":"playing","attemptsRemaining":4,"hintsRemaining":2,"message":"Unknown hint. Choose one of: parity, prime, divisibility."}
+      ]
+    },
+    {
+      "name": "21 to 30 are now legal guesses",
+      "secret": 26,
+      "steps": [
+        {"action":"guess","input":"21","accepted":true,"status":"playing","attemptsRemaining":4,"interval":[22,30],"lastFeedback":"higher","message":"Try higher"},
+        {"action":"guess","input":30,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[22,29],"lastFeedback":"lower","message":"Try lower"},
+        {"action":"guess","input":26,"accepted":true,"status":"won","attemptsRemaining":2,"revealedSecret":26,"message":"Correct! The number was 26. You found it in 3 guesses."}
+      ]
+    },
+    {
+      "name": "a guess outside the current interval is legal and never widens it",
+      "secret": 12,
+      "steps": [
+        {"action":"guess","input":10,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[11,30],"message":"Try higher"},
+        {"action":"guess","input":4,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[11,30],"lastFeedback":"higher","message":"Try higher"}
+      ]
+    },
+    {
+      "name": "boundary secret 1",
+      "secret": 1,
+      "steps": [
+        {"action":"hint","input":"prime","accepted":true,"status":"playing","attemptsRemaining":5,"hintText":"Neither prime nor composite","message":"Hint: Neither prime nor composite."},
+        {"action":"guess","input":2,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[1,1],"lastFeedback":"lower","message":"Try lower"},
+        {"action":"guess","input":1,"accepted":true,"status":"won","attemptsRemaining":3,"revealedSecret":1,"message":"Correct! The number was 1. You found it in 2 guesses."}
+      ]
+    },
+    {
+      "name": "boundary secret 30",
+      "secret": 30,
+      "steps": [
+        {"action":"hint","input":"divisibility","accepted":true,"status":"playing","attemptsRemaining":5,"hintText":"Divisible by 3; divisible by 5","message":"Hint: Divisible by 3; divisible by 5."},
+        {"action":"guess","input":29,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[30,30],"lastFeedback":"higher","message":"Try higher"},
+        {"action":"guess","input":30,"accepted":true,"status":"won","attemptsRemaining":3,"revealedSecret":30,"message":"Correct! The number was 30. You found it in 2 guesses."}
+      ]
+    }
+  ],
+  "guessInputs": [
+    {"raw":7,"ok":true,"value":7},
+    {"raw":1,"ok":true,"value":1},
+    {"raw":30,"ok":true,"value":30},
+    {"raw":7.0,"ok":true,"value":7},
+    {"raw":" 5 ","ok":true,"value":5},
+    {"raw":"+7","ok":true,"value":7},
+    {"raw":"007","ok":true,"value":7},
+    {"raw":"30","ok":true,"value":30},
+    {"raw":"\u00a05\u00a0","ok":true,"value":5},
+    {"raw":"\ufeff5","ok":true,"value":5},
+    {"raw":"\n12\t","ok":true,"value":12},
+    {"raw":null,"ok":false,"code":"EMPTY_GUESS","message":"Enter a number before submitting."},
+    {"raw":"","ok":false,"code":"EMPTY_GUESS","message":"Enter a number before submitting."},
+    {"raw":"   ","ok":false,"code":"EMPTY_GUESS","message":"Enter a number before submitting."},
+    {"raw":"\t\n","ok":false,"code":"EMPTY_GUESS","message":"Enter a number before submitting."},
+    {"raw":7.5,"ok":false,"code":"NOT_INTEGER","message":"Use a whole number, not a decimal."},
+    {"raw":"7.5","ok":false,"code":"NOT_INTEGER","message":"Use a whole number, not a decimal."},
+    {"raw":"7.","ok":false,"code":"NOT_INTEGER","message":"Use a whole number, not a decimal."},
+    {"raw":".5","ok":false,"code":"NOT_INTEGER","message":"Use a whole number, not a decimal."},
+    {"raw":"-7.5","ok":false,"code":"NOT_INTEGER","message":"Use a whole number, not a decimal."},
+    {"raw":"+7.0","ok":false,"code":"NOT_INTEGER","message":"Use a whole number, not a decimal."},
+    {"raw":"ten","ok":false,"code":"NOT_A_NUMBER","message":"\"ten\" is not a whole number."},
+    {"raw":"10abc","ok":false,"code":"NOT_A_NUMBER","message":"\"10abc\" is not a whole number."},
+    {"raw":"1e1","ok":false,"code":"NOT_A_NUMBER","message":"\"1e1\" is not a whole number."},
+    {"raw":"0x10","ok":false,"code":"NOT_A_NUMBER","message":"\"0x10\" is not a whole number."},
+    {"raw":"1,000","ok":false,"code":"NOT_A_NUMBER","message":"\"1,000\" is not a whole number."},
+    {"raw":"1 0","ok":false,"code":"NOT_A_NUMBER","message":"\"1 0\" is not a whole number."},
+    {"raw":"--5","ok":false,"code":"NOT_A_NUMBER","message":"\"--5\" is not a whole number."},
+    {"raw":"+","ok":false,"code":"NOT_A_NUMBER","message":"\"+\" is not a whole number."},
+    {"raw":"-","ok":false,"code":"NOT_A_NUMBER","message":"\"-\" is not a whole number."},
+    {"raw":"\u0663","ok":false,"code":"NOT_A_NUMBER","message":"\"\u0663\" is not a whole number."},
+    {"raw":"\uff13","ok":false,"code":"NOT_A_NUMBER","message":"\"\uff13\" is not a whole number."},
+    {"raw":"\u00855","ok":false,"code":"NOT_A_NUMBER","message":"\"\u00855\" is not a whole number."},
+    {"raw":"abcdefghijkl","ok":false,"code":"NOT_A_NUMBER","message":"\"abcdefghijkl\" is not a whole number."},
+    {"raw":"abcdefghijklm","ok":false,"code":"NOT_A_NUMBER","message":"\"abcdefghijkl\u2026\" is not a whole number."},
+    {"raw":"abcdefghijklmnopqrstuvwxyz","ok":false,"code":"NOT_A_NUMBER","message":"\"abcdefghijkl\u2026\" is not a whole number."},
+    {"raw":true,"ok":false,"code":"NOT_A_NUMBER","message":"That is not a number."},
+    {"raw":false,"ok":false,"code":"NOT_A_NUMBER","message":"That is not a number."},
+    {"raw":[1],"ok":false,"code":"NOT_A_NUMBER","message":"That is not a number."},
+    {"raw":{},"ok":false,"code":"NOT_A_NUMBER","message":"That is not a number."},
+    {"raw":1e999,"ok":false,"code":"NOT_A_NUMBER","message":"That is not a number."},
+    {"raw":0,"ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."},
+    {"raw":31,"ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."},
+    {"raw":-3,"ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."},
+    {"raw":"0","ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."},
+    {"raw":"31","ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."},
+    {"raw":"-3","ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."},
+    {"raw":"-0","ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."},
+    {"raw":"99999999999999999999","ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."},
+    {"raw":"-99999999999999999999","ok":false,"code":"OUT_OF_RANGE","message":"Choose a number from 1 to 30."}
+  ],
+  "usernames": [
+    {"raw":"Alice","ok":true,"username":"Alice","key":"alice"},
+    {"raw":"  Alice  ","ok":true,"username":"Alice","key":"alice"},
+    {"raw":"Alice   Smith","ok":true,"username":"Alice Smith","key":"alice smith"},
+    {"raw":"O'Brien","ok":true,"username":"O'Brien","key":"o'brien"},
+    {"raw":"Jean-Luc","ok":true,"username":"Jean-Luc","key":"jean-luc"},
+    {"raw":"a_b","ok":true,"username":"a_b","key":"a_b"},
+    {"raw":"x.y","ok":true,"username":"x.y","key":"x.y"},
+    {"raw":"12","ok":true,"username":"12","key":"12"},
+    {"raw":"abcdefghijklmnopqrst","ok":true,"username":"abcdefghijklmnopqrst","key":"abcdefghijklmnopqrst"},
+    {"raw":"Jos\u00e9","ok":true,"username":"Jos\u00e9","key":"jos\u00e9"},
+    {"raw":"Jose\u0301","ok":true,"username":"Jos\u00e9","key":"jos\u00e9"},
+    {"raw":"\u00c0B","ok":true,"username":"\u00c0B","key":"\u00e0b"},
+    {"raw":"\u65e5\u672c\u8a9e","ok":true,"username":"\u65e5\u672c\u8a9e","key":"\u65e5\u672c\u8a9e"},
+    {"raw":"\u0663\u0664","ok":true,"username":"\u0663\u0664","key":"\u0663\u0664"},
+    {"raw":"\uff21\uff4c\uff49\uff43\uff45","ok":true,"username":"\uff21\uff4c\uff49\uff43\uff45","key":"\uff41\uff4c\uff49\uff43\uff45"},
+    {"raw":"\ud835\udc9c\ud835\udcb7","ok":true,"username":"\ud835\udc9c\ud835\udcb7","key":"\ud835\udc9c\ud835\udcb7"},
+    {"raw":"a\tb","ok":true,"username":"a b","key":"a b"},
+    {"raw":"a\u00a0b","ok":true,"username":"a b","key":"a b"},
+    {"raw":"\u0130stanbul","ok":true,"username":"\u0130stanbul","key":"i\u0307stanbul"},
+    {"raw":"\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3","ok":true,"username":"\u039f\u0394\u03a5\u03a3\u03a3\u0395\u03a5\u03a3","key":"\u03bf\u03b4\u03c5\u03c3\u03c3\u03b5\u03c5\u03c2"},
+    {"raw":"\u03a3\u0391","ok":true,"username":"\u03a3\u0391","key":"\u03c3\u03b1"},
+    {"raw":null,"ok":false,"message":"Enter a name to play."},
+    {"raw":42,"ok":false,"message":"Enter a name to play."},
+    {"raw":"","ok":false,"message":"Enter a name to play."},
+    {"raw":"   ","ok":false,"message":"Enter a name to play."},
+    {"raw":"A","ok":false,"message":"Names must be 2 to 20 characters long."},
+    {"raw":"abcdefghijklmnopqrstu","ok":false,"message":"Names must be 2 to 20 characters long."},
+    {"raw":"\ud83d\ude00","ok":false,"message":"Names must be 2 to 20 characters long."},
+    {"raw":"Bob!","ok":false,"message":"Use letters, numbers, spaces and - _ . ' only, starting and ending with a letter or number."},
+    {"raw":"-Bob","ok":false,"message":"Use letters, numbers, spaces and - _ . ' only, starting and ending with a letter or number."},
+    {"raw":"Bob-","ok":false,"message":"Use letters, numbers, spaces and - _ . ' only, starting and ending with a letter or number."},
+    {"raw":"a/b","ok":false,"message":"Use letters, numbers, spaces and - _ . ' only, starting and ending with a letter or number."},
+    {"raw":"\ud83d\ude00\ud83d\ude00","ok":false,"message":"Use letters, numbers, spaces and - _ . ' only, starting and ending with a letter or number."},
+    {"raw":"a\u200bb","ok":false,"message":"Use letters, numbers, spaces and - _ . ' only, starting and ending with a letter or number."}
+  ]
+}

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="NumberQuest.Api/NumberQuest.Api.csproj" />
+  <Project Path="NumberQuest.Engine/NumberQuest.Engine.csproj" />
+  <Project Path="NumberQuest.Tests/NumberQuest.Tests.csproj" />
+</Solution>
