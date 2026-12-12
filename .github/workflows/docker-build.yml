@@ -23,7 +23,7 @@ jobs:
         run: npm run build
 
       - name: Run unit tests
-        run: npm run test:unit
+        run: npx vitest run
 
       - name: Build Docker image
         run: docker build -t number-quest:latest .
