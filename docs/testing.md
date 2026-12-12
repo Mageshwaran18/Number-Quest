@@ -1,22 +1,6 @@
 # Testing
 
-All commands run from the repository root.
-
-| Command | What it runs |
-| --- | --- |
-| `npm run typecheck` | `tsc --noEmit` over `src/` |
-| `npm test` | Vitest: `tests/unit/**/*.test.ts` (rules, shared fixture, session/telemetry/persistence, HTTP, client API, SQLite history) |
-| `npm run test:e2e` | Builds, then runs Playwright: `journeys`, `history`, `ui` and `layout` specs in `tests/e2e/`, on desktop Chrome and Pixel 7 profiles (`layout.spec.ts` sets its own viewport sizes and runs in the desktop project only) |
-| `npm run test:dotnet` | xUnit tests for the C# engine and API (`dotnet test dotnet/NumberQuest.slnx`). The API is run inside the test process, so no server is started |
-| `npm run test:e2e:dotnet` | The Playwright tests against the .NET server. **Blocked on the development machine** (see below) |
-| `NQ_EDGE=1 npx playwright test` | Adds a third browser project that uses the installed Microsoft Edge |
-| `npm run release` | Builds, packages `release/number-quest-<version>/`, smoke-tests the packaged server |
-| `node scripts/persistence-check.mjs` | Starts the real server on temporary files, plays, restarts the process, and compares the active round and the SQLite history |
-| `node scripts/screenshots.mjs` | Desktop and mobile screenshots for visual review, to `test-results/screenshots/` |
-| `node scripts/capture-evidence.mjs` | The named screenshots in `docs/screenshots/` that are used as evidence |
-| `node scripts/layout-check.mjs` | The no-scrolling layout at 1920×1080, 1366×768, 1280×720, 768×1024 and 390×844, in every game state (including a suggestion on screen), with a screenshot of each to `test-results/screenshots/layout/`. `NQ_BROWSER=edge` uses Microsoft Edge |
-
-Expected values in tests are literals worked out from the game contract by hand, not computed by calling the implementation. Randomness is removed by injecting the secret: `fixedSecretProvider`/`sequenceSecretProvider` in unit tests, and `NQ_TEST_SECRET=14` with `NODE_ENV=test` for the browser test server.
+The latest verified results are in [Final verification](#final-verification-submission-run), straight below. Sections titled "Earlier run" are older results from during development. Their numbers can differ from the final run because tests were added over time. They are kept as a record and are replaced by the final run.
 
 ## Final verification (submission run)
 
@@ -59,6 +43,26 @@ An Application Control policy has blocked this file.
 The policy was not changed or worked around. The C# API is tested inside the xUnit test process instead (219 tests), but that is not the same as running the server and using it from the browser. The full game through .NET is **unverified**.
 
 **Screenshots.** The screenshots in [screenshots/](screenshots/) are real captures of the game, taken by `scripts/capture-evidence.mjs`. `09-test-results.png` is the Playwright report from the run above (139 passed, 0 failed, 20 skipped). See [../evidence.md](../evidence.md#screenshots).
+
+## How to run the tests
+
+All commands run from the repository root.
+
+| Command | What it runs |
+| --- | --- |
+| `npm run typecheck` | `tsc --noEmit` over `src/` |
+| `npm test` | Vitest: `tests/unit/**/*.test.ts` (rules, shared fixture, session/telemetry/persistence, HTTP, client API, SQLite history) |
+| `npm run test:e2e` | Builds, then runs Playwright: `journeys`, `history`, `ui` and `layout` specs in `tests/e2e/`, on desktop Chrome and Pixel 7 profiles (`layout.spec.ts` sets its own viewport sizes and runs in the desktop project only) |
+| `npm run test:dotnet` | xUnit tests for the C# engine and API (`dotnet test dotnet/NumberQuest.slnx`). The API is run inside the test process, so no server is started |
+| `npm run test:e2e:dotnet` | The Playwright tests against the .NET server. **Blocked on the development machine** (see the Final verification section above) |
+| `NQ_EDGE=1 npx playwright test` | Adds a third browser project that uses the installed Microsoft Edge |
+| `npm run release` | Builds, packages `release/number-quest-<version>/`, smoke-tests the packaged server |
+| `node scripts/persistence-check.mjs` | Starts the real server on temporary files, plays, restarts the process, and compares the active round and the SQLite history |
+| `node scripts/screenshots.mjs` | Desktop and mobile screenshots for visual review, to `test-results/screenshots/` |
+| `node scripts/capture-evidence.mjs` | The named screenshots in `docs/screenshots/` that are used as evidence |
+| `node scripts/layout-check.mjs` | The no-scrolling layout at 1920×1080, 1366×768, 1280×720, 768×1024 and 390×844, in every game state (including a suggestion on screen), with a screenshot of each to `test-results/screenshots/layout/`. `NQ_BROWSER=edge` uses Microsoft Edge |
+
+Expected values in tests are literals worked out from the game contract by hand, not computed by calling the implementation. Randomness is removed by injecting the secret: `fixedSecretProvider`/`sequenceSecretProvider` in unit tests, and `NQ_TEST_SECRET=14` with `NODE_ENV=test` for the browser test server.
 
 ## Coverage of the acceptance list
 
@@ -103,7 +107,7 @@ Other checks: the secret is absent from playing responses, page HTML and `sessio
 
 A mutation check removed `ON CONFLICT (id) DO NOTHING` from the insert. The two duplicate-submission tests failed, and restoring the line brought them back to passing.
 
-## Verified results
+## Earlier run: SQLite history integration
 
 An earlier run, 2026-12-11, after the SQLite integration (the final run is at the top of this file). Windows 11, Node 26.13.1 (SQLite 3.54.1), Chromium from Playwright 1.66. Logs are in `test-results/logs/`, which is not committed and is regenerated by the commands above.
 
@@ -124,13 +128,13 @@ An earlier run, 2026-12-11, after the SQLite integration (the final run is at th
 
 The existing browser journeys needed one change: they now type a name before **Start Game**, because a name is required. Their gameplay assertions are unchanged.
 
-## Play Again reload (D19)
+## Earlier run: Play Again reload (D19)
 
 Two browser tests were added in `history.spec.ts`. "Play Again reloads the page and asks the next player for their name" marks the `window` object and checks that the mark is gone, so it proves a real reload. It then checks the prompt, the empty and focused name field, the hidden history, that `sessionStorage` no longer holds the old name, and that a second player sees only their own empty history. "reloading the page in the middle of a round still resumes it" checks that only Play Again forgets the player. The win journey and the history test now type a name again after Play Again; their gameplay assertions are unchanged.
 
 Results after that change: typecheck exit 0, 212 unit tests, 44 browser tests (22 × 2 viewports), 132 of 132 with `--repeat-each=3`, release 8 of 8, persistence check 7 of 7.
 
-## Sumi Ink redesign (D20, D21)
+## Earlier run: Sumi Ink redesign (D20, D21)
 
 The baseline before any redesign change was the result above (logs in `test-results/logs/pre-redesign/`).
 
@@ -180,7 +184,7 @@ Tests that look for the heading "You won!" still pass unchanged: Playwright matc
 | Persistence across a real restart | 7 of 7 PASS | `persistence-check.txt` |
 | Screenshots | 10 written, reviewed on desktop and Pixel 7 | `test-results/screenshots/` |
 
-## Three-panel, no-scrolling layout (D22)
+## Earlier run: three-panel, no-scrolling layout (D22)
 
 Baseline before the change: 215 unit tests and 70 browser tests passing (logs in `test-results/logs/pre-layout/`, screenshots in `test-results/screenshots/pre-layout/`).
 
@@ -248,7 +252,7 @@ A deliberate mutation (changing `guess + 1` to `guess` in the interval update) m
 
 When the contract changed (decision D13), every expected value was worked out again by hand rather than copied from the new output. For example, with secret 14 the loss journey 1, 30, 2, 29, 13 ends with range 14–28, and the example win ends with 2 attempts left. Values such as 21 and 25 had been out-of-range test inputs and are now legal, so those tests use 31 instead. New cases cover 21–30 as legal guesses, boundary secret 30, hints for 21, 25, 29 and 30, the old 1–20 configuration being refused by the client, and the service asking the secret provider for exactly 1–30. The problems listed above were found under the original 1–20/six-attempt contract.
 
-## .NET backend
+## Earlier run: .NET backend
 
 What was run for the C# / .NET work (Windows 11, .NET SDK 10.0.405, Node 26.13.1):
 
@@ -273,7 +277,7 @@ One layout problem was found: the first version of the suggestion button made th
 - `scripts/api-parity.mjs` (comparing Node and .NET responses side by side) was not written, because it also needs the .NET server running.
 - A restart-persistence check with the real .NET process was not run. The xUnit restart test starts the app twice in process instead.
 
-## Suggest Next Guess on the Node server
+## Earlier run: Suggest Next Guess on the Node server
 
 Results from this machine (Windows 11, Node 26.13.1) after adding the route to the Node server:
 

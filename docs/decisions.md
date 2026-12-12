@@ -118,7 +118,7 @@ The game rules, the API, the SQLite database and the five-attempt limit were not
 
 ## D23. Add a .NET backend next to the Node one instead of replacing it
 
-The brief asks for an ASP.NET Core API that replaces the Node backend, but also says not to remove Node until the .NET version is fully tested. The .NET server is written and tested in process, but it has not yet been run as a real server in a browser here (see [testing.md](testing.md#net-backend)). So both backends stay. They use the same files and routes. *Alternative:* delete the Node server now, which would leave the project with an untested backend.
+The brief asks for an ASP.NET Core API that replaces the Node backend, but also says not to remove Node until the .NET version is fully tested. The .NET server is written and tested in process, but it has not yet been run as a real server in a browser here (see [testing.md](testing.md#earlier-run-net-backend)). So both backends stay. They use the same files and routes. *Alternative:* delete the Node server now, which would leave the project with an untested backend.
 
 ## D24. Hand-matched routes in the .NET API
 

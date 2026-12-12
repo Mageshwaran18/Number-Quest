@@ -9,11 +9,26 @@ Number Quest also has a second backend written in C# for .NET 10. It is meant to
 | C# game engine (`NumberQuest.Engine`) | Written. Passes the shared test cases and its own tests, with the same results as the TypeScript rules |
 | ASP.NET Core API (`NumberQuest.Api`) | Written. Tested **inside the test process** with `WebApplicationFactory` (routes, errors, SQLite, restart persistence, suggestions) |
 | xUnit tests | 219 passed, 0 failed |
-| Running the API as a real server | **Blocked on this machine.** Windows Application Control stopped `NumberQuest.Api.exe` from starting ("An Application Control policy has blocked this file"). Nothing was done to get around it |
+| Running the API as a real server | **Blocked on this machine.** Windows Application Control stopped `NumberQuest.Api.exe` from starting. See [The Windows restriction](#the-windows-restriction) |
 | Browser tests through the .NET server | **Not run.** `npm run test:e2e:dotnet` stopped at that error, so the full game has not been tried in a browser through .NET |
 | Comparing Node and .NET responses side by side | **Not done.** It would need the .NET server running |
 
 So the .NET version is implemented and unit-tested, but its use together with the browser page is unverified. Do not treat it as finished until `npm run test:e2e:dotnet` has passed on a machine where the executable is allowed to run.
+
+## The Windows restriction
+
+The development machine uses Windows Application Control, a security policy that only lets approved programs start. `dotnet run` builds `NumberQuest.Api.exe` and then starts it. Windows refused to start it:
+
+```text
+An Application Control policy has blocked this file.
+```
+
+What this means:
+
+- **It is a limit of that computer, not a bug in the code.** The policy was not changed and nothing was done to get around it.
+- **What still works:** building the C# projects and running the 219 xUnit tests with `dotnet test`. The tests run the API inside the test process, so no separate program has to start.
+- **What could not be done:** starting the .NET server, using it from a browser, running `npm run test:e2e:dotnet`, and comparing its answers with the Node server's.
+- **How to finish the check:** on a computer where Windows lets the program run, follow [Running it](#running-it), then run `npm run test:e2e:dotnet`. Until that passes, the Node server is the version to use.
 
 ## Projects
 
@@ -48,7 +63,9 @@ npm run build                  # the browser scripts are built by TypeScript, no
 dotnet run --project dotnet/NumberQuest.Api
 ```
 
-Then open <http://127.0.0.1:3000>. On the machine used for this project this command is blocked by Windows Application Control (see Status and limitations above). It uses `data/number-quest.db` and `data/sessions.json`, the same files as the Node server, so players, history and rounds in progress carry over. Run only one of the two servers at a time.
+When it is ready it prints `Number Quest listening on http://127.0.0.1:3000`. Open <http://127.0.0.1:3000> in a browser (or the host and port you set with `HOST` and `PORT`). On the machine used for this project this command is blocked (see [The Windows restriction](#the-windows-restriction)).
+
+It uses `data/number-quest.db` and `data/sessions.json`, the same files as the Node server, so players, history and rounds in progress carry over. Run only one of the two servers at a time.
 
 The settings are the same environment variables as the Node server (`PORT`, `HOST`, `NQ_DATA_FILE`, `NQ_DB_FILE`, `NQ_LOG_EVENTS`, `NQ_QUIET`). Differences: the fixed test secret `NQ_TEST_SECRET` needs `ASPNETCORE_ENVIRONMENT=Testing` (instead of `NODE_ENV=test`), and `NQ_SUGGEST_TIMEOUT_MS` sets how long to wait for a suggestion (default 2000).
 

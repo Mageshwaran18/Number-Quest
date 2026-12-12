@@ -2,20 +2,23 @@
 
 ## Overview
 
-Number Quest has three parts. They talk through a small JSON API.
+Number Quest has three parts. The browser and the server talk through a small JSON API.
 
 ```text
-Browser (TypeScript, plain HTML/CSS)        Server (Node.js, TypeScript)              Storage
-  src/client/*  public/*          --HTTP-->   src/server/app.ts  routes + checks
-  shows the public view only                  src/server/session.ts  GameService  ---> data/sessions.json   (rounds in progress)
-                                              src/shared/rules.ts  pure game rules     data/number-quest.db  (players, finished games; SQLite)
+Browser                      public/, src/client/
+   |   JSON over HTTP        shows what the server sends, never works out a result
+   v
+Node.js server               src/server/, src/shared/rules.ts
+   |                         picks the secret, applies the rules, checks every request
+   +--> data/sessions.json      rounds in progress
+   +--> data/number-quest.db    players and finished games (SQLite)
 ```
 
-- **Frontend:** one HTML page, one stylesheet and a few TypeScript modules compiled with `tsc`. No framework and no bundler. It only displays what the server sends and never works out a result itself.
-- **Backend:** a Node `http` server. It chooses the secret, applies the pure rules in `src/shared/rules.ts`, validates every request and keeps the secret private.
-- **Database:** SQLite through Node's built-in `node:sqlite`. It holds players and finished games. Rounds in progress live in a JSON file. See [database.md](database.md).
+- **Frontend:** one HTML page, one stylesheet and a few TypeScript modules compiled with `tsc`. No framework and no bundler.
+- **Backend:** a Node `http` server. It chooses the secret, applies the pure rules, validates every request and keeps the secret private.
+- **Storage:** SQLite (Node's built-in `node:sqlite`) holds players and finished games. Rounds in progress live in a JSON file. See [database.md](database.md).
 
-A second backend written in C# (ASP.NET Core) offers the same routes. It is described in [dotnet.md](dotnet.md) and has not been run in a browser (see [testing.md](testing.md#net-backend)). The rest of this file describes the Node version.
+A second backend written in C# (ASP.NET Core) offers the same routes. It is described in [dotnet.md](dotnet.md) and has not been run in a browser (see [testing.md](testing.md#earlier-run-net-backend)). The rest of this file describes the Node version.
 
 ## Modules
 
@@ -47,7 +50,7 @@ input "16" -> api.guess(id, "16") -> POST /api/games/{id}/guesses {"guess":"16"}
   -> GameService.guess: load session -> applyGuess(round, "16") -> decision
   -> save new round + sequence -> emit event {before, after} (public views)
   -> 200 {accepted, sessionId, state: PublicView, message}
--> api.ts parseEnvelope -> main.ts renders state, shows message
+  -> api.ts parseEnvelope -> main.ts renders state, shows message
 ```
 
 The browser sends the raw text so that the server's validation messages apply to exactly what the player typed. The client never sends counters. Any extra fields in the body, such as `attemptsRemaining` or `secret`, are ignored, and a test checks this.
@@ -103,8 +106,8 @@ button -> api.suggestion(id) -> GET /api/games/{id}/suggestion
   -> getSuggestion(view, service, timeout): service answer -> suggestionFits? -> use it
                                             failure / timeout / bad number -> lowest possible number
   -> 200 { ...envelope, suggestion: { value, source } }
--> api.ts parseSuggestion re-checks the number against the returned state
--> main.ts shows it only if the game on screen has not changed since the request
+  -> api.ts parseSuggestion re-checks the number against the returned state
+  -> main.ts shows it only if the game on screen has not changed since the request
 ```
 
 The service receives the public view only. Nothing is saved and no event is emitted, so asking never changes a game. The browser keeps a counter that goes up whenever the game on screen changes, so an answer that arrives after a guess or a new round is dropped. If the request fails or takes more than four seconds, the page shows "Suggestions are not available right now." and play carries on. The built-in service runs inside the server; no external service is used.
@@ -141,10 +144,6 @@ The page layout, theme and accessibility choices are described in [ui-design.md]
 
 **Layout.** The page fills the viewport with three panels: play, hints and history (tabs on phones). It never scrolls. The history panel pages through the latest games, and `fitHistoryPage()` measures how many rows fit. The event log opens in a paged `<dialog>`. See [ui-design.md](ui-design.md#layout) and decision D22.
 
-## Design choices
-
-See [decisions.md](decisions.md) for the reasoning and the alternatives considered.
-
 ## Players and history
 
 Players and completed games are stored in SQLite; see [database.md](database.md) for the schema and write order. In outline:
@@ -160,3 +159,7 @@ history panel -> GET /api/players/{id}/history -> totals + 50 latest games
 `GameService` receives the store through a small `GameRecorder` interface (`getPlayer`, `recordCompletedGame`). Tests can pass a failing double to check the error paths. When no recorder is passed, which only the pure gameplay tests do, the service runs exactly as before: no player required, nothing recorded. The running server always passes one.
 
 The history panel loads outside the main request queue. It never disables game controls, its errors appear only in the panel ("Your current game is not affected"), and a slower, older history response cannot overwrite a newer one.
+
+## Design choices
+
+See [decisions.md](decisions.md) for the reasoning and the alternatives considered.

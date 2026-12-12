@@ -32,9 +32,11 @@ The server has no runtime dependencies: SQLite comes with Node, so there is no d
 
 ## Setup and run
 
-From the repository root (the folder containing `package.json`):
+Get the code, then run the commands from the repository root (the folder containing `package.json`):
 
 ```sh
+git clone https://github.com/Mageshwaran18/Number-Quest.git
+cd Number-Quest
 npm install
 npm run build
 npm start

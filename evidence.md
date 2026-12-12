@@ -149,4 +149,3 @@ To be completed by the learner.
 - Testing in Firefox.
 - Screenshots of terminal windows (only text logs and the Playwright report picture exist).
 - Any container image or deployment evidence (P1).
-- A destination for pushing the repository. None was given, so nothing was pushed.

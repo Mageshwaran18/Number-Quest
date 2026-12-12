@@ -80,4 +80,4 @@ Generated folders (`dist/`, `release/`, `test-results/`, `node_modules/`, `bin/`
 | Container image, health probes in a cluster, GitOps deployment (P1) | **Not implemented.** Docker, Kubernetes and GitOps were not used. Needs authorised classroom infrastructure |
 | Session expiry and clean-up | Not implemented |
 | Durable event log | Not implemented |
-| Git remote | None. The repository is local; nothing has been pushed anywhere |
+| Git remote | `origin` is <https://github.com/Mageshwaran18/Number-Quest.git> (branch `main`) |
