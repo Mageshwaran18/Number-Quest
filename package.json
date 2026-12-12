@@ -1,7 +1,7 @@
 {
   "name": "number-quest",
   "version": "0.1.0",
-  "description": "Guess a hidden whole number from 1 to 20 in six attempts, with three mathematical hints.",
+  "description": "Guess a number between 1 and 30 in five attempts, with three mathematical hints.",
   "private": true,
   "type": "module",
   "engines": {

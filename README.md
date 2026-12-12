@@ -20,7 +20,9 @@ Number Quest is a standalone project. It is a *proposed* alternative to the BP S
 
 ## Technology
 
-TypeScript and Node.js (no framework, no bundler), the built-in `node:sqlite` module, Vitest and Playwright. A second backend in C# / ASP.NET Core (.NET 10) is included; see [docs/dotnet.md](docs/dotnet.md) for what has and has not been verified.
+- **Node.js is the working and tested backend.** It uses TypeScript (no framework, no bundler), the built-in `node:sqlite` module, Vitest and Playwright. This is the version to run.
+- **The C# / ASP.NET Core (.NET 10) backend is included but its browser integration is unverified.** Its code and 219 xUnit tests pass, but Windows Application Control blocked the .NET server on the development machine, so the game has not been run in a browser through .NET. See [docs/dotnet.md](docs/dotnet.md).
+- **Docker and Kubernetes deployment are not completed.** The project has only been run locally.
 
 ## Prerequisites
 
@@ -37,7 +39,7 @@ Get the code, then run the commands from the repository root (the folder contain
 ```sh
 git clone https://github.com/Mageshwaran18/Number-Quest.git
 cd Number-Quest
-npm install
+npm ci
 npm run build
 npm start
 ```
@@ -47,7 +49,7 @@ Then open <http://127.0.0.1:3000>.
 ### The .NET backend (optional)
 
 ```sh
-npm install
+npm ci
 npm run build                                  # builds the browser scripts
 dotnet run --project dotnet/NumberQuest.Api
 ```
