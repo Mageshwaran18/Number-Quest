@@ -27,3 +27,36 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t number-quest:latest .
+
+      - name: Test running container
+        run: |
+          docker run -d \
+            --name number-quest-test \
+            -p 127.0.0.1:3000:3000 \
+            number-quest:latest
+
+          echo "Checking container health..."
+
+          for i in {1..15}; do
+            if curl --fail --silent http://127.0.0.1:3000/healthz; then
+              echo "Container is healthy"
+              break
+            fi
+            sleep 2
+          done
+
+          curl --fail --show-error http://127.0.0.1:3000/healthz
+          curl --fail --show-error http://127.0.0.1:3000/
+          curl --fail --show-error http://127.0.0.1:3000/api/game-config
+
+          echo "Container checks passed"
+
+      - name: Show container logs
+        if: always()
+        run: |
+          docker logs number-quest-test 2>&1 || true
+
+      - name: Stop test container
+        if: always()
+        run: |
+          docker rm -f number-quest-test 2>/dev/null || true
