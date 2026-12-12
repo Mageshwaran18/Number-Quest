@@ -22,7 +22,8 @@ Number Quest is a standalone project. It is a *proposed* alternative to the BP S
 
 - **Node.js is the working and tested backend.** It uses TypeScript (no framework, no bundler), the built-in `node:sqlite` module, Vitest and Playwright. This is the version to run.
 - **The C# / ASP.NET Core (.NET 10) backend is included but its browser integration is unverified.** Its code and 219 xUnit tests pass, but Windows Application Control blocked the .NET server on the development machine, so the game has not been run in a browser through .NET. See [docs/dotnet.md](docs/dotnet.md).
-- **Docker and Kubernetes deployment are not completed.** The project has only been run locally.
+- **Docker: built and verified using GitHub Actions.** The image builds and the container passes basic checks (`/healthz`, `/` and `/api/game-config`). See [Docker](#docker).
+- **Kubernetes deployment is not completed.**
 
 ## Prerequisites
 
@@ -99,6 +100,18 @@ npm run release
 
 This builds the project, writes `release/number-quest-<version>/` with a checksum manifest, and starts the packaged server to smoke-test it. To run the packaged copy, go into that folder and run `node dist/server/main.js`.
 
+## Docker
+
+**Status: built and verified using GitHub Actions** (commit `1503816`, [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/48958421635/job/150581751273)). Kubernetes deployment is not completed.
+
+The `Dockerfile` packages the Node.js server (not the .NET one). To run the Docker workflow:
+
+1. On GitHub, open the **Actions** tab of the repository.
+2. Choose **Number Quest Docker Build** and click **Run workflow** (branch `main`).
+3. Open the finished run. It installs the packages, builds, runs the Vitest tests, builds the Docker image, starts the container and checks `/healthz`, `/` and `/api/game-config`.
+
+Players and history are stored inside the container, so they are lost when the container is removed. Keeping them across restarts has not been verified. More detail is in [docs/handover.md](docs/handover.md#docker-and-github-actions).
+
 ## How to play
 
 1. Type your name and choose **Start Game**. Use the same name next time; names match regardless of upper or lower case.
@@ -119,6 +132,7 @@ src/server/   session.ts, repository.ts, telemetry.ts, app.ts (HTTP), main.ts, s
 src/client/   api.ts (validated API client), present.ts (display text), main.ts (DOM)
 dotnet/       NumberQuest.Engine (C# rules), NumberQuest.Api (ASP.NET Core), NumberQuest.Tests (xUnit)
 public/       index.html, styles.css (Sumi Ink theme, three-panel layout)
+Dockerfile    the container image; .github/workflows/docker-build.yml is its GitHub Actions check
 tests/unit/   Vitest tests; tests/fixtures/shared-cases.json (shared by TypeScript and C#)
 tests/e2e/    Playwright journeys
 scripts/      release.mjs, persistence-check.mjs, layout-check.mjs, capture-evidence.mjs,
@@ -144,7 +158,7 @@ docs/         the documents below, plus screenshots/ and logs/
 
 ## Limitations
 
-- **Verified locally only.** The Node.js version works on the development machine (Windows 11). It has not been deployed anywhere. Docker, Kubernetes and GitOps deployment were not implemented.
+- **Verified locally only.** The Node.js version works on the development machine (Windows 11). It has not been deployed anywhere. The Docker image was built and checked in GitHub Actions only. Kubernetes and GitOps deployment were not implemented.
 - **The .NET version is not verified end to end.** The C# engine and API are written and pass their 219 xUnit tests, but Windows Application Control blocks the .NET executable on the development machine. The full game through .NET in a browser has not been tested.
 - **Browsers.** Tests ran in Chromium (desktop and Pixel 7 sizes) and Microsoft Edge. Firefox was not tested.
 - Sessions are stored in one JSON file that is rewritten on every action. That suits a single local process, not concurrent servers or heavy traffic. Sessions never expire.

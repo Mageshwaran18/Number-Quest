@@ -1,6 +1,6 @@
 # Testing
 
-The latest verified results are in [Final verification](#final-verification-submission-run), straight below. Sections titled "Earlier run" are older results from during development. Their numbers can differ from the final run because tests were added over time. They are kept as a record and are replaced by the final run.
+The latest verified results are in [Final verification](#final-verification-submission-run) and [Docker build and container check](#docker-build-and-container-check), straight below. Sections titled "Earlier run" are older results from during development. Their numbers can differ from the final run because tests were added over time. They are kept as a record and are replaced by the final run.
 
 ## Final verification (submission run)
 
@@ -44,6 +44,24 @@ The policy was not changed or worked around. The C# API is tested inside the xUn
 
 **Screenshots.** The screenshots in [screenshots/](screenshots/) are real captures of the game, taken by `scripts/capture-evidence.mjs`. `09-test-results.png` is the Playwright report from the run above (139 passed, 0 failed, 20 skipped). See [../evidence.md](../evidence.md#screenshots).
 
+## Docker build and container check
+
+Run in GitHub Actions on commit `1503816` ("Fixed container access"). Evidence: [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/48958421635/job/150581751273). The workflow file is `.github/workflows/docker-build.yml`. It runs only when started by hand (see [How to run the tests](#how-to-run-the-tests)).
+
+| Check | What was run | Status |
+| --- | --- | --- |
+| Install, build, unit tests | `npm ci`, `npm run build`, `npx vitest run` on the runner | Passed |
+| Docker image | `docker build -t number-quest:latest .` | Passed |
+| Container health | `GET http://127.0.0.1:3000/healthz` | Passed |
+| Game page | `GET http://127.0.0.1:3000/` | Passed |
+| Game settings | `GET http://127.0.0.1:3000/api/game-config` | Passed |
+
+The status comes from the run succeeding. Each request uses `curl --fail`, so an error response would have failed the job. The response bodies, the run date and the number of Vitest tests on the runner were not copied here, so they are **unverified** in this repository; the run page is the record.
+
+**Earlier failure.** An earlier run failed the container check because the server inside the container listened only on `127.0.0.1`. Commit `1503816` adds `ENV HOST=0.0.0.0` to the `Dockerfile`; the server code and the local default (`127.0.0.1`) did not change. The link to the failed run was not recorded.
+
+**Not covered.** No gameplay, browser tests or restart check were run inside the container, so keeping data across container restarts is **not verified**. Kubernetes and Argo CD were not done.
+
 ## How to run the tests
 
 All commands run from the repository root.
@@ -57,6 +75,7 @@ All commands run from the repository root.
 | `npm run test:e2e:dotnet` | The Playwright tests against the .NET server. **Blocked on the development machine** (see the Final verification section above) |
 | `NQ_EDGE=1 npx playwright test` | Adds a third browser project that uses the installed Microsoft Edge |
 | `npm run release` | Builds, packages `release/number-quest-<version>/`, smoke-tests the packaged server |
+| GitHub Actions: **Number Quest Docker Build** > **Run workflow** | Installs, builds, runs Vitest, builds the Docker image, starts the container and checks `/healthz`, `/` and `/api/game-config` |
 | `node scripts/persistence-check.mjs` | Starts the real server on temporary files, plays, restarts the process, and compares the active round and the SQLite history |
 | `node scripts/screenshots.mjs` | Desktop and mobile screenshots for visual review, to `test-results/screenshots/` |
 | `node scripts/capture-evidence.mjs` | The named screenshots in `docs/screenshots/` that are used as evidence |

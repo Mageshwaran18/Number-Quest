@@ -14,8 +14,10 @@ This file records what was built, what was tested, what the results were, and wh
 | ASP.NET Core API | Built; tested inside the test process only. **Not run as a server: Windows Application Control blocks it** |
 | Full game through .NET in a browser | **Not verified** |
 | Firefox | **Not tested** |
-| Docker, Kubernetes, GitOps | **Not implemented** |
-| Deployment | None. Local machine only |
+| Docker image and container check | Built and verified using GitHub Actions on commit `1503816`. See [Docker build and container check](#docker-build-and-container-check) |
+| Data kept across container restarts | **Not verified** |
+| Kubernetes, GitOps (Argo CD) | **Not implemented** |
+| Deployment | None. The container was only run as a test inside GitHub Actions |
 
 ## Starting point
 
@@ -69,6 +71,33 @@ Run on 2026-12-11 on Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 
 
 The Windows policy was not changed or worked around.
 
+## Docker build and container check
+
+**Result.** The GitHub Actions workflow **Number Quest Docker Build** succeeded on commit `1503816` ("Fixed container access"). Workflow run: <https://github.com/Mageshwaran18/Number-Quest/actions/runs/48958421635/job/150581751273>. The workflow file is `.github/workflows/docker-build.yml` and the image is described by `Dockerfile`.
+
+What the workflow does, and the result of the successful run:
+
+| Step | What it does | Result |
+| --- | --- | --- |
+| Install, build, unit tests | `npm ci`, `npm run build`, `npx vitest run` on the GitHub runner (Node 22) | Passed |
+| Docker image build | `docker build -t number-quest:latest .` (Node 22 image, builds the TypeScript, starts `node dist/server/main.js`) | Passed |
+| Start the container | Runs the image with port 3000 published on the runner's `127.0.0.1` | Passed |
+| `GET /healthz` | Waits up to 15 tries, then requests it | Passed |
+| `GET /` | Requests the game page | Passed |
+| `GET /api/game-config` | Requests the game settings | Passed |
+
+Each request uses `curl --fail`, so an error response would have failed the job. Because the job succeeded, all three requests returned a success status.
+
+**Earlier container networking failure and its fix.** An earlier run built the image but failed the container check. Inside the container the server listened only on `127.0.0.1`, so the published port could not reach it. The fix, in commit `1503816`, adds `ENV HOST=0.0.0.0` to the `Dockerfile`. The server code already read the `HOST` setting, so no application code was changed. Running locally without `HOST` still listens on `127.0.0.1`.
+
+**Not recorded or not verified.**
+
+- The link and commit of the earlier failed run were not recorded here.
+- The response bodies, the run date and duration, and the number of Vitest tests on the runner were not copied from the run. The run page is the record.
+- Whether players and history survive a container restart: **not verified**. The `Dockerfile` has no volume, so data stays inside the container.
+- No game play, browser tests or persistence check were run inside the container.
+- Kubernetes, Argo CD and GitOps were not done. The .NET server was not put in a container, and .NET browser integration is still unverified.
+
 ## Screenshots
 
 All are real screenshots of the running game, taken by `node scripts/capture-evidence.mjs`. A test server with a fixed secret (14) was used so that winning and losing could be shown; the normal-server picture uses a random secret. Test data was in memory or in a temporary folder, never in `data/`.
@@ -112,7 +141,7 @@ Number Quest is a **proposed alternative game**. No facilitator approval has bee
 
 | Project | Status | Notes |
 | --- | --- | --- |
-| P1 foundation | **Not verified / needs approval** | The page, API and `/healthz` work locally, with a local release and checksums. There is no container image, deployment configuration, Kubernetes or GitOps. |
+| P1 foundation | **Not verified / needs approval** | The page, API and `/healthz` work locally, with a local release and checksums. A Docker image builds and passes a basic container check in GitHub Actions. There is no Kubernetes or GitOps deployment. |
 | W2.10 planning | **Proposed / not verified** | The game contract, invalid-action examples and acceptance path are in `docs/game-design.md` and `docs/testing.md`. Not reviewed by a facilitator. |
 | P2 TypeScript | **Proposed / not verified** | Typed models, pure rules, browser lifecycle, API errors, regression tests, events and a local release are built and tested. The treasure/range fixtures were not available and do not validate this game. |
 | P3 contextual hints | **Partly built / not approved** | Suggest Next Guess is built and tested, with validation, a fallback, a timeout and outdated-answer handling. It uses a local service, not an academy adapter. The three maths hints are core features, not P3. |
@@ -124,7 +153,7 @@ Number Quest is a **proposed alternative game**. No facilitator approval has bee
 - The Node.js application works locally. It has not been deployed.
 - The C# engine and .NET API are implemented and unit-tested. Windows Application Control blocks the .NET API executable, so full browser integration through .NET is unverified.
 - Firefox was not tested.
-- Docker, Kubernetes and GitOps deployment were not implemented.
+- The Docker image was built and checked in GitHub Actions only. Kubernetes and GitOps deployment were not implemented, and keeping data across container restarts is not verified.
 - Sessions are in one JSON file, never expire, and suit one local process. The event log is in memory only.
 - There are no accounts. A name is a display name only.
 - Suggest Next Guess has no external service. Its timeout and failure handling are tested with stand-in services.
@@ -148,4 +177,4 @@ To be completed by the learner.
 - The game running through the .NET server in a browser (blocked by Windows Application Control).
 - Testing in Firefox.
 - Screenshots of terminal windows (only text logs and the Playwright report picture exist).
-- Any container image or deployment evidence (P1).
+- Kubernetes and GitOps (Argo CD) deployment evidence (P1). The Docker evidence is in the Docker section above.

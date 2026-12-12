@@ -25,7 +25,25 @@ Development loop: `npm run dev` builds and starts. There is no watch mode. Rebui
 
 To run a release: `cd release/number-quest-0.1.0 && node dist/server/main.js`. It needs no `npm install`, because the server has no runtime dependencies.
 
-Only a local release has been made. No container image, GitOps manifest or classroom deployment exists.
+Only a local release has been made. A Docker image is built only inside GitHub Actions and is not published anywhere (see [Docker and GitHub Actions](#docker-and-github-actions)). No GitOps manifest or classroom deployment exists.
+
+## Docker and GitHub Actions
+
+The `Dockerfile` packages the Node.js server on Node 22. The workflow `.github/workflows/docker-build.yml` builds it and checks the running container. The last run succeeded on commit `1503816`: [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/48958421635/job/150581751273).
+
+To reproduce the Docker build with GitHub Actions:
+
+1. Open the repository on GitHub and click the **Actions** tab. You need permission to run workflows.
+2. Choose **Number Quest Docker Build** in the list on the left, then **Run workflow** on branch `main`. It does not start by itself when you push.
+3. Open the run. The steps are: `npm ci`, build, Vitest, `docker build`, start the container, then requests to `/healthz`, `/` and `/api/game-config`. The log step at the end prints the server's start-up lines.
+4. A green run means the image built and all three requests answered with a success status.
+
+Things to know:
+
+- Inside a container the server must listen on `0.0.0.0`, or the published port cannot reach it. The `Dockerfile` sets `HOST=0.0.0.0`. Running without Docker still listens on `127.0.0.1`.
+- **Container persistence is not verified.** Players and history are written to `data/` inside the container, and the `Dockerfile` defines no volume. They are lost if the container is removed, and nobody has tested whether they survive a restart.
+- The workflow only builds and tests. It does not publish the image or deploy it. Kubernetes and Argo CD are not done.
+- The workflow builds with `docker build -t number-quest:latest .` and starts the container with `docker run -d -p 127.0.0.1:3000:3000 number-quest:latest`. Running these on your own computer was not part of the recorded evidence.
 
 ## Data and recovery
 
@@ -54,6 +72,7 @@ Only a local release has been made. No container image, GitOps manifest or class
 | `dotnet run` or `npm run test:e2e:dotnet` stops with "An Application Control policy has blocked this file" | A Windows security policy blocks the .NET executable on that machine. This is a limit of the machine, not of the code. See [dotnet.md](dotnet.md) |
 | .NET server answers 404 for `/js/...` | The browser scripts have not been built; run `npm run build` |
 | e2e `webServer` fails to start | Port 4173 in use, or `npm run build` was skipped (`test:e2e` builds first) |
+| The Docker container starts but the published port gives no answer | The server is listening on `127.0.0.1` inside the container. Set `HOST=0.0.0.0` (the `Dockerfile` already does) |
 
 ## Maintaining the project
 
@@ -77,7 +96,9 @@ Generated folders (`dist/`, `release/`, `test-results/`, `node_modules/`, `bin/`
 | Contextual "Suggest next guess" (P3) with an academy adapter | A local version is built and tested (see [decisions D25 and D26](decisions.md)). It is not an academy adapter and has not been approved |
 | C# rules and xUnit parity (P4) | Built and passing against the shared test cases, not checked against academy fixtures |
 | Integrated .NET game (P5) | API built and tested in process; not verified in a browser |
-| Container image, health probes in a cluster, GitOps deployment (P1) | **Not implemented.** Docker, Kubernetes and GitOps were not used. Needs authorised classroom infrastructure |
+| Docker image and container check (P1) | Built and verified using GitHub Actions only (see above). Not published or deployed |
+| Data kept across container restarts | **Not verified.** No volume is configured |
+| Health probes in a cluster, Kubernetes and GitOps (Argo CD) deployment (P1) | **Not implemented.** Needs authorised classroom infrastructure |
 | Session expiry and clean-up | Not implemented |
 | Durable event log | Not implemented |
 | Git remote | `origin` is <https://github.com/Mageshwaran18/Number-Quest.git> (branch `main`) |
