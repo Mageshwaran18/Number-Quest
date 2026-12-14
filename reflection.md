@@ -16,6 +16,14 @@ I also ran into some basic errors while writing the Dockerfile, especially with 
 
 The project needed to show what I learned along the way, and for databases I used SQLite, which is built into Node.js. Kishore also suggested it. It is lightweight and easy to work with, develop with and demonstrate.
 
+## What the tests caught
+
+The Docker container check in GitHub Actions caught a networking problem. The image was built, but the container health check failed because the server was listening only on 127.0.0.1, so the published port could not reach it. The container configuration was changed so that the server listens on 0.0.0.0. After the change, the GitHub Actions workflow passed.
+
+## What is still open
+
+The .NET backend was built and unit-tested, but Windows Application Control prevented it from running, so it has not been tested in a browser. Kubernetes deployment and container persistence testing are also incomplete because a suitable environment was not available. Firefox testing was not performed because Firefox was not installed.
+
 ## What I would do differently
 
 I would add animations, for example when a guess is right or wrong, and clearer signs that show whether the number is higher or lower.

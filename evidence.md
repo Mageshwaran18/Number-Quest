@@ -2,7 +2,7 @@
 
 Learner ID: `LEARNER-SYNTHETIC-001` (synthetic placeholder; replace with the real ID if the academy requires one)
 
-This file records what was built, what was tested, what the results were, and what is still open. It is not the learner's own reflection or assessment answers, which belong in separate documents. The reflection so far is in [reflection.md](reflection.md).
+This file records what was built, what was tested, what the results were, and what is still open. It is not the learner's own reflection or assessment answers, which belong in separate documents. The reflection is in [reflection.md](reflection.md).
 
 ## Summary
 
@@ -171,7 +171,7 @@ To be completed by the learner.
 ## Missing evidence and open submission items
 
 - The real learner ID (this file has a placeholder).
-- The learner's own assessment answers (a separate document). The reflection in [reflection.md](reflection.md) still needs two sections: what the tests caught, and what is still open.
+- The learner's own assessment answers (a separate document). The reflection is in [reflection.md](reflection.md).
 - The learner's completed declaration above.
 - Facilitator approval for the alternative game, and any academy fixtures or adapter.
 - The game running through the .NET server in a browser (blocked by Windows Application Control).
