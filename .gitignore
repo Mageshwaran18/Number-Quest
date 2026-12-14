@@ -26,3 +26,4 @@ TestResults/
 .vscode/
 *.user
 .env
+PROJECT_OVERVIEW.md
