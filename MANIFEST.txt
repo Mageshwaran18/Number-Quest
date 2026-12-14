@@ -2,7 +2,7 @@ Number Quest final submission
 To rebuild: npm ci; npm run build; npm test; dotnet test dotnet/NumberQuest.slnx   (see README.md)
 SHA-256 of every file below (this manifest excluded):
 
-ea59f1b83457bd30945aabc4327bff75605980b718592d93a6e95409a430c402 *.github/workflows/docker-build.yml
+ebb52c4ce3d06f376918af3e576178496c8d8fc0499e903984331c43b1f46ef0 *.github/workflows/docker-build.yml
 1cf9d2eb8ca0ea447b3e11c23cb9854f28b46dcde6f6d921a32caf6e1006ad60 *.gitignore
 84c39a5d7fa8c4462f88040d0a34c6546f0c790f90b6b64bce9a8c0ea46d71ec *Dockerfile
 e452d5bf20241d2a8b20ff282150b0cf69511327c225a8faac7611bd3a3fce14 *README.md
@@ -69,6 +69,8 @@ e1ce16addc3ff525c37f63052e0375c8a6f3c8070be9b326e30a958409bd2e95 *dotnet/NumberQ
 bbc66afd7c2a1e496a9d8d24c5a1eea9ce7dd376772b60b9fefad3d9800a98dc *dotnet/NumberQuest.Tests/SuggestionTests.cs
 d4eeeeb84bcd876623faca29e928af1ef9a08b4dc4c0eb13c13114dff5dcf826 *dotnet/NumberQuest.slnx
 8b2a71698e3b32a1d1d3fe21a65f97748822a63c08b5d252738d0b43752898e7 *evidence.md
+e043a2d981b6b8b3cdc2c8e4de72d4abf55e80894913d62f4abd9b36424a9fd6 *k8s/deployment.yaml
+31be0454f2740d5e43610b709bcf55aed6ecb802bc37fb78e447c29f5bb1f682 *k8s/service.yaml
 87357aec088529b566b03269d42945999aa4de1b0e24097b39e16593cab61466 *package-lock.json
 62143e2c7d7ad1f796623e4071811c1c4e4cdf8fe93030870b5fb5ee6bb7a27a *package.json
 ca415d2c26ca12d25f9b6b1b5f7572078a025cc04424ad6809892f176b89685b *playwright.config.ts

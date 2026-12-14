@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: number-quest
+  labels:
+    app: number-quest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: number-quest
+  template:
+    metadata:
+      labels:
+        app: number-quest
+    spec:
+      containers:
+        - name: number-quest
+          image: number-quest:latest
+          # The image is loaded into the kind cluster, so never pull it from a registry.
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "3000"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 5

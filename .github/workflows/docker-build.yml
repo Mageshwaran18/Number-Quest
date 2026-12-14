@@ -60,3 +60,61 @@ jobs:
         if: always()
         run: |
           docker rm -f number-quest-test 2>/dev/null || true
+
+      # Kubernetes check: a temporary kind cluster (Kubernetes in Docker) that
+      # exists only for this run. The image is not published anywhere.
+      - name: Check kind and kubectl
+        run: |
+          if ! command -v kind > /dev/null; then
+            curl --fail --location --output kind https://kind.sigs.k8s.io/dl/v0.24.0/kind-linux-amd64
+            chmod +x kind
+            sudo mv kind /usr/local/bin/kind
+          fi
+          kind version
+          kubectl version --client
+
+      - name: Create temporary kind cluster
+        run: kind create cluster --name number-quest --wait 120s
+
+      - name: Load Docker image into kind
+        run: kind load docker-image number-quest:latest --name number-quest
+
+      - name: Deploy to Kubernetes
+        run: kubectl apply -f k8s/
+
+      - name: Wait for the Deployment to become ready
+        run: kubectl rollout status deployment/number-quest --timeout=120s
+
+      - name: Test the Service
+        run: |
+          kubectl port-forward service/number-quest 8080:3000 > port-forward.log 2>&1 &
+          PF_PID=$!
+          trap 'kill $PF_PID 2>/dev/null || true' EXIT
+
+          echo "Checking the Service..."
+
+          for i in {1..15}; do
+            if curl --fail --silent http://127.0.0.1:8080/healthz; then
+              echo "Service is reachable"
+              break
+            fi
+            sleep 2
+          done
+
+          curl --fail --show-error http://127.0.0.1:8080/healthz
+          curl --fail --show-error http://127.0.0.1:8080/
+          curl --fail --show-error http://127.0.0.1:8080/api/game-config
+
+          echo "Kubernetes checks passed"
+
+      - name: Show Pod details and logs if a check failed
+        if: failure()
+        run: |
+          kubectl get pods,svc -o wide || true
+          kubectl describe pods -l app=number-quest || true
+          kubectl logs -l app=number-quest --tail=100 || true
+          cat port-forward.log || true
+
+      - name: Delete temporary kind cluster
+        if: always()
+        run: kind delete cluster --name number-quest || true
