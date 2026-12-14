@@ -158,21 +158,10 @@ Number Quest is a **proposed alternative game**. No facilitator approval has bee
 - There are no accounts. A name is a display name only.
 - Suggest Next Guess has no external service. Its timeout and failure handling are tested with stand-in services.
 
-## Learner declaration
-
-To be completed by the learner.
-
-- [ ] I have read the code and documents in this repository.
-- [ ] I have run the game and the tests myself.
-- [ ] I can explain the main parts: the rules, the API, the database and the tests.
-- [ ] I have listed here anything I wrote or changed myself: ______
-- [ ] I have written my own reflection and assessment answers in a separate document.
-
 ## Missing evidence and open submission items
 
 - The real learner ID (this file has a placeholder).
 - The learner's own assessment answers (a separate document). The reflection is in [reflection.md](reflection.md).
-- The learner's completed declaration above.
 - Facilitator approval for the alternative game, and any academy fixtures or adapter.
 - The game running through the .NET server in a browser (blocked by Windows Application Control).
 - Testing in Firefox.
