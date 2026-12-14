@@ -25,25 +25,46 @@ Development loop: `npm run dev` builds and starts. There is no watch mode. Rebui
 
 To run a release: `cd release/number-quest-0.1.0 && node dist/server/main.js`. It needs no `npm install`, because the server has no runtime dependencies.
 
-Only a local release has been made. A Docker image is built only inside GitHub Actions and is not published anywhere (see [Docker and GitHub Actions](#docker-and-github-actions)). No GitOps manifest or classroom deployment exists.
+Only a local release has been made. A Docker image is built only inside GitHub Actions and is not published anywhere (see [Docker and GitHub Actions](#docker-and-github-actions)). A minimal Kubernetes Deployment and Service (`k8s/`) are tested only on a temporary kind cluster inside GitHub Actions. No Argo CD / GitOps setup or classroom deployment exists.
 
 ## Docker and GitHub Actions
 
-The `Dockerfile` packages the Node.js server on Node 22. The workflow `.github/workflows/docker-build.yml` builds it and checks the running container. The last run succeeded on commit `1503816`: [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/48958421635/job/150581751273).
+The `Dockerfile` packages the Node.js server on Node 22. The workflow `.github/workflows/docker-build.yml` builds it and checks the running container. Run #5 succeeded on commit `817f86d` ([workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/49273382157)) and also passed the Kubernetes check. An earlier Docker-only run succeeded on commit `1503816` ([workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/48958421635/job/150581751273)).
 
 To reproduce the Docker build with GitHub Actions:
 
 1. Open the repository on GitHub and click the **Actions** tab. You need permission to run workflows.
 2. Choose **Number Quest Docker Build** in the list on the left, then **Run workflow** on branch `main`. It does not start by itself when you push.
-3. Open the run. The steps are: `npm ci`, build, Vitest, `docker build`, start the container, then requests to `/healthz`, `/` and `/api/game-config`. The log step at the end prints the server's start-up lines.
-4. A green run means the image built and all three requests answered with a success status.
+3. Open the run. The steps are: `npm ci`, build, Vitest, `docker build`, start the container, then requests to `/healthz`, `/` and `/api/game-config`. The log step prints the server's start-up lines. The same run then does the Kubernetes check (see [Kubernetes check](#kubernetes-check)).
+4. A green run means the image built, all three container requests answered with a success status, and the Kubernetes check passed.
 
 Things to know:
 
 - Inside a container the server must listen on `0.0.0.0`, or the published port cannot reach it. The `Dockerfile` sets `HOST=0.0.0.0`. Running without Docker still listens on `127.0.0.1`.
 - **Container persistence is not verified.** Players and history are written to `data/` inside the container, and the `Dockerfile` defines no volume. They are lost if the container is removed, and nobody has tested whether they survive a restart.
-- The workflow only builds and tests. It does not publish the image or deploy it. Kubernetes and Argo CD are remaining work.
+- The workflow only builds and tests. It does not publish the image or deploy it to any real environment. Argo CD / GitOps are incomplete.
 - The workflow builds with `docker build -t number-quest:latest .` and starts the container with `docker run -d -p 127.0.0.1:3000:3000 number-quest:latest`. Running these on your own computer was not part of the recorded evidence.
+
+### Kubernetes check
+
+The same workflow also tests a minimal Kubernetes setup on a temporary kind cluster (Kubernetes in Docker). Run #5 succeeded on commit `817f86d`: [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/49273382157). In that run the cluster had one control-plane node (`kindest/node:v1.37.0`), the Deployment rolled out, and `/healthz`, `/` and `/api/game-config` all answered through `kubectl port-forward` to the Service. You do not need Kubernetes on your own computer, and nothing is deployed to BP infrastructure.
+
+To reproduce it, run the workflow as described above and open the steps after **Stop test container**:
+
+1. **Create temporary kind cluster** and **Load Docker image into kind**. The image is the one built earlier in the same run, and nothing is published.
+2. **Deploy to Kubernetes** applies `k8s/deployment.yaml` (1 replica, port 3000, `HOST=0.0.0.0`) and `k8s/service.yaml`.
+3. **Wait for the Deployment to become ready** waits for the Pod and its readiness probe on `/healthz`.
+4. **Test the Service** requests `/healthz`, `/` and `/api/game-config` through the Service, using `kubectl port-forward`.
+5. **Show Pod details and logs if a check failed** runs only on a failure. **Delete temporary kind cluster** always runs last.
+
+Things to know:
+
+- The Deployment uses `imagePullPolicy: Never`, so the image has to be loaded into the cluster first. If a Pod shows `ErrImageNeverPull`, the load step did not work.
+- The workflow uses the `kind` and `kubectl` already on the runner (kind v0.33.0 and kubectl client v1.37.3 in run #5). It only downloads kind v0.24.0 if `kind` is missing, so a newer runner image can bring different versions.
+- GitHub shows a warning on the run: `actions/checkout@v4` and `actions/setup-node@v4` target Node.js 20, which is deprecated, and were forced to run on Node.js 24. Run #5 still passed, but those actions may need newer versions in the future.
+- **Persistent storage and recovery are incomplete.** No volume is defined, so players and history live inside the Pod's container and are lost if the Pod is deleted or recreated. Recovery has not been tested.
+- **Argo CD / GitOps are incomplete.** There is no GitOps setup.
+- The cluster is a throwaway test on a GitHub runner, not a real or shared environment.
 
 ## Data and recovery
 
@@ -73,6 +94,7 @@ Things to know:
 | .NET server answers 404 for `/js/...` | The browser scripts have not been built; run `npm run build` |
 | e2e `webServer` fails to start | Port 4173 in use, or `npm run build` was skipped (`test:e2e` builds first) |
 | The Docker container starts but the published port gives no answer | The server is listening on `127.0.0.1` inside the container. Set `HOST=0.0.0.0` (the `Dockerfile` already does) |
+| A Pod in the kind cluster shows `ErrImageNeverPull` | The Deployment never pulls images. Load the image first with `kind load docker-image number-quest:latest --name number-quest` (the workflow does this) |
 
 ## Maintaining the project
 
@@ -90,15 +112,17 @@ Generated folders (`dist/`, `release/`, `test-results/`, `node_modules/`, `bin/`
 
 | Item | Status |
 | --- | --- |
-| Run the .NET server and the browser tests through it (`npm run test:e2e:dotnet`) | **Remaining.** Blocked by Windows Application Control on the development machine. Needs a machine where the executable may run |
+| Run the .NET server and the browser tests through it (`npm run test:e2e:dotnet`) | **Incomplete.** Blocked by Windows Application Control on the development machine. Needs a machine where the executable may run |
 | Compare Node and .NET responses side by side | Remaining (needs the .NET server running) |
 | Test in Firefox | Remaining; Firefox is not installed on the development machine |
 | Contextual "Suggest next guess" (P3) with an academy adapter | A local version is built and tested (see [decisions D25 and D26](decisions.md)). It is not an academy adapter and has not been approved |
 | C# rules and xUnit parity (P4) | Built and passing against the shared test cases, not checked against academy fixtures |
-| Integrated .NET game (P5) | API built and tested in process; not verified in a browser |
+| Integrated .NET game (P5) | **Incomplete.** API built and tested in process; browser integration is not verified |
 | Docker image and container check (P1) | Built and verified using GitHub Actions only (see above). Not published or deployed |
 | Data kept across container restarts | **Not verified.** No volume is configured |
-| Health probes in a cluster, Kubernetes and GitOps (Argo CD) deployment (P1) | **Not implemented.** Needs authorised classroom infrastructure |
+| Minimal Kubernetes check on a temporary kind cluster (P1) | Verified using GitHub Actions (run #5, commit `817f86d`, [run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/49273382157)). It includes a readiness probe on `/healthz`. It is a temporary one-node test cluster, not a real or shared environment |
+| Argo CD / GitOps deployment (P1) | **Incomplete.** Needs authorised classroom infrastructure |
+| Kubernetes persistent storage and recovery | **Incomplete.** No volume is defined and no recovery test was run |
 | Session expiry and clean-up | Not implemented |
 | Durable event log | Not implemented |
 | Git remote | `origin` is <https://github.com/Mageshwaran18/Number-Quest.git> (branch `main`) |

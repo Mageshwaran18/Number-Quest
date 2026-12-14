@@ -21,9 +21,9 @@ Number Quest is a standalone project. It is a *proposed* alternative to the BP S
 ## Technology
 
 - **Node.js is the working and tested backend.** It uses TypeScript (no framework, no bundler), the built-in `node:sqlite` module, Vitest and Playwright. This is the version to run.
-- **The C# / ASP.NET Core (.NET 10) backend is included but its browser integration is unverified.** Its code and 219 xUnit tests pass, but Windows Application Control blocked the .NET server on the development machine, so the game has not been run in a browser through .NET. See [docs/dotnet.md](docs/dotnet.md).
+- **The C# / ASP.NET Core (.NET 10) backend is included, but its browser integration is incomplete.** Its code and 219 xUnit tests pass, but Windows Application Control blocked the .NET server on the development machine, so the game has not been run in a browser through .NET. See [docs/dotnet.md](docs/dotnet.md).
 - **Docker: built and verified using GitHub Actions.** The image builds and the container passes basic checks (`/healthz`, `/` and `/api/game-config`). See [Docker](#docker).
-- **Kubernetes deployment is not completed.**
+- **Kubernetes: a minimal Deployment and Service were verified on a temporary kind cluster in GitHub Actions.** Argo CD / GitOps and Kubernetes persistent storage and recovery are incomplete. See [Kubernetes check](#kubernetes-check).
 
 ## Prerequisites
 
@@ -102,15 +102,21 @@ This builds the project, writes `release/number-quest-<version>/` with a checksu
 
 ## Docker
 
-**Status: built and verified using GitHub Actions** (commit `1503816`, [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/48958421635/job/150581751273)). Kubernetes deployment is not completed.
+**Status: built and verified using GitHub Actions** (commit `1503816`, [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/48958421635/job/150581751273)). Run #5 repeated these checks on commit `817f86d` and passed again. The Kubernetes check is described below.
 
 The `Dockerfile` packages the Node.js server (not the .NET one). To run the Docker workflow:
 
 1. On GitHub, open the **Actions** tab of the repository.
 2. Choose **Number Quest Docker Build** and click **Run workflow** (branch `main`).
-3. Open the finished run. It installs the packages, builds, runs the Vitest tests, builds the Docker image, starts the container and checks `/healthz`, `/` and `/api/game-config`.
+3. Open the finished run. It installs the packages, builds, runs the Vitest tests, builds the Docker image, starts the container and checks `/healthz`, `/` and `/api/game-config`. The same run then does the Kubernetes check below.
 
 Players and history are stored inside the container, so they are lost when the container is removed. Keeping them across restarts has not been verified. More detail is in [docs/handover.md](docs/handover.md#docker-and-github-actions).
+
+### Kubernetes check
+
+**Status: verified using GitHub Actions on a temporary kind cluster** (run #5, commit `817f86d`, [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/49273382157)). It is the same **Number Quest Docker Build** workflow. After the Docker checks it creates a temporary kind (Kubernetes in Docker) cluster on the GitHub runner, loads the image, applies `k8s/deployment.yaml` and `k8s/service.yaml`, waits for the Pod to be ready and checks `/healthz`, `/` and `/api/game-config` through `kubectl port-forward` to the Service. In run #5 every step passed: the cluster became ready, the Deployment rolled out, and all three Service requests succeeded. The cluster is deleted at the end. Nothing is published and nothing is deployed to BP infrastructure. Details: [evidence.md](evidence.md#kubernetes-check).
+
+Incomplete: Argo CD / GitOps, Kubernetes persistent storage and recovery (the Pod keeps its data inside its own container, so the data is lost if the Pod is deleted), and .NET browser integration.
 
 ## How to play
 
@@ -133,6 +139,7 @@ src/client/   api.ts (validated API client), present.ts (display text), main.ts 
 dotnet/       NumberQuest.Engine (C# rules), NumberQuest.Api (ASP.NET Core), NumberQuest.Tests (xUnit)
 public/       index.html, styles.css (Sumi Ink theme, three-panel layout)
 Dockerfile    the container image; .github/workflows/docker-build.yml is its GitHub Actions check
+k8s/          deployment.yaml and service.yaml, tested in the same workflow
 tests/unit/   Vitest tests; tests/fixtures/shared-cases.json (shared by TypeScript and C#)
 tests/e2e/    Playwright journeys
 scripts/      release.mjs, persistence-check.mjs, layout-check.mjs, capture-evidence.mjs,
@@ -159,7 +166,7 @@ docs/         the documents below, plus screenshots/ and logs/
 
 ## Limitations
 
-- **Verified locally only.** The Node.js version works on the development machine (Windows 11). It has not been deployed anywhere. The Docker image was built and checked in GitHub Actions only. Kubernetes and GitOps deployment were not implemented.
+- **Verified locally only.** The Node.js version works on the development machine (Windows 11). It has not been deployed anywhere. The Docker image and a minimal Kubernetes Deployment were checked in GitHub Actions only, on a temporary kind cluster. Argo CD / GitOps and Kubernetes persistent storage and recovery are incomplete.
 - **The .NET version is not verified end to end.** The C# engine and API are written and pass their 219 xUnit tests, but Windows Application Control blocks the .NET executable on the development machine. The full game through .NET in a browser has not been tested.
 - **Browsers.** Tests ran in Chromium (desktop and Pixel 7 sizes) and Microsoft Edge. Firefox was not tested.
 - Sessions are stored in one JSON file that is rewritten on every action. That suits a single local process, not concurrent servers or heavy traffic. Sessions never expire.

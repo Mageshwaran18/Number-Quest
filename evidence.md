@@ -12,12 +12,14 @@ This file records what was built, what was tested, what the results were, and wh
 | Suggest Next Guess | Built on the Node server and in the browser; tested |
 | C# game engine | Built; passes the shared test cases with the same results as TypeScript |
 | ASP.NET Core API | Built; tested inside the test process only. **Not run as a server: Windows Application Control blocks it** |
-| Full game through .NET in a browser | **Not verified** |
+| Full game through .NET in a browser | **Incomplete** (not verified: Windows Application Control blocks the .NET server) |
 | Firefox | **Not tested** |
 | Docker image and container check | Built and verified using GitHub Actions on commit `1503816`. See [Docker build and container check](#docker-build-and-container-check) |
 | Data kept across container restarts | **Not verified** |
-| Kubernetes, GitOps (Argo CD) | **Not implemented** |
-| Deployment | None. The container was only run as a test inside GitHub Actions |
+| Kubernetes (minimal Deployment and Service on a temporary kind cluster) | Verified using GitHub Actions (run #5, commit `817f86d`). See [Kubernetes check](#kubernetes-check) |
+| Argo CD / GitOps | **Incomplete** |
+| Kubernetes persistent storage and recovery | **Incomplete** |
+| Deployment | None. The container and the Kubernetes Deployment were only run as tests inside GitHub Actions |
 
 ## Starting point
 
@@ -93,10 +95,42 @@ Each request uses `curl --fail`, so an error response would have failed the job.
 **Not recorded or not verified.**
 
 - The link and commit of the earlier failed run were not recorded here.
-- The response bodies, the run date and duration, and the number of Vitest tests on the runner were not copied from the run. The run page is the record.
+- The response bodies, the run date and duration, and the number of Vitest tests were not copied from this run. The run page is the record. Run #5 (next section) repeated the same Docker steps on commit `817f86d` and passed again, and its results are recorded there.
 - Whether players and history survive a container restart: **not verified**. The `Dockerfile` has no volume, so data stays inside the container.
 - No game play, browser tests or persistence check were run inside the container.
-- Kubernetes, Argo CD and GitOps are remaining work. The .NET server was not put in a container, and .NET browser integration is still unverified.
+- Kubernetes is covered in the next section. Argo CD / GitOps are incomplete. The .NET server was not put in a container, and .NET browser integration is still unverified.
+
+## Kubernetes check
+
+**Result.** The GitHub Actions workflow **Number Quest Docker Build** succeeded, including the Kubernetes check. It was run #5, started by hand on branch `main`. The tested commit is `817f86d` ("Added Kubernetes checks"); the checkout step logged its full ID, `817f86d6020ad84dc542f26c8aaf5bdc3197d6a6`. Workflow run: <https://github.com/Mageshwaran18/Number-Quest/actions/runs/49273382157>. The Kubernetes files are `k8s/deployment.yaml` and `k8s/service.yaml`, and the steps are in `.github/workflows/docker-build.yml`.
+
+The check runs after the Docker checks, in the same job. What the step logs of run #5 show:
+
+| Step | What it does | Result in run #5 |
+| --- | --- | --- |
+| Check kind and kubectl | Prints the tool versions | kind v0.33.0 was already on the runner, so the fallback download did not run. kubectl client v1.37.3 |
+| Create the cluster | `kind create cluster --name number-quest --wait 120s` makes a temporary Kubernetes cluster inside Docker on the runner | Passed. One control-plane node (image `kindest/node:v1.37.0`) became Ready |
+| Load the image | `kind load docker-image number-quest:latest --name number-quest` copies the image built earlier in the same job into the cluster. Nothing is published | Passed |
+| Deploy | `kubectl apply -f k8s/` creates the Deployment (1 replica, port 3000, `HOST=0.0.0.0`, readiness probe on `/healthz`) and the Service (port 3000) | Passed. `deployment.apps/number-quest` and `service/number-quest` were created |
+| Deployment and Pod ready | `kubectl rollout status deployment/number-quest --timeout=120s` | Passed. The log first shows "0 of 1 updated replicas are available", then "successfully rolled out" |
+| Service checks | `kubectl port-forward service/number-quest 8080:3000`, then `curl --fail` on `/healthz`, `/` and `/api/game-config` | Passed. `/healthz` returned `{"status":"ok"}`, `/` returned the game page (12,404 bytes) and `/api/game-config` returned the game settings (1 to 30, five attempts, three hints). The step ended with "Kubernetes checks passed" |
+| Logs on failure | Shows Pod details and logs only when a check fails | Skipped, because nothing failed |
+| Clean up | Deletes the kind cluster, whatever the result of the run | Ran. The node `number-quest-control-plane` was deleted |
+
+Earlier steps in the same run also passed: `npm ci` (50 packages, 0 vulnerabilities), the TypeScript build, Vitest (393 tests in 9 files), the Docker image build and the three container requests. The container log shows the server listening on `0.0.0.0:3000`.
+
+**Temporary environment.** A GitHub-hosted runner: `ubuntu-latest`, which was Ubuntu 26.04.1 in this run. The one-node kind cluster existed only for the run, and the image was built on the runner and loaded into the cluster. The Deployment uses `imagePullPolicy: Never`, so the Number Quest image is never pulled from a registry, and the workflow has no step that pushes it. No secrets, BP infrastructure or classroom cluster were used. After the job, the runner and the cluster are gone.
+
+**What the Service check shows.** `kubectl port-forward service/number-quest` used the Service's selector and port 3000 to reach the ready Pod, and the three requests were answered. The port-forward connects to the Pod directly through the Kubernetes API, so traffic through the Service's cluster IP (for example from another Pod), a NodePort, a LoadBalancer or an Ingress was not tested.
+
+**Not recorded or not verified.**
+
+- The Pod's own log was not printed, because that step only runs when a check fails. The container log mentioned above is from the container started directly on the runner, not from the Pod.
+- No gameplay, browser tests or persistence check were run in the cluster. Only the three requests above were made.
+- **Incomplete: Argo CD / GitOps.** Nothing was set up.
+- **Incomplete: Kubernetes persistent storage and recovery.** No volume is defined, so data is written inside the Pod's container and is lost if the Pod is deleted or recreated. No restart or recovery test was run.
+- **Incomplete: .NET browser integration.** The .NET server was not put in the cluster, and the full game through .NET in a browser is still unverified because Windows Application Control blocks the .NET executable.
+- This is a temporary test cluster on a GitHub runner, not a real or shared Kubernetes environment.
 
 ## Screenshots
 
@@ -141,7 +175,7 @@ Number Quest is a **proposed alternative game**. No facilitator approval has bee
 
 | Project | Status | Notes |
 | --- | --- | --- |
-| P1 foundation | **Not verified / needs approval** | The page, API and `/healthz` work locally, with a local release and checksums. A Docker image builds and passes a basic container check in GitHub Actions. There is no Kubernetes or GitOps deployment. |
+| P1 foundation | **Not verified / needs approval** | The page, API and `/healthz` work locally, with a local release and checksums. A Docker image builds and passes a basic container check in GitHub Actions, and a minimal Kubernetes Deployment and Service pass a check on a temporary kind cluster. Argo CD / GitOps and Kubernetes persistent storage and recovery are incomplete. |
 | W2.10 planning | **Proposed / not verified** | The game contract, invalid-action examples and acceptance path are in `docs/game-design.md` and `docs/testing.md`. Not reviewed by a facilitator. |
 | P2 TypeScript | **Proposed / not verified** | Typed models, pure rules, browser lifecycle, API errors, regression tests, events and a local release are built and tested. The treasure/range fixtures were not available and do not validate this game. |
 | P3 contextual hints | **Partly built / not approved** | Suggest Next Guess is built and tested, with validation, a fallback, a timeout and outdated-answer handling. It uses a local service, not an academy adapter. The three maths hints are core features, not P3. |
@@ -153,7 +187,7 @@ Number Quest is a **proposed alternative game**. No facilitator approval has bee
 - The Node.js application works locally. It has not been deployed.
 - The C# engine and .NET API are implemented and unit-tested. Windows Application Control blocks the .NET API executable, so full browser integration through .NET is unverified.
 - Firefox was not tested.
-- The Docker image was built and checked in GitHub Actions only. Kubernetes and GitOps deployment were not implemented, and keeping data across container restarts is not verified.
+- The Docker image and a minimal Kubernetes Deployment were checked in GitHub Actions only, on a temporary kind cluster. Argo CD / GitOps and Kubernetes persistent storage and recovery are incomplete, and keeping data across container restarts is not verified.
 - Sessions are in one JSON file, never expire, and suit one local process. The event log is in memory only.
 - There are no accounts. A name is a display name only.
 - Suggest Next Guess has no external service. Its timeout and failure handling are tested with stand-in services.
@@ -166,4 +200,4 @@ Number Quest is a **proposed alternative game**. No facilitator approval has bee
 - The game running through the .NET server in a browser (blocked by Windows Application Control).
 - Testing in Firefox.
 - Screenshots of terminal windows (only text logs and the Playwright report picture exist).
-- Kubernetes and GitOps (Argo CD) deployment evidence (P1). The Docker evidence is in the Docker section above.
+- Argo CD / GitOps deployment evidence, and Kubernetes persistent storage and recovery evidence (P1). The Docker and Kubernetes check evidence is in the sections above.

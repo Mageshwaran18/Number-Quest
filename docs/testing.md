@@ -1,6 +1,6 @@
 # Testing
 
-The latest verified results are in [Final verification](#final-verification-submission-run) and [Docker build and container check](#docker-build-and-container-check), straight below. Sections titled "Earlier run" are older results from during development. Their numbers can differ from the final run because tests were added over time. They are kept as a record and are replaced by the final run.
+The latest verified results are in [Final verification](#final-verification-submission-run), [Docker build and container check](#docker-build-and-container-check) and [Kubernetes check](#kubernetes-check), straight below. Sections titled "Earlier run" are older results from during development. Their numbers can differ from the final run because tests were added over time. They are kept as a record and are replaced by the final run.
 
 ## Final verification (submission run)
 
@@ -40,7 +40,7 @@ An error occurred trying to start process '...\dotnet\NumberQuest.Api\bin\Debug\
 An Application Control policy has blocked this file.
 ```
 
-The policy was not changed or worked around. The C# API is tested inside the xUnit test process instead (219 tests), but that is not the same as running the server and using it from the browser. The full game through .NET is **unverified**.
+The policy was not changed or worked around. The C# API is tested inside the xUnit test process instead (219 tests), but that is not the same as running the server and using it from the browser. The full game through .NET is **unverified**, so .NET browser integration is **incomplete**.
 
 **Screenshots.** The screenshots in [screenshots/](screenshots/) are real captures of the game, taken by `scripts/capture-evidence.mjs`. `09-test-results.png` is the Playwright report from the run above (139 passed, 0 failed, 20 skipped). See [../evidence.md](../evidence.md#screenshots).
 
@@ -56,11 +56,36 @@ Run in GitHub Actions on commit `1503816` ("Fixed container access"). Evidence: 
 | Game page | `GET http://127.0.0.1:3000/` | Passed |
 | Game settings | `GET http://127.0.0.1:3000/api/game-config` | Passed |
 
-The status comes from the run succeeding. Each request uses `curl --fail`, so an error response would have failed the job. The response bodies, the run date and the number of Vitest tests on the runner were not copied here, so they are **unverified** in this repository; the run page is the record.
+The status comes from the run succeeding. Each request uses `curl --fail`, so an error response would have failed the job. The response bodies, the run date and the number of Vitest tests of that run were not copied here, so they are **unverified** in this repository; the run page is the record. Run #5 (next section) repeated the same Docker steps and passed again, and its results are recorded there.
 
 **Earlier failure.** An earlier run failed the container check because the server inside the container listened only on `127.0.0.1`. Commit `1503816` adds `ENV HOST=0.0.0.0` to the `Dockerfile`; the server code and the local default (`127.0.0.1`) did not change. The link to the failed run was not recorded.
 
-**Not covered.** No gameplay, browser tests or restart check were run inside the container, so keeping data across container restarts is **not verified**. Kubernetes and Argo CD are remaining work.
+**Not covered.** No gameplay, browser tests or restart check were run inside the container, so keeping data across container restarts is **not verified**. Kubernetes is covered in the next section. Argo CD / GitOps are incomplete.
+
+## Kubernetes check
+
+Run in GitHub Actions: run #5, started by hand, on commit `817f86d` ("Added Kubernetes checks"). Evidence: [workflow run](https://github.com/Mageshwaran18/Number-Quest/actions/runs/49273382157). It is the same workflow file, `.github/workflows/docker-build.yml`, which runs the Kubernetes steps after the Docker checks. The Kubernetes files are `k8s/deployment.yaml` and `k8s/service.yaml`. The results below come from the step logs of that run.
+
+| Check | What was run | Result in run #5 |
+| --- | --- | --- |
+| Tools | `kind version`, `kubectl version --client` | kind v0.33.0 (already on the runner, so nothing was downloaded), kubectl client v1.37.3 |
+| Temporary cluster | `kind create cluster --name number-quest --wait 120s` | Passed. One control-plane node (image `kindest/node:v1.37.0`) became Ready |
+| Image into the cluster | `kind load docker-image number-quest:latest --name number-quest` | Passed |
+| Deploy | `kubectl apply -f k8s/` (1 replica, port 3000, `HOST=0.0.0.0`) | Passed. The Deployment and the Service were created |
+| Deployment and Pod ready | `kubectl rollout status deployment/number-quest --timeout=120s` | Passed. The log first shows "0 of 1 updated replicas are available", then "successfully rolled out" |
+| Service: health | `GET /healthz` through `kubectl port-forward service/number-quest 8080:3000` | Passed. Returned `{"status":"ok"}` |
+| Service: game page | `GET /` through the same port-forward | Passed. Returned the page (12,404 bytes) |
+| Service: game settings | `GET /api/game-config` through the same port-forward | Passed. Returned the settings (1 to 30, five attempts, three hints) |
+| Pod logs on failure | Runs only if a check fails | Skipped, because nothing failed |
+| Clean up | `kind delete cluster --name number-quest`, whatever the result | Ran. The node `number-quest-control-plane` was deleted |
+
+**Environment.** A GitHub-hosted `ubuntu-latest` runner, which was Ubuntu 26.04.1 in this run. The cluster was temporary: it was created on the runner for this run, the image was never pushed to a registry, and nothing was deployed to BP infrastructure. The earlier steps of the same run passed too: `npm ci`, the build, Vitest (393 tests in 9 files), the Docker image and the three container requests.
+
+The Pod's own log was not printed, because that step only runs when a check fails.
+
+**What the Service check shows.** `kubectl port-forward` used the Service's selector and port 3000 to reach the ready Pod, and the three requests were answered. It connects to the Pod directly through the Kubernetes API, so traffic through the Service's cluster IP (for example from another Pod), a NodePort, a LoadBalancer or an Ingress was not tested.
+
+**Incomplete.** Argo CD / GitOps. Kubernetes persistent storage and recovery: no volume is defined, so data is lost if the Pod is deleted, and no recovery test was run. .NET browser integration: the .NET server was not put in the cluster, and its browser tests are blocked by Windows Application Control. No gameplay or browser tests were run in the cluster.
 
 ## How to run the tests
 
@@ -75,7 +100,7 @@ All commands run from the repository root.
 | `npm run test:e2e:dotnet` | The Playwright tests against the .NET server. **Blocked on the development machine** (see the Final verification section above) |
 | `NQ_EDGE=1 npx playwright test` | Adds a third browser project that uses the installed Microsoft Edge |
 | `npm run release` | Builds, packages `release/number-quest-<version>/`, smoke-tests the packaged server |
-| GitHub Actions: **Number Quest Docker Build** > **Run workflow** | Installs, builds, runs Vitest, builds the Docker image, starts the container and checks `/healthz`, `/` and `/api/game-config` |
+| GitHub Actions: **Number Quest Docker Build** > **Run workflow** | Installs, builds, runs Vitest, builds the Docker image, starts the container and checks `/healthz`, `/` and `/api/game-config`. Then creates a temporary kind cluster, deploys `k8s/`, and checks the same three URLs through `kubectl port-forward` to the Service |
 | `node scripts/persistence-check.mjs` | Starts the real server on temporary files, plays, restarts the process, and compares the active round and the SQLite history |
 | `node scripts/screenshots.mjs` | Desktop and mobile screenshots for visual review, to `test-results/screenshots/` |
 | `node scripts/capture-evidence.mjs` | The named screenshots in `docs/screenshots/` that are used as evidence |
