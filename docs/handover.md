@@ -42,7 +42,7 @@ Things to know:
 
 - Inside a container the server must listen on `0.0.0.0`, or the published port cannot reach it. The `Dockerfile` sets `HOST=0.0.0.0`. Running without Docker still listens on `127.0.0.1`.
 - **Container persistence is not verified.** Players and history are written to `data/` inside the container, and the `Dockerfile` defines no volume. They are lost if the container is removed, and nobody has tested whether they survive a restart.
-- The workflow only builds and tests. It does not publish the image or deploy it. Kubernetes and Argo CD are not done.
+- The workflow only builds and tests. It does not publish the image or deploy it. Kubernetes and Argo CD are remaining work.
 - The workflow builds with `docker build -t number-quest:latest .` and starts the container with `docker run -d -p 127.0.0.1:3000:3000 number-quest:latest`. Running these on your own computer was not part of the recorded evidence.
 
 ## Data and recovery
@@ -90,9 +90,9 @@ Generated folders (`dist/`, `release/`, `test-results/`, `node_modules/`, `bin/`
 
 | Item | Status |
 | --- | --- |
-| Run the .NET server and the browser tests through it (`npm run test:e2e:dotnet`) | **Not done.** Blocked by Windows Application Control on the development machine. Needs a machine where the executable may run |
-| Compare Node and .NET responses side by side | Not done (needs the .NET server running) |
-| Test in Firefox | Not done; Firefox is not installed on the development machine |
+| Run the .NET server and the browser tests through it (`npm run test:e2e:dotnet`) | **Remaining.** Blocked by Windows Application Control on the development machine. Needs a machine where the executable may run |
+| Compare Node and .NET responses side by side | Remaining (needs the .NET server running) |
+| Test in Firefox | Remaining; Firefox is not installed on the development machine |
 | Contextual "Suggest next guess" (P3) with an academy adapter | A local version is built and tested (see [decisions D25 and D26](decisions.md)). It is not an academy adapter and has not been approved |
 | C# rules and xUnit parity (P4) | Built and passing against the shared test cases, not checked against academy fixtures |
 | Integrated .NET game (P5) | API built and tested in process; not verified in a browser |

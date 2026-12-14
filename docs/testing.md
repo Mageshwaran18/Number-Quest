@@ -6,7 +6,7 @@ The latest verified results are in [Final verification](#final-verification-subm
 
 Run on 2026-12-11, Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 10.0.405, Playwright 1.66 (Chromium and the installed Microsoft Edge). The output of each command is saved in [logs/](logs/).
 
-**Status key:** Passed = ran and succeeded. Failed = ran and failed. Skipped = deliberately not run by the test itself. Blocked = could not be run because of the machine. Not run = not done.
+**Status key:** Passed = ran and succeeded. Failed = ran and failed. Skipped = deliberately not run by the test itself. Blocked = could not be run because of the machine. Not run = no run was made.
 
 | Check | Command | Result | Status | Log |
 | --- | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ The status comes from the run succeeding. Each request uses `curl --fail`, so an
 
 **Earlier failure.** An earlier run failed the container check because the server inside the container listened only on `127.0.0.1`. Commit `1503816` adds `ENV HOST=0.0.0.0` to the `Dockerfile`; the server code and the local default (`127.0.0.1`) did not change. The link to the failed run was not recorded.
 
-**Not covered.** No gameplay, browser tests or restart check were run inside the container, so keeping data across container restarts is **not verified**. Kubernetes and Argo CD were not done.
+**Not covered.** No gameplay, browser tests or restart check were run inside the container, so keeping data across container restarts is **not verified**. Kubernetes and Argo CD are remaining work.
 
 ## How to run the tests
 
@@ -290,7 +290,7 @@ The API tests include: every route and error message, security headers, static f
 
 One layout problem was found: the first version of the suggestion button made the 768 × 1024 layout scroll (page 1076px tall in 1024px). The button moved into the Hints title row and the result replaced the helper line; the layout tests then passed.
 
-### Not yet done
+### Remaining
 
 - **The browser tests have not been run against the running .NET server.** `npm run test:e2e:dotnet` stopped because Windows Application Control on this machine blocked `NumberQuest.Api.exe` ("An Application Control policy has blocked this file"). It was not worked around. The six suggestion tests that need .NET therefore have not run, and the real-endpoint behaviour is covered only by the in-process xUnit tests.
 - `scripts/api-parity.mjs` (comparing Node and .NET responses side by side) was not written, because it also needs the .NET server running.
@@ -324,7 +324,7 @@ What the new tests cover:
 
 **Gameplay checked by the existing browser tests** (all passed in the runs above): starting a game, wrong and right guesses, winning (including on the last attempt), losing and seeing the number, restarting with Play Again and New Game, all three hints, rejected input costing no attempt, usernames (case-insensitive match, invalid names), saved history with statistics and paging, and the layouts without scrolling or clipping.
 
-**Note on the earlier skips.** The 6 suggestion tests that were limited to .NET at first now run on the Node server too, so they are no longer skipped there. They have not run against the .NET server (see "Not yet done" above).
+**Note on the earlier skips.** The 6 suggestion tests that were limited to .NET at first now run on the Node server too, so they are no longer skipped there. They have not run against the .NET server (see "Remaining" above).
 
 **Remaining limitations**
 

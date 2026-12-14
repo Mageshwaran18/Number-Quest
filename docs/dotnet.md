@@ -11,7 +11,7 @@ Number Quest also has a second backend written in C# for .NET 10. It is meant to
 | xUnit tests | 219 passed, 0 failed |
 | Running the API as a real server | **Blocked on this machine.** Windows Application Control stopped `NumberQuest.Api.exe` from starting. See [The Windows restriction](#the-windows-restriction) |
 | Browser tests through the .NET server | **Not run.** `npm run test:e2e:dotnet` stopped at that error, so the full game has not been tried in a browser through .NET |
-| Comparing Node and .NET responses side by side | **Not done.** It would need the .NET server running |
+| Comparing Node and .NET responses side by side | **Remaining.** It needs the .NET server running |
 
 So the .NET version is implemented and unit-tested, but its use together with the browser page is unverified. Do not treat it as finished until `npm run test:e2e:dotnet` has passed on a machine where the executable is allowed to run.
 

@@ -145,6 +145,7 @@ docs/         the documents below, plus screenshots/ and logs/
 | File | Contents |
 | --- | --- |
 | [evidence.md](evidence.md) | What was built, test results, screenshots and limitations |
+| [reflection.md](reflection.md) | The learner's own reflection |
 | [docs/game-design.md](docs/game-design.md) | Game rules, workflow and functionality |
 | [docs/architecture.md](docs/architecture.md) | Frontend, backend and database structure, API |
 | [docs/database.md](docs/database.md) | SQLite schema, write order, backup |

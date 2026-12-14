@@ -2,7 +2,7 @@
 
 Learner ID: `LEARNER-SYNTHETIC-001` (synthetic placeholder; replace with the real ID if the academy requires one)
 
-This file records what was built, what was tested, what the results were, and what is not finished. It is not the learner's own reflection or assessment answers, which belong in a separate document.
+This file records what was built, what was tested, what the results were, and what is still open. It is not the learner's own reflection or assessment answers, which belong in separate documents. The reflection so far is in [reflection.md](reflection.md).
 
 ## Summary
 
@@ -96,7 +96,7 @@ Each request uses `curl --fail`, so an error response would have failed the job.
 - The response bodies, the run date and duration, and the number of Vitest tests on the runner were not copied from the run. The run page is the record.
 - Whether players and history survive a container restart: **not verified**. The `Dockerfile` has no volume, so data stays inside the container.
 - No game play, browser tests or persistence check were run inside the container.
-- Kubernetes, Argo CD and GitOps were not done. The .NET server was not put in a container, and .NET browser integration is still unverified.
+- Kubernetes, Argo CD and GitOps are remaining work. The .NET server was not put in a container, and .NET browser integration is still unverified.
 
 ## Screenshots
 
@@ -171,7 +171,7 @@ To be completed by the learner.
 ## Missing evidence and open submission items
 
 - The real learner ID (this file has a placeholder).
-- The learner's own reflection and assessment answers (a separate document).
+- The learner's own assessment answers (a separate document). The reflection in [reflection.md](reflection.md) still needs two sections: what the tests caught, and what is still open.
 - The learner's completed declaration above.
 - Facilitator approval for the alternative game, and any academy fixtures or adapter.
 - The game running through the .NET server in a browser (blocked by Windows Application Control).
