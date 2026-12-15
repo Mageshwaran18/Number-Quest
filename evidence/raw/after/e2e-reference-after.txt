@@ -1,0 +1,23 @@
+# command: npx playwright test tests/e2e/reference.spec.ts
+# date (UTC): 2026-12-15T06:08:35Z
+# git HEAD: d87690d plus the uncommitted working tree
+
+[WebServer] [startup] test mode: using a fixed secret provider
+
+Running 12 tests using 1 worker
+
+  ok  1 [desktop-chromium] › tests\e2e\reference.spec.ts:30:3 › banner reference › a real server failure shows the response request id (2.6s)
+  ok  2 [desktop-chromium] › tests\e2e\reference.spec.ts:52:3 › banner reference › a stubbed 503 shows its header as the reference (687ms)
+  ok  3 [desktop-chromium] › tests\e2e\reference.spec.ts:60:3 › banner reference › an aborted request shows no reference (711ms)
+  ok  4 [desktop-chromium] › tests\e2e\reference.spec.ts:67:3 › banner reference › going offline shows no reference (276ms)
+  ok  5 [desktop-chromium] › tests\e2e\reference.spec.ts:76:3 › banner reference › dismissing the banner hides the reference (908ms)
+  ok  6 [desktop-chromium] › tests\e2e\reference.spec.ts:85:3 › banner reference › at 390px wide the reference causes no horizontal overflow (606ms)
+  ok  7 [mobile-chromium] › tests\e2e\reference.spec.ts:30:3 › banner reference › a real server failure shows the response request id (3.7s)
+  ok  8 [mobile-chromium] › tests\e2e\reference.spec.ts:52:3 › banner reference › a stubbed 503 shows its header as the reference (589ms)
+  ok  9 [mobile-chromium] › tests\e2e\reference.spec.ts:60:3 › banner reference › an aborted request shows no reference (614ms)
+  ok 10 [mobile-chromium] › tests\e2e\reference.spec.ts:67:3 › banner reference › going offline shows no reference (300ms)
+  ok 11 [mobile-chromium] › tests\e2e\reference.spec.ts:76:3 › banner reference › dismissing the banner hides the reference (911ms)
+  ok 12 [mobile-chromium] › tests\e2e\reference.spec.ts:85:3 › banner reference › at 390px wide the reference causes no horizontal overflow (694ms)
+
+  12 passed (21.9s)
+exit code: 0

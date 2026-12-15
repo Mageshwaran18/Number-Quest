@@ -22,7 +22,9 @@
     "check:layout": "npm run build && node scripts/layout-check.mjs",
     "check:runtime": "npm run build && node scripts/runtime-check.mjs",
     "screenshots": "npm run build && node scripts/screenshots.mjs",
-    "release": "npm run build && node scripts/release.mjs"
+    "release": "npm run build && node scripts/release.mjs",
+    "evidence": "npm run build && node scripts/evidence.mjs",
+    "rehearse:release": "node scripts/release-rehearsal.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

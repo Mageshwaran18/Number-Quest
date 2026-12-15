@@ -1,0 +1,3 @@
+8f47afd18a534dde37d62b024b771d757bd3ef6a35b3363fc4bebd097bf20be8 *tests/unit/request-id.test.ts
+47a396bae3496cd482c82a5889dc63e8c04530b3d0035d05128c99ece416b795 *tests/unit/hint-modes.test.ts
+c5a15b01cc200c657596e7f2fa8b0f201d615048d93f1b888b8a5e0670ce4fdb *tests/unit/release-id.test.ts

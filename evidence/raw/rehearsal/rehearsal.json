@@ -1,0 +1,230 @@
+{
+  "note": "LOCAL REHEARSAL: not the classroom GitOps pipeline.",
+  "generatedAt": "2026-12-15T07:20:33.672Z",
+  "pipeline": [
+    {
+      "command": "node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+      "exitCode": 0,
+      "durationMs": 1114
+    },
+    {
+      "command": "npx vitest run",
+      "exitCode": 0,
+      "durationMs": 7059
+    }
+  ],
+  "releases": [
+    {
+      "label": "known-good-d87690d",
+      "role": "known-good",
+      "revision": "d87690d",
+      "manifestSha256": "f1891becc89c8fc22d0e397a54cd24380efc698d58cd07b2ecb3ce22b393c41e",
+      "path": "release/known-good-d87690d",
+      "builtAt": "2026-12-15T07:20:30.045Z"
+    },
+    {
+      "label": "candidate-d87690d-f1312794",
+      "role": "candidate",
+      "revision": "d87690d+uncommitted changes",
+      "manifestSha256": "f131279469c4d367a01b9fe0de09c82adca652f08af7544608c4726c26088787",
+      "path": "release/candidate-d87690d-f1312794",
+      "builtAt": "2026-12-15T07:20:32.063Z"
+    }
+  ],
+  "selection": {
+    "selected": "known-good-d87690d",
+    "previous": "candidate-d87690d-f1312794",
+    "at": "2026-12-15T07:20:32.921Z"
+  },
+  "finalSelected": "known-good-d87690d",
+  "observed": {
+    "playerId": "4032b820-f4e0-4cc0-9598-8be3f0901257",
+    "finishedSessionId": "c3b84dbf-3204-4aad-8b7b-54aa474e7ddd",
+    "openSessionId": "4d7f6abe-e0d4-4a4f-a55a-9d8bf7010d11",
+    "openBefore": {
+      "accepted": true,
+      "sessionId": "4d7f6abe-e0d4-4a4f-a55a-9d8bf7010d11",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 4,
+        "hintsRemaining": 3,
+        "availableHints": [
+          "parity",
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 1,
+          "high": 14
+        },
+        "guesses": [
+          {
+            "value": 15,
+            "feedback": "lower"
+          }
+        ],
+        "hints": []
+      },
+      "message": "",
+      "requestId": "d5260c5e-91b8-473e-bad1-2b7b70030831"
+    },
+    "historyBefore": {
+      "player": {
+        "id": "4032b820-f4e0-4cc0-9598-8be3f0901257",
+        "username": "Rehearsal Player",
+        "createdAt": "2026-12-15T07:20:32.383Z"
+      },
+      "stats": {
+        "gamesPlayed": 1,
+        "wins": 1,
+        "losses": 0,
+        "winPercentage": 100,
+        "totalPoints": 120,
+        "currentStreak": 1,
+        "bestStreak": 1
+      },
+      "games": [
+        {
+          "gameId": "c3b84dbf-3204-4aad-8b7b-54aa474e7ddd",
+          "startedAt": "2026-12-15T07:20:32.386Z",
+          "finishedAt": "2026-12-15T07:20:32.395Z",
+          "result": "win",
+          "secret": 3,
+          "attemptsUsed": 3,
+          "guesses": [
+            15,
+            7,
+            3
+          ],
+          "hintsUsed": 0,
+          "points": 120
+        }
+      ]
+    },
+    "dbBefore": {
+      "ino": 19140298416381670,
+      "birthtimeMs": 1797319232283.732,
+      "size": 4096
+    },
+    "candidateHealth": {
+      "status": "ok",
+      "release": "candidate-d87690d-f1312794:f131279469c4"
+    },
+    "candidateRequestId": "82448df5-12bb-4fa6-85b0-6ccfd2e892b0",
+    "knownGoodHealth": {
+      "status": "ok"
+    },
+    "knownGoodRequestId": null,
+    "dbAfter": {
+      "ino": 19140298416381670,
+      "birthtimeMs": 1797319232283.732,
+      "size": 4096
+    }
+  },
+  "checks": [
+    {
+      "name": "pipeline: typecheck",
+      "ok": true,
+      "detail": "exit 0, 1114 ms"
+    },
+    {
+      "name": "pipeline: unit tests",
+      "ok": true,
+      "detail": "exit 0, 7059 ms"
+    },
+    {
+      "name": "known-good: git archive HEAD extracted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "known-good: compiled",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "known-good: packaged",
+      "ok": true,
+      "detail": "known-good-d87690d, manifest f1891becc89c"
+    },
+    {
+      "name": "candidate: compiled",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "candidate: packaged",
+      "ok": true,
+      "detail": "candidate-d87690d-f1312794, revision d87690d+uncommitted changes"
+    },
+    {
+      "name": "candidate: /healthz status ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "candidate: /healthz release id",
+      "ok": true,
+      "detail": "got candidate-d87690d-f1312794:f131279469c4"
+    },
+    {
+      "name": "candidate: X-Request-Id header",
+      "ok": true,
+      "detail": "82448df5-12bb-4fa6-85b0-6ccfd2e892b0"
+    },
+    {
+      "name": "candidate: player created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "candidate: first game finished as won",
+      "ok": true,
+      "detail": "status won"
+    },
+    {
+      "name": "candidate: second round open after one guess",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "known-good: /healthz has no release field (predates NQ_RELEASE_ID)",
+      "ok": true,
+      "detail": "healthz {\"status\":\"ok\"}"
+    },
+    {
+      "name": "known-good: no X-Request-Id header (predates request IDs)",
+      "ok": true,
+      "detail": "absent"
+    },
+    {
+      "name": "restore: open round session state identical",
+      "ok": true,
+      "detail": "compared sessionId and state; per-response requestId excluded"
+    },
+    {
+      "name": "restore: history lists finished game exactly once",
+      "ok": true,
+      "detail": "session id occurrences 1, games listed 1"
+    },
+    {
+      "name": "restore: history unchanged",
+      "ok": true,
+      "detail": "per-response requestId excluded"
+    },
+    {
+      "name": "restore: database ino unchanged",
+      "ok": true,
+      "detail": "19140298416381670 -> 19140298416381670"
+    },
+    {
+      "name": "restore: database birthtimeMs unchanged",
+      "ok": true,
+      "detail": "1797319232283.732 -> 1797319232283.732"
+    }
+  ],
+  "result": "PASS"
+}

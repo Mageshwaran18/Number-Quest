@@ -1,0 +1,15 @@
+[startup] test mode: using a fixed secret provider
+[startup] hint mode: timeout (simulated advice service)
+Number Quest listening on http://127.0.0.1:50374
+Sessions: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\hints\timeout/sessions.json
+History database: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\hints\timeout/number-quest.db
+GET /healthz 200 8ms requestId=f6354262-502d-45eb-9691-4d2d75c5a41e
+POST /api/players 201 5ms requestId=2dd4600e-bc01-4ecb-baa7-942d605f3091
+POST /api/games 201 3ms requestId=9328f242-e0ac-4963-b642-cfb8b78e9b2a
+POST /api/games/744ad989-2d3a-49d3-8923-10beeb10af7a/guesses 200 2ms requestId=cd4cd4c2-94de-44db-bacf-fc07736af2d4
+GET /api/games/744ad989-2d3a-49d3-8923-10beeb10af7a 200 1ms requestId=6e97c03f-732f-4829-b46f-57b0fea0b672
+GET /api/games/744ad989-2d3a-49d3-8923-10beeb10af7a/events 200 0ms requestId=255cd58f-b900-4dbb-ab84-09c2031a1a32
+GET /api/games/744ad989-2d3a-49d3-8923-10beeb10af7a/suggestion 200 502ms requestId=evidence-hint-timeout hint=fallback:timeout
+GET /api/games/744ad989-2d3a-49d3-8923-10beeb10af7a 200 1ms requestId=c3067c01-fdf5-4afb-b5d6-fe2064d148da
+GET /api/games/744ad989-2d3a-49d3-8923-10beeb10af7a/events 200 1ms requestId=3f5f7049-ccbe-439f-b80f-e519e11cbd3a
+POST /api/games/744ad989-2d3a-49d3-8923-10beeb10af7a/guesses 200 3ms requestId=6d639fd6-8c52-41a8-8501-b1ccd2f3f201

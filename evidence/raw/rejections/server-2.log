@@ -1,0 +1,6 @@
+[startup] test mode: using a fixed secret provider
+Number Quest listening on http://127.0.0.1:50355
+Sessions: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\rejections/sessions.json
+History database: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\rejections/number-quest.db
+GET /healthz 200 6ms requestId=61cb3cbc-86d2-404d-96ec-212969dbc07e
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=867fe9ac-11d3-4f18-a5b7-e436c3506cf3

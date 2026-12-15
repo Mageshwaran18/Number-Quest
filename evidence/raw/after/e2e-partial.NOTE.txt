@@ -1,0 +1,14 @@
+e2e-after.txt is a PARTIAL run of the whole browser suite and must not be read as a full pass.
+
+What happened: `npx playwright test` (578 tests, 1 worker) was started and stopped by hand after about five minutes
+because it would have taken far longer than the time available. The result line reads "94 passed (5.0m)",
+"20 failed" and "464 did not run". The 20 failures are listed at the end of the output. The first, at the 95th test
+(journeys.spec.ts:719), is "browserContext.newPage: Target crashed"; the other 19 are "worker process exited unexpectedly"
+(code 3221225794, the Windows code for a process that could not start), each within a few milliseconds, in the tests that
+followed until the run was stopped. None is an assertion about the game. The other 464 tests were never run.
+The 95th test (journeys.spec.ts:719) failed again in one of the later runs on a busy machine and passed when run
+alone: see ../../06-test-results.md.
+
+What was run instead: e2e-subset-after.txt (the banner, history, interaction and suggestion specs on the desktop
+profile) and, earlier, tests/e2e/reference.spec.ts on both profiles (12 passed). The whole suite was run afterwards,
+profile by profile: see ../../06-test-results.md.

@@ -1,0 +1,13 @@
+# command: NQ_EDGE=1 NQ_PORT=4182 NQ_TAG=rerun-edge npx playwright test --project=desktop-edge tests/e2e/a11y.spec.ts:1012 tests/e2e/history.spec.ts:576
+# date (UTC): 2026-12-15T07:02:41Z
+# note: the two tests that failed in e2e-full-edge.txt, run again alone with nothing else running
+
+[WebServer] [startup] test mode: using a fixed secret provider
+
+Running 2 tests using 1 worker
+
+  ok 1 [desktop-edge] › tests\e2e\a11y.spec.ts:1012:3 › focus and keyboard › typing is ignored while a dialog is open or a text field has the focus, and Escape then closes only the dialog (6.6s)
+  ok 2 [desktop-edge] › tests\e2e\history.spec.ts:576:3 › sessions › reloading the page in the middle of a round resumes it (2.8s)
+
+  2 passed (12.9s)
+exit code: 0

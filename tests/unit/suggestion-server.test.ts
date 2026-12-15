@@ -102,12 +102,12 @@ describe('getSuggestion: validation, fallback and timeout', () => {
     ['text', '20'],
     ['nothing', undefined],
   ])('falls back when the service gives %s', async (_name, value) => {
-    expect(await getSuggestion(view, answer(value), 200)).toEqual({ value: 11, source: 'fallback' });
+    expect(await getSuggestion(view, answer(value), 200)).toEqual({ value: 11, source: 'fallback', reason: 'invalid' });
   });
 
   it('falls back when the service fails', async () => {
     const failing: SuggestionService = { suggest: async () => Promise.reject(new Error('service is down')) };
-    expect(await getSuggestion(view, failing, 200)).toEqual({ value: 11, source: 'fallback' });
+    expect(await getSuggestion(view, failing, 200)).toEqual({ value: 11, source: 'fallback', reason: 'error' });
   });
 
   it('falls back when the service throws straight away', async () => {
@@ -116,19 +116,19 @@ describe('getSuggestion: validation, fallback and timeout', () => {
         throw new Error('broken');
       },
     };
-    expect(await getSuggestion(view, throwing, 200)).toEqual({ value: 11, source: 'fallback' });
+    expect(await getSuggestion(view, throwing, 200)).toEqual({ value: 11, source: 'fallback', reason: 'error' });
   });
 
   it('falls back when the service is too slow, without waiting for it', async () => {
     const slow: SuggestionService = { suggest: () => new Promise<number>((resolve) => setTimeout(() => resolve(25), 5000)) };
     const started = Date.now();
-    expect(await getSuggestion(view, slow, 100)).toEqual({ value: 11, source: 'fallback' });
+    expect(await getSuggestion(view, slow, 100)).toEqual({ value: 11, source: 'fallback', reason: 'timeout' });
     expect(Date.now() - started).toBeLessThan(1500);
   });
 
   it('a late answer after the timeout changes nothing', async () => {
     const late: SuggestionService = { suggest: () => new Promise<number>((resolve) => setTimeout(() => resolve(25), 150)) };
-    expect(await getSuggestion(view, late, 50)).toEqual({ value: 11, source: 'fallback' });
+    expect(await getSuggestion(view, late, 50)).toEqual({ value: 11, source: 'fallback', reason: 'timeout' });
     await new Promise((done) => setTimeout(done, 250)); // the late answer arrives; nothing should blow up
   });
 
@@ -185,6 +185,8 @@ describe('GET /api/games/{id}/suggestion', () => {
   }
 
   const start = async () => (await call('/api/games', 'POST')).json.sessionId as string;
+  /** Two answers to the same question differ in their requestId only, so compare everything else. */
+  const withoutRequestId = (body: string) => JSON.stringify({ ...JSON.parse(body), requestId: undefined });
 
   it('returns a suggestion that follows the range, and the secret stays hidden', async () => {
     await run();
@@ -204,11 +206,11 @@ describe('GET /api/games/{id}/suggestion', () => {
     const id = await start();
     await call(`/api/games/${id}/guesses`, 'POST', { guess: 10 });
 
-    const before = (await call(`/api/games/${id}`)).text;
+    const before = withoutRequestId((await call(`/api/games/${id}`)).text);
     const eventsBefore = (await call(`/api/games/${id}/events`)).text;
     for (let i = 0; i < 3; i++) await call(`/api/games/${id}/suggestion`);
 
-    expect((await call(`/api/games/${id}`)).text).toBe(before);
+    expect(withoutRequestId((await call(`/api/games/${id}`)).text)).toBe(before);
     expect((await call(`/api/games/${id}/events`)).text).toBe(eventsBefore);
     expect(service.view(id)!.attemptsRemaining).toBe(4);
   });
@@ -218,7 +220,7 @@ describe('GET /api/games/{id}/suggestion', () => {
     const id = await start();
     const r = await call(`/api/games/${id}/suggestion`);
     expect(r.status).toBe(200);
-    expect(r.json.suggestion).toEqual({ value: 1, source: 'fallback' });
+    expect(r.json.suggestion).toEqual({ value: 1, source: 'fallback', reason: 'error' });
   });
 
   it('gives the fallback when the service times out', async () => {
@@ -227,6 +229,7 @@ describe('GET /api/games/{id}/suggestion', () => {
     const started = Date.now();
     const r = await call(`/api/games/${id}/suggestion`);
     expect(r.json.suggestion.source).toBe('fallback');
+    expect(r.json.suggestion.reason).toBe('timeout');
     expect(Date.now() - started).toBeLessThan(2000);
   });
 
@@ -235,7 +238,7 @@ describe('GET /api/games/{id}/suggestion', () => {
     const id = await start();
     await call(`/api/games/${id}/guesses`, 'POST', { guess: 10 });
     const r = await call(`/api/games/${id}/suggestion`);
-    expect(r.json.suggestion).toEqual({ value: 11, source: 'fallback' });
+    expect(r.json.suggestion).toEqual({ value: 11, source: 'fallback', reason: 'invalid' });
   });
 
   it('is 409 GAME_OVER once the round has ended', async () => {

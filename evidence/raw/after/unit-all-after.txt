@@ -1,0 +1,14 @@
+# command: npx vitest run
+# date (UTC): 2026-12-15T05:51:35Z
+# git HEAD: d87690d plus the uncommitted working tree
+
+
+ RUN  v4.1.12 D:/Projects/SWE_Final_Project
+
+
+ Test Files  20 passed (20)
+      Tests  2493 passed (2493)
+   Start at  11:21:40
+   Duration  4.94s (transform 1.84s, setup 0ms, import 2.97s, tests 11.24s, environment 279ms)
+
+exit code: 0

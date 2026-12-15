@@ -1,0 +1,14 @@
+# command: npx vitest run tests/unit/client-reference.test.ts
+# date (UTC): 2026-12-15T05:39:01Z
+# git HEAD: d87690d; changed files in working tree: 16
+
+
+ RUN  v4.1.12 D:/Projects/SWE_Final_Project
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  11:09:05
+   Duration  503ms (transform 117ms, setup 0ms, import 148ms, tests 31ms, environment 30ms)
+
+exit code: 0

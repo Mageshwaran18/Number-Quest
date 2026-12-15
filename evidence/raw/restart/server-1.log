@@ -1,0 +1,10 @@
+Number Quest listening on http://127.0.0.1:50327
+Sessions: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\restart/sessions.json
+History database: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\restart/number-quest.db
+GET /healthz 200 7ms requestId=df7d9244-233b-45dd-bbab-a0b2e93e68a3
+POST /api/players 201 5ms requestId=e07ea21e-9097-4674-9c55-dda51d7cc231
+POST /api/games 201 3ms requestId=2b74b0c1-6711-4a34-9208-cbe09c836caa
+POST /api/games/b6f51f36-35c7-465f-8148-9987fd88085d/guesses 200 3ms requestId=3c916328-ca5b-4c74-919f-5f911f3f5f56
+POST /api/games/b6f51f36-35c7-465f-8148-9987fd88085d/hints 200 2ms requestId=34a6d1d1-4320-46dd-92eb-bdd06743d971
+GET /api/games/b6f51f36-35c7-465f-8148-9987fd88085d 200 0ms requestId=45a5e349-0733-47d4-b6f5-da8c9228691c
+GET /api/players/4c3d25df-db44-4c5f-917f-0a672a158e0b/history 200 1ms requestId=13856555-6ab9-4bf0-8a49-a7ec68ce8d20

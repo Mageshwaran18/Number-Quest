@@ -1,0 +1,15 @@
+# command: NQ_PORT=4181 NQ_TAG=rerun-desktop npx playwright test --project=desktop-chromium tests/e2e/journeys.spec.ts:676 tests/e2e/journeys.spec.ts:719 tests/e2e/shell.spec.ts:520 tests/e2e/shell.spec.ts:538
+# date (UTC): 2026-12-15T06:56:57Z
+# note: the four tests that failed in e2e-full-desktop.txt, run again on their own port (the Edge run was still going)
+
+[WebServer] [startup] test mode: using a fixed secret provider
+
+Running 4 tests using 1 worker
+
+  ok 1 [desktop-chromium] › tests\e2e\journeys.spec.ts:676:3 › the round log › lists what was done, in order, in the words the server gives (8.8s)
+  ok 2 [desktop-chromium] › tests\e2e\journeys.spec.ts:719:3 › the round log › closes with its button or with Esc, and focus goes back to the log button (4.0s)
+  ok 3 [desktop-chromium] › tests\e2e\shell.spec.ts:520:3 › welcome screen: greeting, pre-fill and countdown › the countdown shows 3, 2, 1, GO! and then opens Home (1.7s)
+  ok 4 [desktop-chromium] › tests\e2e\shell.spec.ts:538:3 › welcome screen: greeting, pre-fill and countdown › the countdown can be skipped with a click, Enter, Space or Escape, and other keys do not skip it (3.6s)
+
+  4 passed (1.8m)
+exit code: 0

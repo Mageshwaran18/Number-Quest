@@ -19,6 +19,7 @@ import {
   type PlayerHistory,
   type PublicView,
 } from '../shared/models.js';
+import { isValidRequestId } from '../shared/request-id.js';
 import { computeStreaks, scoreGame } from '../shared/points.js';
 import { suggestionFits } from '../shared/suggestion.js';
 
@@ -31,6 +32,8 @@ export class ApiError extends Error {
     readonly status?: number,
     /** The server's own code for the problem, when it sent one (for example PLAYER_NOT_FOUND). */
     readonly code?: string,
+    /** The server's reference for the answer that caused this error, when it sent a valid one. */
+    readonly requestId?: string,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -40,12 +43,13 @@ export class ApiError extends Error {
 export interface EnvelopeResult {
   readonly status: number;
   readonly envelope: ApiEnvelope;
+  readonly requestId?: string;
 }
 
 /** Result of a player lookup: validation and "not found" are normal outcomes, not errors. */
 export type PlayerResult =
   | { readonly ok: true; readonly player: Player; readonly returning: boolean }
-  | { readonly ok: false; readonly code: string; readonly message: string };
+  | { readonly ok: false; readonly code: string; readonly message: string; readonly requestId?: string };
 
 /** An idea for the next guess. "fallback" means the server used its simple backup. */
 export interface Suggestion {
@@ -93,7 +97,7 @@ export function createApiClient(fetchFn: FetchLike = (i, init) => fetch(i, init)
   async function send(
     path: string,
     init?: RequestInit,
-  ): Promise<{ status: number; body: unknown; readable: boolean }> {
+  ): Promise<{ status: number; body: unknown; readable: boolean; requestId?: string }> {
     // A caller that brings its own signal (the suggestion, with its shorter limit) keeps it.
     const limit = init?.signal ? null : new AbortController();
     const timer = limit ? setTimeout(() => limit.abort(), REQUEST_TIMEOUT_MS) : null;
@@ -110,50 +114,60 @@ export function createApiClient(fetchFn: FetchLike = (i, init) => fetch(i, init)
       }
 
       const text = await response.text().catch(() => '');
+      const header = response.headers?.get('X-Request-Id') ?? null;
+      let body: unknown;
+      let readable = true;
       try {
-        return { status: response.status, body: JSON.parse(text), readable: true };
+        body = JSON.parse(text);
       } catch {
-        return { status: response.status, body: undefined, readable: false };
+        body = undefined;
+        readable = false;
       }
+      const sent = isValidRequestId(header) ? header : isObject(body) ? body.requestId : undefined;
+      const requestId = isValidRequestId(sent) ? sent : undefined;
+      return { status: response.status, body, readable, ...(requestId ? { requestId } : {}) };
     } finally {
       if (timer !== null) clearTimeout(timer);
     }
   }
 
-  const unreadable = (status: number) =>
-    new ApiError('malformed', 'The server sent a response the game could not read.', status);
+  const unreadable = (status: number, requestId?: string) =>
+    new ApiError('malformed', 'The server sent a response the game could not read.', status, undefined, requestId);
 
   /** 5xx is always a transport error; the server's own message is used when it sent one. */
-  const serverError = (status: number, body: unknown) =>
+  const serverError = (status: number, body: unknown, requestId?: string) =>
     new ApiError(
       'http',
       isObject(body) && typeof body.message === 'string' && body.message
         ? `${body.message} (HTTP ${status})`
         : `The server returned an error (HTTP ${status}).`,
       status,
+      undefined,
+      requestId,
     );
 
   async function envelopeRequest(path: string, init?: RequestInit): Promise<EnvelopeResult> {
-    const { status, body, readable } = await send(path, init);
-    if (status >= 500) throw serverError(status, body);
-    if (!readable && status < 400) throw unreadable(status);
-    const envelope = parseEnvelope(body);
-    if (!envelope) {
-      if (status >= 400) throw new ApiError('http', `The server returned an error (HTTP ${status}).`, status);
-      throw new ApiError('malformed', 'The server sent game data in an unexpected format.', status);
+    const { status, body, readable, requestId } = await send(path, init);
+    if (status >= 500) throw serverError(status, body, requestId);
+    if (!readable && status < 400) throw unreadable(status, requestId);
+    const parsed = parseEnvelope(body);
+    if (!parsed) {
+      if (status >= 400) throw new ApiError('http', `The server returned an error (HTTP ${status}).`, status, undefined, requestId);
+      throw new ApiError('malformed', 'The server sent game data in an unexpected format.', status, undefined, requestId);
     }
-    return { status, envelope };
+    const envelope = requestId && !parsed.requestId ? { ...parsed, requestId } : parsed;
+    return { status, envelope, ...(requestId ? { requestId } : {}) };
   }
 
   async function playerRequest(path: string, init?: RequestInit): Promise<PlayerResult> {
-    const { status, body, readable } = await send(path, init);
-    if (status >= 500) throw serverError(status, body);
-    if (!readable) throw unreadable(status);
+    const { status, body, readable, requestId } = await send(path, init);
+    if (status >= 500) throw serverError(status, body, requestId);
+    if (!readable) throw unreadable(status, requestId);
     if (status >= 400) {
       if (isObject(body) && typeof body.message === 'string' && typeof body.code === 'string') {
-        return { ok: false, code: body.code, message: body.message };
+        return { ok: false, code: body.code, message: body.message, ...(requestId ? { requestId } : {}) };
       }
-      throw new ApiError('http', `The server returned an error (HTTP ${status}).`, status);
+      throw new ApiError('http', `The server returned an error (HTTP ${status}).`, status, undefined, requestId);
     }
     const player = isObject(body) ? parsePlayer(body.player) : null;
     if (!player) throw new ApiError('malformed', 'The server sent player data in an unexpected format.');
@@ -168,9 +182,9 @@ export function createApiClient(fetchFn: FetchLike = (i, init) => fetch(i, init)
 
   return {
     async getConfig() {
-      const { status, body, readable } = await send('/api/game-config');
+      const { status, body, readable, requestId } = await send('/api/game-config');
       if (status < 200 || status >= 300) {
-        throw new ApiError('http', `Could not load the game settings (HTTP ${status}).`, status);
+        throw new ApiError('http', `Could not load the game settings (HTTP ${status}).`, status, undefined, requestId);
       }
       if (!readable) throw unreadable(status);
       const config = parseConfig(body);
@@ -182,13 +196,13 @@ export function createApiClient(fetchFn: FetchLike = (i, init) => fetch(i, init)
     enterPlayer: (username) => playerRequest('/api/players', post({ username })),
     findPlayer: (username) => playerRequest(`/api/players?username=${enc(username)}`),
     async history(playerId) {
-      const { status, body, readable } = await send(`/api/players/${enc(playerId)}/history`);
-      if (status >= 500) throw serverError(status, body);
+      const { status, body, readable, requestId } = await send(`/api/players/${enc(playerId)}/history`);
+      if (status >= 500) throw serverError(status, body, requestId);
       if (status !== 200) {
         const code = isObject(body) && typeof body.code === 'string' ? body.code : undefined;
-        throw new ApiError('http', `Could not load your game history (HTTP ${status}).`, status, code);
+        throw new ApiError('http', `Could not load your game history (HTTP ${status}).`, status, code, requestId);
       }
-      if (!readable) throw unreadable(status);
+      if (!readable) throw unreadable(status, requestId);
       const history = parseHistory(body);
       if (!history) throw new ApiError('malformed', 'The game history from the server was in an unexpected format.');
       return history;
@@ -327,9 +341,15 @@ export function parseEnvelope(value: unknown): ApiEnvelope | null {
   if (value.accepted && (!state || !sessionId)) return null;
 
   const code = typeof value.code === 'string' ? (value.code as ApiEnvelope['code']) : undefined;
-  return code
-    ? { accepted: value.accepted, sessionId, state, message: value.message, code }
-    : { accepted: value.accepted, sessionId, state, message: value.message };
+  const requestId = isValidRequestId(value.requestId) ? value.requestId : undefined;
+  return {
+    accepted: value.accepted,
+    sessionId,
+    state,
+    message: value.message,
+    ...(code ? { code } : {}),
+    ...(requestId ? { requestId } : {}),
+  };
 }
 
 /** Checks a suggestion response, including that the number really is a possible next guess. */

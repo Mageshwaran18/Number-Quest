@@ -1,0 +1,9 @@
+Attempt 1 of scripts/persistence-check.mjs: 2 of 7 checks failed
+  FAIL  active round identical after process restart
+  FAIL  rejected request left stored state unchanged
+Cause: the script compared the RAW TEXT of two answers to GET /api/games/{id}. Since this work every answer to a game
+request carries the ID of that one request ("requestId"), so two answers to the same question differ in that field by
+design (docs/observability.md, section 1). The history comparisons passed because the history body has no requestId.
+Change: the script now compares the round answers after removing the top-level requestId field; everything else is
+still compared exactly, as text. No file under src/ was changed. The second run is persistence-check.txt, and the
+change is listed in evidence/raw/baseline/test-changes.md.

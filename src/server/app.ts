@@ -9,6 +9,7 @@ import { DatabaseError } from './database.js';
 import { type HistoryStore, InvalidUsernameError } from './history.js';
 import { type ActionResult, type GameService, PlayerError } from './session.js';
 import { DEFAULT_SUGGESTION_TIMEOUT_MS, getSuggestion, localSuggestionService, type SuggestionService } from './suggestion.js';
+import { resolveRequestId } from './request-id.js';
 import type { MemoryCollector } from './telemetry.js';
 
 export interface AppOptions {
@@ -25,6 +26,8 @@ export interface AppOptions {
   /** Compiled output directory; only its client/ and shared/ folders are served. */
   readonly distDir: string;
   readonly log?: (line: string) => void;
+  /** The build that is running (NQ_RELEASE_ID). /healthz repeats it. */
+  readonly releaseId?: string;
 }
 
 const MAX_BODY_BYTES = 1024;
@@ -61,6 +64,22 @@ function statusForRejection(code: RejectionCode): number {
   }
 }
 
+/** What one request knows about itself while it is handled: its ID, and what its log line should add. */
+interface RequestContext {
+  readonly requestId: string;
+  /** The error or rejection code of the answer, if it has one. */
+  code?: string;
+  /** For the suggestion route: which service answered, or why the fallback was used. */
+  hint?: string;
+}
+
+const contexts = new WeakMap<ServerResponse, RequestContext>();
+
+/** An answer with "accepted" and "message" is an envelope (game actions and every error). */
+function isEnvelope(body: unknown): body is Record<string, unknown> {
+  return typeof body === 'object' && body !== null && 'accepted' in body && 'message' in body;
+}
+
 class HttpError extends Error {
   constructor(
     readonly status: number,
@@ -80,6 +99,10 @@ export function createApp(options: AppOptions) {
 
   return async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const started = Date.now();
+    const requestId = resolveRequestId(req.headers['x-request-id']);
+    const context: RequestContext = { requestId };
+    contexts.set(res, context);
+    res.setHeader('X-Request-Id', requestId); // before anything else is written, so every answer has it
     const method = req.method ?? 'GET';
     // For the log line only, until the address has been read: it is quoted, so odd characters cannot fake a line.
     let path = JSON.stringify((req.url ?? '/').slice(0, 80));
@@ -87,7 +110,7 @@ export function createApp(options: AppOptions) {
     try {
       const url = parseTarget(req.url);
       path = url.pathname;
-      await route(method, path, req, res, url);
+      await route(method, path, req, res, url, requestId);
     } catch (error) {
       if (error instanceof HttpError) {
         sendJson(res, error.status, envelope(false, null, null, error.message, error.code));
@@ -99,7 +122,7 @@ export function createApp(options: AppOptions) {
       } else if (error instanceof DatabaseError) {
         // Log the driver's reason for the operator; send the player a plain message.
         const cause = error.cause instanceof Error ? ` (${error.cause.message})` : '';
-        log(`[database] ${method} ${path}: ${error.message}${cause}`);
+        log(`[database] ${method} ${path}: ${error.message}${cause} requestId=${requestId}`);
         sendJson(
           res,
           503,
@@ -112,20 +135,22 @@ export function createApp(options: AppOptions) {
           ),
         );
       } else {
-        log(`[error] ${method} ${path}: ${error instanceof Error ? error.message : String(error)}`);
+        log(`[error] ${method} ${path}: ${error instanceof Error ? error.message : String(error)} requestId=${requestId}`);
         if (!res.headersSent) {
           sendJson(res, 500, envelope(false, null, null, 'Something went wrong on the server.', 'INTERNAL_ERROR'));
         }
       }
     } finally {
-      log(`${method} ${path} ${res.statusCode} ${Date.now() - started}ms`);
+      const code = context.code ? ` code=${context.code}` : '';
+      const hint = context.hint ? ` hint=${context.hint}` : '';
+      log(`${method} ${path} ${res.statusCode} ${Date.now() - started}ms requestId=${requestId}${code}${hint}`);
     }
   };
 
-  async function route(method: string, path: string, req: IncomingMessage, res: ServerResponse, url: URL) {
+  async function route(method: string, path: string, req: IncomingMessage, res: ServerResponse, url: URL, requestId: string) {
     if (path === '/healthz') {
       requireMethod(method, 'GET');
-      return sendJson(res, 200, { status: 'ok' });
+      return sendJson(res, 200, options.releaseId ? { status: 'ok', release: options.releaseId } : { status: 'ok' });
     }
 
     if (path === '/api/game-config') {
@@ -142,7 +167,7 @@ export function createApp(options: AppOptions) {
       if (playerId !== undefined && (typeof playerId !== 'string' || !UUID_PATTERN.test(playerId))) {
         throw new HttpError(400, 'MALFORMED_REQUEST', 'playerId must be a player ID string.');
       }
-      const result = service.start(playerId as string | undefined);
+      const result = service.start(playerId as string | undefined, requestId);
       return sendResult(res, result, 201);
     }
 
@@ -177,6 +202,8 @@ export function createApp(options: AppOptions) {
         const view = service.view(id);
         if (!view) throw notFound();
         const suggestion = await getSuggestion(view, suggestionService, suggestionTimeoutMs);
+        const context = contexts.get(res);
+        if (context && suggestion) context.hint = suggestion.reason ? `${suggestion.source}:${suggestion.reason}` : suggestion.source;
         if (!suggestion) {
           return sendJson(
             res,
@@ -190,7 +217,7 @@ export function createApp(options: AppOptions) {
       requireMethod(method, 'POST');
 
       if (sub === 'restart') {
-        const result = service.restart(id);
+        const result = service.restart(id, requestId);
         if (!result) throw notFound();
         return sendResult(res, result, 201);
       }
@@ -200,7 +227,7 @@ export function createApp(options: AppOptions) {
         if (!('guess' in body)) {
           throw new HttpError(400, 'MALFORMED_REQUEST', 'Request body must include "guess".');
         }
-        const result = service.guess(id, body.guess);
+        const result = service.guess(id, body.guess, requestId);
         if (!result) throw notFound();
         return sendResult(res, result);
       }
@@ -208,7 +235,7 @@ export function createApp(options: AppOptions) {
       if (!('type' in body)) {
         throw new HttpError(400, 'MALFORMED_REQUEST', 'Request body must include "type".');
       }
-      const result = service.hint(id, body.type);
+      const result = service.hint(id, body.type, requestId);
       if (!result) throw notFound();
       return sendResult(res, result);
     }
@@ -351,6 +378,11 @@ async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknow
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown) {
+  const context = contexts.get(res);
+  if (context && isEnvelope(body)) {
+    if (typeof body.code === 'string') context.code = body.code;
+    body = { ...body, requestId: context.requestId };
+  }
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',

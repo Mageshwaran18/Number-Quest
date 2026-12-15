@@ -32,11 +32,16 @@ export const KEY_SESSION_ID = 'numberQuest.sessionId';
 export const KEY_LAST_STATE = 'numberQuest.lastState';
 export const KEY_PLAYER = 'numberQuest.player';
 
+/** A banner's optional reference, spread into the banner object. */
+const refOf = (id?: string): { reference?: string } => (id ? { reference: id } : {});
+
 export type BannerKind = 'error' | 'offline' | 'info';
 
 export interface Banner {
   readonly kind: BannerKind;
   readonly message: string;
+  /** The server's request ID, when the banner comes from a server answer. */
+  readonly reference?: string;
   readonly retry?: () => void;
 }
 
@@ -228,6 +233,7 @@ export class GameController {
         banner: {
           kind: 'error',
           message: this.state.round ? `${message} Your round is safe on screen.` : message,
+          ...(error instanceof ApiError && error.requestId ? { reference: error.requestId } : {}),
           ...(options.retry ? { retry: options.retry } : {}),
         },
       });
@@ -292,7 +298,7 @@ export class GameController {
           outcome = 'missing';
           return;
         }
-        this.set({ banner: { kind: 'error', message: envelope.message || 'Could not reload your round.', retry: () => void this.restoreRound() } });
+        this.set({ banner: { kind: 'error', message: envelope.message || 'Could not reload your round.', ...refOf(envelope.requestId), retry: () => void this.restoreRound() } });
       },
       { retry: () => void this.restoreRound() },
     );
@@ -391,7 +397,7 @@ export class GameController {
       this.attachStreak(data);
     } catch (error) {
       if (token !== this.historyToken) return;
-      if (error instanceof ApiError && error.code === 'PLAYER_NOT_FOUND') return this.playerGone();
+      if (error instanceof ApiError && error.code === 'PLAYER_NOT_FOUND') return this.playerGone(error.requestId);
       const message = error instanceof ApiError ? error.message : 'Could not load your game history.';
       this.set({ history: { status: 'error', data: this.state.history.data, message } });
     }
@@ -426,9 +432,9 @@ export class GameController {
    * The server answered "no such player": its database was replaced while this tab stayed open. Trying again
    * cannot help, so the player is signed out and asked for the name again (the last name fills the form).
    */
-  private playerGone(): void {
+  private playerGone(reference?: string): void {
     this.logout();
-    this.set({ banner: { kind: 'info', message: MESSAGES.playerMissing } });
+    this.set({ banner: { kind: 'info', message: MESSAGES.playerMissing, ...refOf(reference) } });
   }
 
   // --- rounds ----------------------------------------------------------------
@@ -448,8 +454,8 @@ export class GameController {
       () => this.deps.api.startGame(player.id),
       ({ envelope }) => {
         if (!envelope.accepted || !envelope.state || !envelope.sessionId) {
-          if (envelope.code === 'PLAYER_NOT_FOUND') return this.playerGone();
-          this.set({ banner: { kind: 'error', message: envelope.message || 'Could not start a round.', retry: again } });
+          if (envelope.code === 'PLAYER_NOT_FOUND') return this.playerGone(envelope.requestId);
+          this.set({ banner: { kind: 'error', message: envelope.message || 'Could not start a round.', ...refOf(envelope.requestId), retry: again } });
           return;
         }
         this.openRound(envelope.sessionId, envelope.state);
@@ -480,8 +486,8 @@ export class GameController {
       },
       ({ envelope }) => {
         if (!envelope.accepted || !envelope.state || !envelope.sessionId) {
-          if (envelope.code === 'PLAYER_NOT_FOUND') return this.playerGone();
-          this.set({ banner: { kind: 'error', message: envelope.message || 'Could not start a new round.', retry: () => void this.playAgain() } });
+          if (envelope.code === 'PLAYER_NOT_FOUND') return this.playerGone(envelope.requestId);
+          this.set({ banner: { kind: 'error', message: envelope.message || 'Could not start a new round.', ...refOf(envelope.requestId), retry: () => void this.playAgain() } });
           return;
         }
         this.openRound(envelope.sessionId, envelope.state);
@@ -605,11 +611,11 @@ export class GameController {
   private handleNoState(envelope: EnvelopeResult['envelope']): void {
     if (envelope.code === 'SESSION_NOT_FOUND') {
       this.forgetRound();
-      this.set({ banner: { kind: 'info', message: MESSAGES.roundMissing } });
+      this.set({ banner: { kind: 'info', message: MESSAGES.roundMissing, ...refOf(envelope.requestId) } });
     } else if (envelope.code === 'PLAYER_NOT_FOUND') {
-      this.playerGone(); // the round's last guess could not be recorded: its player is gone
+      this.playerGone(envelope.requestId); // the round's last guess could not be recorded: its player is gone
     } else {
-      this.set({ banner: { kind: 'error', message: envelope.message || 'That did not work. Please try again.' } });
+      this.set({ banner: { kind: 'error', message: envelope.message || 'That did not work. Please try again.', ...refOf(envelope.requestId) } });
     }
   }
 

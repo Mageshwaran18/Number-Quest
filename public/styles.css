@@ -519,10 +519,25 @@ body[data-route='welcome'] .banner {
   color: var(--error-text);
 }
 
-.banner-text {
+.banner-body {
   flex: 1;
   min-width: 0;
+}
+
+.banner-text {
   font-weight: 600;
+}
+
+.banner-reference {
+  margin-top: var(--s-1, 4px);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.banner-reference[hidden] {
+  display: none;
 }
 
 .boot {

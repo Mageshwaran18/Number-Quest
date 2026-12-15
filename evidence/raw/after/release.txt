@@ -1,0 +1,22 @@
+# command: npm run release
+# date (UTC): 2026-12-15T06:06:56Z
+# git HEAD: d87690d plus the uncommitted working tree
+
+
+> number-quest@0.1.0 release
+> npm run build && node scripts/release.mjs
+
+
+> number-quest@0.1.0 build
+> tsc -p tsconfig.json
+
+PASS  GET /healthz
+PASS  GET /api/game-config
+PASS  GET / serves page
+PASS  GET /js/client/main.js
+PASS  POST /api/players creates player (SQLite migrated)
+PASS  POST /api/games hides secret
+PASS  POST guess accepted
+PASS  GET history (active game not listed)
+Release number-quest-0.1.0 packaged in release\number-quest-0.1.0 and smoke-tested.
+exit code: 0

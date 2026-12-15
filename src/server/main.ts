@@ -7,7 +7,8 @@ import { DEFAULT_CONFIG } from '../shared/rules.js';
 import { createApp } from './app.js';
 import { openDatabase } from './database.js';
 import { HistoryStore } from './history.js';
-import { DEFAULT_SUGGESTION_TIMEOUT_MS } from './suggestion.js';
+import { parseReleaseId } from './release-id.js';
+import { DEFAULT_SUGGESTION_TIMEOUT_MS, parseHintMode, simulatedSuggestionService } from './suggestion.js';
 import { FileRepository, MemoryRepository, type SessionRepository } from './repository.js';
 import { fixedSecretProvider, GameService, randomSecretProvider, type SecretProvider } from './session.js';
 import { ConsoleCollector, type EventCollector, MemoryCollector, Telemetry } from './telemetry.js';
@@ -59,11 +60,18 @@ const service = new GameService({
   history,
 });
 
+// Hint modes make the advice service fail on purpose (docs/observability.md, section 2); an unknown value stops the start-up.
+const hintMode = parseHintMode(process.env.NQ_HINT_MODE);
+if (hintMode !== 'success') console.warn(`[startup] hint mode: ${hintMode} (simulated advice service)`);
+const releaseId = parseReleaseId(process.env.NQ_RELEASE_ID);
+
 const handler = createApp({
   service,
   events,
   history,
+  suggestionService: simulatedSuggestionService(hintMode, suggestionTimeout()),
   suggestionTimeoutMs: suggestionTimeout(),
+  ...(releaseId ? { releaseId } : {}),
   publicDir: resolve(root, 'public'),
   distDir: resolve(root, 'dist'),
   log: process.env.NQ_QUIET === '1' ? () => {} : (line) => console.log(line),

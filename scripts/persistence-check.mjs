@@ -51,6 +51,9 @@ const post = (path, body) =>
     body: body ? JSON.stringify(body) : undefined,
   });
 const get = async (path) => (await fetch(`${base}${path}`)).text();
+// Every answer to a game request carries the ID of that one request (docs/observability.md), so two answers to the
+// same question differ in that field by design. A round is compared without it; everything else must be identical.
+const round = async (path) => JSON.stringify({ ...JSON.parse(await get(path)), requestId: undefined });
 
 let server = await startServer();
 const { player } = await (await post('/api/players', { username: 'Persist Check' })).json();
@@ -63,16 +66,16 @@ const active = await (await post('/api/games', { playerId: player.id })).json();
 await post(`/api/games/${active.sessionId}/guesses`, { guess: 10 });
 await post(`/api/games/${active.sessionId}/hints`, { type: 'parity' });
 
-const roundBefore = await get(`/api/games/${active.sessionId}`);
+const roundBefore = await round(`/api/games/${active.sessionId}`);
 const historyBefore = await get(`/api/players/${player.id}/history`);
 await stopServer(server);
 
 server = await startServer();
-const roundAfter = await get(`/api/games/${active.sessionId}`);
+const roundAfter = await round(`/api/games/${active.sessionId}`);
 const historyAfter = await get(`/api/players/${player.id}/history`);
 const returning = await (await post('/api/players', { username: 'persist check' })).json();
 const duplicate = await post(`/api/games/${active.sessionId}/guesses`, { guess: 10 });
-const roundAfterRejection = await get(`/api/games/${active.sessionId}`);
+const roundAfterRejection = await round(`/api/games/${active.sessionId}`);
 // Finish the active round after the restart; it must be recorded exactly once.
 await post(`/api/games/${active.sessionId}/guesses`, { guess: 14 });
 await post(`/api/games/${active.sessionId}/guesses`, { guess: 14 });

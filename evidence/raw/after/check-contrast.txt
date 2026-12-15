@@ -1,0 +1,18 @@
+# command: npm run check:contrast
+# date (UTC): 2026-12-15T05:58:56Z
+# git HEAD: d87690d plus the uncommitted working tree
+
+
+> number-quest@0.1.0 check:contrast
+> npm run build && node scripts/contrast-check.mjs
+
+
+> number-quest@0.1.0 build
+> tsc -p tsconfig.json
+
+dark: 48 token pairs, lowest text ratio 5.09:1, lowest control ratio 3.19:1
+light: 48 token pairs, lowest text ratio 4.61:1, lowest control ratio 3.36:1
+dark: 1203 pieces of text in 32 states, 0 failing
+light: 1203 pieces of text in 32 states, 0 failing
+Measured 2406 pieces of text in total.
+exit code: 0

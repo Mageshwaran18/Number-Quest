@@ -1,0 +1,492 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/players",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"username\":\"Evidence Restart\"}",
+    "status": 201,
+    "requestIdHeader": "e07ea21e-9097-4674-9c55-dda51d7cc231",
+    "body": {
+      "player": {
+        "id": "4c3d25df-db44-4c5f-917f-0a672a158e0b",
+        "username": "Evidence Restart",
+        "createdAt": "2026-12-15T05:50:43.138Z"
+      },
+      "returning": false
+    },
+    "ms": 10
+  },
+  {
+    "method": "POST",
+    "path": "/api/games",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"playerId\":\"4c3d25df-db44-4c5f-917f-0a672a158e0b\"}",
+    "status": 201,
+    "requestIdHeader": "2b74b0c1-6711-4a34-9208-cbe09c836caa",
+    "body": {
+      "accepted": true,
+      "sessionId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 5,
+        "hintsRemaining": 3,
+        "availableHints": [
+          "parity",
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 1,
+          "high": 30
+        },
+        "guesses": [],
+        "hints": []
+      },
+      "message": "New round started. Guess a number from 1 to 30.",
+      "requestId": "2b74b0c1-6711-4a34-9208-cbe09c836caa"
+    },
+    "ms": 5
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/b6f51f36-35c7-465f-8148-9987fd88085d/guesses",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":10}",
+    "status": 200,
+    "requestIdHeader": "3c916328-ca5b-4c74-919f-5f911f3f5f56",
+    "body": {
+      "accepted": true,
+      "sessionId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 4,
+        "hintsRemaining": 3,
+        "availableHints": [
+          "parity",
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 1,
+          "high": 9
+        },
+        "guesses": [
+          {
+            "value": 10,
+            "feedback": "lower"
+          }
+        ],
+        "hints": []
+      },
+      "message": "Try lower",
+      "requestId": "3c916328-ca5b-4c74-919f-5f911f3f5f56"
+    },
+    "ms": 4
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/b6f51f36-35c7-465f-8148-9987fd88085d/hints",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"type\":\"parity\"}",
+    "status": 200,
+    "requestIdHeader": "34a6d1d1-4320-46dd-92eb-bdd06743d971",
+    "body": {
+      "accepted": true,
+      "sessionId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 4,
+        "hintsRemaining": 2,
+        "availableHints": [
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 1,
+          "high": 9
+        },
+        "guesses": [
+          {
+            "value": 10,
+            "feedback": "lower"
+          }
+        ],
+        "hints": [
+          {
+            "type": "parity",
+            "parity": "even",
+            "text": "Even"
+          }
+        ]
+      },
+      "message": "Hint: Even.",
+      "requestId": "34a6d1d1-4320-46dd-92eb-bdd06743d971"
+    },
+    "ms": 4
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/b6f51f36-35c7-465f-8148-9987fd88085d",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "requestIdHeader": "45a5e349-0733-47d4-b6f5-da8c9228691c",
+    "body": {
+      "accepted": true,
+      "sessionId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 4,
+        "hintsRemaining": 2,
+        "availableHints": [
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 1,
+          "high": 9
+        },
+        "guesses": [
+          {
+            "value": 10,
+            "feedback": "lower"
+          }
+        ],
+        "hints": [
+          {
+            "type": "parity",
+            "parity": "even",
+            "text": "Even"
+          }
+        ]
+      },
+      "message": "",
+      "requestId": "45a5e349-0733-47d4-b6f5-da8c9228691c"
+    },
+    "ms": 2
+  },
+  {
+    "method": "GET",
+    "path": "/api/players/4c3d25df-db44-4c5f-917f-0a672a158e0b/history",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "requestIdHeader": "13856555-6ab9-4bf0-8a49-a7ec68ce8d20",
+    "body": {
+      "player": {
+        "id": "4c3d25df-db44-4c5f-917f-0a672a158e0b",
+        "username": "Evidence Restart",
+        "createdAt": "2026-12-15T05:50:43.138Z"
+      },
+      "stats": {
+        "gamesPlayed": 0,
+        "wins": 0,
+        "losses": 0,
+        "winPercentage": null,
+        "totalPoints": 0,
+        "currentStreak": 0,
+        "bestStreak": 0
+      },
+      "games": []
+    },
+    "ms": 2
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/b6f51f36-35c7-465f-8148-9987fd88085d",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "requestIdHeader": "50c46033-7979-47ca-a42c-48481188be39",
+    "body": {
+      "accepted": true,
+      "sessionId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 4,
+        "hintsRemaining": 2,
+        "availableHints": [
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 1,
+          "high": 9
+        },
+        "guesses": [
+          {
+            "value": 10,
+            "feedback": "lower"
+          }
+        ],
+        "hints": [
+          {
+            "type": "parity",
+            "parity": "even",
+            "text": "Even"
+          }
+        ]
+      },
+      "message": "",
+      "requestId": "50c46033-7979-47ca-a42c-48481188be39"
+    },
+    "ms": 3
+  },
+  {
+    "method": "GET",
+    "path": "/api/players/4c3d25df-db44-4c5f-917f-0a672a158e0b/history",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "requestIdHeader": "1f5a8df5-3bc9-4722-8e76-aa3af31fe104",
+    "body": {
+      "player": {
+        "id": "4c3d25df-db44-4c5f-917f-0a672a158e0b",
+        "username": "Evidence Restart",
+        "createdAt": "2026-12-15T05:50:43.138Z"
+      },
+      "stats": {
+        "gamesPlayed": 0,
+        "wins": 0,
+        "losses": 0,
+        "winPercentage": null,
+        "totalPoints": 0,
+        "currentStreak": 0,
+        "bestStreak": 0
+      },
+      "games": []
+    },
+    "ms": 3
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/b6f51f36-35c7-465f-8148-9987fd88085d/guesses",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":5}",
+    "status": 200,
+    "requestIdHeader": "e5b34a4b-c0f5-4acd-9165-b539f823a815",
+    "body": {
+      "accepted": true,
+      "sessionId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 3,
+        "hintsRemaining": 2,
+        "availableHints": [
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 6,
+          "high": 9
+        },
+        "guesses": [
+          {
+            "value": 10,
+            "feedback": "lower"
+          },
+          {
+            "value": 5,
+            "feedback": "higher",
+            "close": true
+          }
+        ],
+        "hints": [
+          {
+            "type": "parity",
+            "parity": "even",
+            "text": "Even"
+          }
+        ]
+      },
+      "message": "Try higher",
+      "requestId": "e5b34a4b-c0f5-4acd-9165-b539f823a815"
+    },
+    "ms": 6
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/b6f51f36-35c7-465f-8148-9987fd88085d/guesses",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":7}",
+    "status": 200,
+    "requestIdHeader": "a96b4dd4-2af0-4935-90a0-8bacb1e962ef",
+    "body": {
+      "accepted": true,
+      "sessionId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 2,
+        "hintsRemaining": 2,
+        "availableHints": [
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 6,
+          "high": 6
+        },
+        "guesses": [
+          {
+            "value": 10,
+            "feedback": "lower"
+          },
+          {
+            "value": 5,
+            "feedback": "higher",
+            "close": true
+          },
+          {
+            "value": 7,
+            "feedback": "lower",
+            "close": true
+          }
+        ],
+        "hints": [
+          {
+            "type": "parity",
+            "parity": "even",
+            "text": "Even"
+          }
+        ]
+      },
+      "message": "Try lower",
+      "requestId": "a96b4dd4-2af0-4935-90a0-8bacb1e962ef"
+    },
+    "ms": 4
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/b6f51f36-35c7-465f-8148-9987fd88085d/guesses",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":6}",
+    "status": 200,
+    "requestIdHeader": "8bcaecf9-11fc-4356-a385-ea5d25ae444e",
+    "body": {
+      "accepted": true,
+      "sessionId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+      "state": {
+        "status": "won",
+        "secret": 6,
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 1,
+        "hintsRemaining": 0,
+        "availableHints": [],
+        "interval": {
+          "low": 6,
+          "high": 6
+        },
+        "guesses": [
+          {
+            "value": 10,
+            "feedback": "lower"
+          },
+          {
+            "value": 5,
+            "feedback": "higher",
+            "close": true
+          },
+          {
+            "value": 7,
+            "feedback": "lower",
+            "close": true
+          },
+          {
+            "value": 6,
+            "feedback": "correct"
+          }
+        ],
+        "hints": [
+          {
+            "type": "parity",
+            "parity": "even",
+            "text": "Even"
+          }
+        ]
+      },
+      "message": "Correct! The number was 6. You found it in 4 guesses.",
+      "requestId": "8bcaecf9-11fc-4356-a385-ea5d25ae444e"
+    },
+    "ms": 7
+  },
+  {
+    "method": "GET",
+    "path": "/api/players/4c3d25df-db44-4c5f-917f-0a672a158e0b/history",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "requestIdHeader": "2d3781fc-feed-4ae7-9b9e-0fc3ab5f1328",
+    "body": {
+      "player": {
+        "id": "4c3d25df-db44-4c5f-917f-0a672a158e0b",
+        "username": "Evidence Restart",
+        "createdAt": "2026-12-15T05:50:43.138Z"
+      },
+      "stats": {
+        "gamesPlayed": 1,
+        "wins": 1,
+        "losses": 0,
+        "winPercentage": 100,
+        "totalPoints": 90,
+        "currentStreak": 1,
+        "bestStreak": 1
+      },
+      "games": [
+        {
+          "gameId": "b6f51f36-35c7-465f-8148-9987fd88085d",
+          "startedAt": "2026-12-15T05:50:43.143Z",
+          "finishedAt": "2026-12-15T05:50:43.550Z",
+          "result": "win",
+          "secret": 6,
+          "attemptsUsed": 4,
+          "guesses": [
+            10,
+            5,
+            7,
+            6
+          ],
+          "hintsUsed": 1,
+          "points": 90
+        }
+      ]
+    },
+    "ms": 3
+  }
+]

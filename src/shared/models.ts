@@ -202,6 +202,8 @@ export interface ApiEnvelope {
   readonly state: PublicView | null;
   readonly message: string;
   readonly code?: ApiErrorCode;
+  /** The ID of the request that produced this answer (also in the X-Request-Id header). */
+  readonly requestId?: string;
 }
 
 export type GameAction = 'start' | 'guess' | 'hint' | 'restart';
@@ -219,4 +221,6 @@ export interface GameEvent {
   readonly after: PublicView;
   /** For `restart`, the run ID of the round that replaced this one. */
   readonly nextRunId?: string;
+  /** The ID of the HTTP request that caused this event, so it can be found in the server log. */
+  readonly requestId?: string;
 }

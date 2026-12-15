@@ -292,7 +292,7 @@ A wording is chosen at random from several, never the same one twice in a row. T
 4. **Lives are called lives.** The brief's "attempts" appear in the code, the API and the history table; the Play screen says "lives".
 5. **"Starter" avatar.** The neutral default is labelled "Starter" because the other eight are named after what they show.
 6. **Countdown skipping.** Reduced motion removes the countdown altogether, which is stricter than a skip button, and Enter or a tap skips it otherwise.
-7. **The .NET backend lacks the new rules.** The page is written to work against it but would show no missed-clue markers (it has not been tried in a browser through .NET); see [dotnet.md](dotnet.md#what-the-net-backend-does-not-have).
+7. **The .NET backend lacks the new rules.** The page is written to work against it but would show no missed-clue markers (trying it in a browser through .NET is **Yet to Finish**); see [dotnet.md](dotnet.md#what-the-net-backend-does-not-have).
 
 ## Checks and screenshots
 

@@ -1,0 +1,48 @@
+# command: npm run (script list); ls release/; grep for known-good/restore/select in scripts/ and package.json; healthz handler body
+# date (UTC): 2026-12-15T05:22:30Z
+# git HEAD: d87690d; changed files in working tree: 2
+
+## npm scripts available today
+build              tsc -p tsconfig.json
+start              node dist/server/main.js
+dev                npm run build && npm start
+typecheck          tsc -p tsconfig.json --noEmit
+test               vitest run
+test:e2e           npm run build && playwright test
+test:e2e:dotnet    node scripts/e2e-dotnet.mjs
+test:dotnet        dotnet test dotnet/NumberQuest.slnx
+start:dotnet       npm run build && dotnet run --project dotnet/NumberQuest.Api
+test:all           npm run typecheck && npm test && npm run test:e2e
+check:contrast     npm run build && node scripts/contrast-check.mjs
+check:layout       npm run build && node scripts/layout-check.mjs
+check:runtime      npm run build && node scripts/runtime-check.mjs
+screenshots        npm run build && node scripts/screenshots.mjs
+release            npm run build && node scripts/release.mjs
+
+## release/ folder today
+total 4
+drwxr-xr-x 1 BP1+2028wv 4096 0 Dec 15 08:45 .
+drwxr-xr-x 1 BP1+2028wv 4096 0 Dec 15 10:50 ..
+drwxr-xr-x 1 BP1+2028wv 4096 0 Dec 15 08:45 number-quest-0.1.0
+
+MANIFEST.txt
+README.md
+dist
+package.json
+public
+
+## release identity files (RELEASES.json / SELECTED.json / known-good) present?
+ls: cannot access 'release/RELEASES.json': No such file or directory
+ls: cannot access 'release/SELECTED.json': No such file or directory
+
+## any known-good / restore / select / rollback tooling in scripts/ or package.json?
+(no matches)
+
+## what /healthz answers today (src/server/app.ts)
+126:    if (path === '/healthz') {
+127-      requireMethod(method, 'GET');
+128-      return sendJson(res, 200, { status: 'ok' });
+
+## does any code read a release identity (NQ_RELEASE_ID)?
+(no matches)
+exit code: 0

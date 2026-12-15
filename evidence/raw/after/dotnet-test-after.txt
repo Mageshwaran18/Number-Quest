@@ -1,0 +1,14 @@
+# command: dotnet test dotnet/NumberQuest.slnx
+# date (UTC): 2026-12-15T06:09:10Z
+# git HEAD: d87690d plus the uncommitted working tree; nothing under dotnet/ was changed by this work
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  NumberQuest.Engine -> D:\Projects\SWE_Final_Project\dotnet\NumberQuest.Engine\bin\Debug\net10.0\NumberQuest.Engine.dll
+  NumberQuest.Api -> D:\Projects\SWE_Final_Project\dotnet\NumberQuest.Api\bin\Debug\net10.0\NumberQuest.Api.dll
+  NumberQuest.Tests -> D:\Projects\SWE_Final_Project\dotnet\NumberQuest.Tests\bin\Debug\net10.0\NumberQuest.Tests.dll
+Test run for D:\Projects\SWE_Final_Project\dotnet\NumberQuest.Tests\bin\Debug\net10.0\NumberQuest.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   221, Skipped:     0, Total:   221, Duration: 1 s - NumberQuest.Tests.dll (net10.0)
+exit code: 0

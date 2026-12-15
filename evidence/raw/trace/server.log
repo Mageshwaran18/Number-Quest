@@ -1,0 +1,13 @@
+[startup] test mode: using a fixed secret provider
+Number Quest listening on http://127.0.0.1:50381
+Sessions: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\trace/sessions.json
+History database: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\trace/number-quest.db
+GET /healthz 200 7ms requestId=3915a9ac-4c05-434e-a919-af87fc36d5e4
+POST /api/players 201 7ms requestId=81478534-01a0-489e-84ce-f1e9be474eaa
+POST /api/games 201 4ms requestId=377af8db-893e-4c2a-ad26-3bc455d9430b
+POST /api/games/00000000-0000-4000-8000-000000000000/guesses 404 1ms requestId=evidence-trace-001 code=SESSION_NOT_FOUND
+POST /api/games/7cb46912-a30d-43ab-a410-68acc6471988/guesses 400 1ms requestId=evidence-trace-002 code=MALFORMED_REQUEST
+POST /api/games/7cb46912-a30d-43ab-a410-68acc6471988/guesses 200 5ms requestId=2637959b-30ae-4f34-be84-a2fe7d9de4a3
+POST /api/games/7cb46912-a30d-43ab-a410-68acc6471988/guesses 409 4ms requestId=evidence-trace-003 code=GAME_OVER
+POST /api/games/7cb46912-a30d-43ab-a410-68acc6471988/guesses 409 4ms requestId=a64abc7f-1787-4602-8dd3-c042c9b00013 code=GAME_OVER
+GET /api/games/7cb46912-a30d-43ab-a410-68acc6471988/events 200 0ms requestId=341cd273-7fda-4c37-a068-4629a66611e5

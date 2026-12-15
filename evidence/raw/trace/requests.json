@@ -1,0 +1,412 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/players",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"username\":\"Evidence Trace\"}",
+    "status": 201,
+    "requestIdHeader": "81478534-01a0-489e-84ce-f1e9be474eaa",
+    "body": {
+      "player": {
+        "id": "05681ff6-ae01-4618-bee6-ba5e9f3957d6",
+        "username": "Evidence Trace",
+        "createdAt": "2026-12-15T05:50:46.427Z"
+      },
+      "returning": false
+    },
+    "ms": 10
+  },
+  {
+    "method": "POST",
+    "path": "/api/games",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"playerId\":\"05681ff6-ae01-4618-bee6-ba5e9f3957d6\"}",
+    "status": 201,
+    "requestIdHeader": "377af8db-893e-4c2a-ad26-3bc455d9430b",
+    "body": {
+      "accepted": true,
+      "sessionId": "7cb46912-a30d-43ab-a410-68acc6471988",
+      "state": {
+        "status": "playing",
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 5,
+        "hintsRemaining": 3,
+        "availableHints": [
+          "parity",
+          "prime",
+          "divisibility"
+        ],
+        "interval": {
+          "low": 1,
+          "high": 30
+        },
+        "guesses": [],
+        "hints": []
+      },
+      "message": "New round started. Guess a number from 1 to 30.",
+      "requestId": "377af8db-893e-4c2a-ad26-3bc455d9430b"
+    },
+    "ms": 6
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/00000000-0000-4000-8000-000000000000/guesses",
+    "requestHeaders": {
+      "X-Request-Id": "evidence-trace-001",
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":5}",
+    "status": 404,
+    "requestIdHeader": "evidence-trace-001",
+    "body": {
+      "accepted": false,
+      "sessionId": null,
+      "state": null,
+      "message": "That game session does not exist. Start a new game.",
+      "code": "SESSION_NOT_FOUND",
+      "requestId": "evidence-trace-001"
+    },
+    "ms": 3
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/7cb46912-a30d-43ab-a410-68acc6471988/guesses",
+    "requestHeaders": {
+      "X-Request-Id": "evidence-trace-002",
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":",
+    "status": 400,
+    "requestIdHeader": "evidence-trace-002",
+    "body": {
+      "accepted": false,
+      "sessionId": null,
+      "state": null,
+      "message": "Request body is not valid JSON.",
+      "code": "MALFORMED_REQUEST",
+      "requestId": "evidence-trace-002"
+    },
+    "ms": 3
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/7cb46912-a30d-43ab-a410-68acc6471988/guesses",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":14}",
+    "status": 200,
+    "requestIdHeader": "2637959b-30ae-4f34-be84-a2fe7d9de4a3",
+    "body": {
+      "accepted": true,
+      "sessionId": "7cb46912-a30d-43ab-a410-68acc6471988",
+      "state": {
+        "status": "won",
+        "secret": 14,
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 4,
+        "hintsRemaining": 0,
+        "availableHints": [],
+        "interval": {
+          "low": 14,
+          "high": 14
+        },
+        "guesses": [
+          {
+            "value": 14,
+            "feedback": "correct"
+          }
+        ],
+        "hints": []
+      },
+      "message": "Correct! The number was 14. You found it in 1 guess.",
+      "requestId": "2637959b-30ae-4f34-be84-a2fe7d9de4a3"
+    },
+    "ms": 8
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/7cb46912-a30d-43ab-a410-68acc6471988/guesses",
+    "requestHeaders": {
+      "X-Request-Id": "evidence-trace-003",
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":15}",
+    "status": 409,
+    "requestIdHeader": "evidence-trace-003",
+    "body": {
+      "accepted": false,
+      "sessionId": "7cb46912-a30d-43ab-a410-68acc6471988",
+      "state": {
+        "status": "won",
+        "secret": 14,
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 4,
+        "hintsRemaining": 0,
+        "availableHints": [],
+        "interval": {
+          "low": 14,
+          "high": 14
+        },
+        "guesses": [
+          {
+            "value": 14,
+            "feedback": "correct"
+          }
+        ],
+        "hints": []
+      },
+      "message": "This round is over. Choose Play Again to start a new one.",
+      "code": "GAME_OVER",
+      "requestId": "evidence-trace-003"
+    },
+    "ms": 6
+  },
+  {
+    "method": "POST",
+    "path": "/api/games/7cb46912-a30d-43ab-a410-68acc6471988/guesses",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": "{\"guess\":16}",
+    "status": 409,
+    "requestIdHeader": "a64abc7f-1787-4602-8dd3-c042c9b00013",
+    "body": {
+      "accepted": false,
+      "sessionId": "7cb46912-a30d-43ab-a410-68acc6471988",
+      "state": {
+        "status": "won",
+        "secret": 14,
+        "min": 1,
+        "max": 30,
+        "maxAttempts": 5,
+        "attemptsRemaining": 4,
+        "hintsRemaining": 0,
+        "availableHints": [],
+        "interval": {
+          "low": 14,
+          "high": 14
+        },
+        "guesses": [
+          {
+            "value": 14,
+            "feedback": "correct"
+          }
+        ],
+        "hints": []
+      },
+      "message": "This round is over. Choose Play Again to start a new one.",
+      "code": "GAME_OVER",
+      "requestId": "a64abc7f-1787-4602-8dd3-c042c9b00013"
+    },
+    "ms": 6
+  },
+  {
+    "method": "GET",
+    "path": "/api/games/7cb46912-a30d-43ab-a410-68acc6471988/events",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "requestIdHeader": "341cd273-7fda-4c37-a068-4629a66611e5",
+    "body": {
+      "runId": "7cb46912-a30d-43ab-a410-68acc6471988",
+      "events": [
+        {
+          "runId": "7cb46912-a30d-43ab-a410-68acc6471988",
+          "sequence": 1,
+          "timestamp": "2026-12-15T05:50:46.435Z",
+          "action": "start",
+          "input": null,
+          "accepted": true,
+          "code": null,
+          "before": null,
+          "after": {
+            "status": "playing",
+            "min": 1,
+            "max": 30,
+            "maxAttempts": 5,
+            "attemptsRemaining": 5,
+            "hintsRemaining": 3,
+            "availableHints": [
+              "parity",
+              "prime",
+              "divisibility"
+            ],
+            "interval": {
+              "low": 1,
+              "high": 30
+            },
+            "guesses": [],
+            "hints": []
+          },
+          "requestId": "377af8db-893e-4c2a-ad26-3bc455d9430b"
+        },
+        {
+          "runId": "7cb46912-a30d-43ab-a410-68acc6471988",
+          "sequence": 2,
+          "timestamp": "2026-12-15T05:50:46.449Z",
+          "action": "guess",
+          "input": "14",
+          "accepted": true,
+          "code": null,
+          "before": {
+            "status": "playing",
+            "min": 1,
+            "max": 30,
+            "maxAttempts": 5,
+            "attemptsRemaining": 5,
+            "hintsRemaining": 3,
+            "availableHints": [
+              "parity",
+              "prime",
+              "divisibility"
+            ],
+            "interval": {
+              "low": 1,
+              "high": 30
+            },
+            "guesses": [],
+            "hints": []
+          },
+          "after": {
+            "status": "won",
+            "secret": 14,
+            "min": 1,
+            "max": 30,
+            "maxAttempts": 5,
+            "attemptsRemaining": 4,
+            "hintsRemaining": 0,
+            "availableHints": [],
+            "interval": {
+              "low": 14,
+              "high": 14
+            },
+            "guesses": [
+              {
+                "value": 14,
+                "feedback": "correct"
+              }
+            ],
+            "hints": []
+          },
+          "requestId": "2637959b-30ae-4f34-be84-a2fe7d9de4a3"
+        },
+        {
+          "runId": "7cb46912-a30d-43ab-a410-68acc6471988",
+          "sequence": 3,
+          "timestamp": "2026-12-15T05:50:46.454Z",
+          "action": "guess",
+          "input": "15",
+          "accepted": false,
+          "code": "GAME_OVER",
+          "before": {
+            "status": "won",
+            "secret": 14,
+            "min": 1,
+            "max": 30,
+            "maxAttempts": 5,
+            "attemptsRemaining": 4,
+            "hintsRemaining": 0,
+            "availableHints": [],
+            "interval": {
+              "low": 14,
+              "high": 14
+            },
+            "guesses": [
+              {
+                "value": 14,
+                "feedback": "correct"
+              }
+            ],
+            "hints": []
+          },
+          "after": {
+            "status": "won",
+            "secret": 14,
+            "min": 1,
+            "max": 30,
+            "maxAttempts": 5,
+            "attemptsRemaining": 4,
+            "hintsRemaining": 0,
+            "availableHints": [],
+            "interval": {
+              "low": 14,
+              "high": 14
+            },
+            "guesses": [
+              {
+                "value": 14,
+                "feedback": "correct"
+              }
+            ],
+            "hints": []
+          },
+          "requestId": "evidence-trace-003"
+        },
+        {
+          "runId": "7cb46912-a30d-43ab-a410-68acc6471988",
+          "sequence": 4,
+          "timestamp": "2026-12-15T05:50:46.461Z",
+          "action": "guess",
+          "input": "16",
+          "accepted": false,
+          "code": "GAME_OVER",
+          "before": {
+            "status": "won",
+            "secret": 14,
+            "min": 1,
+            "max": 30,
+            "maxAttempts": 5,
+            "attemptsRemaining": 4,
+            "hintsRemaining": 0,
+            "availableHints": [],
+            "interval": {
+              "low": 14,
+              "high": 14
+            },
+            "guesses": [
+              {
+                "value": 14,
+                "feedback": "correct"
+              }
+            ],
+            "hints": []
+          },
+          "after": {
+            "status": "won",
+            "secret": 14,
+            "min": 1,
+            "max": 30,
+            "maxAttempts": 5,
+            "attemptsRemaining": 4,
+            "hintsRemaining": 0,
+            "availableHints": [],
+            "interval": {
+              "low": 14,
+              "high": 14
+            },
+            "guesses": [
+              {
+                "value": 14,
+                "feedback": "correct"
+              }
+            ],
+            "hints": []
+          },
+          "requestId": "a64abc7f-1787-4602-8dd3-c042c9b00013"
+        }
+      ]
+    },
+    "ms": 2
+  }
+]

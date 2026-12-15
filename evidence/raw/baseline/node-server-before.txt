@@ -1,0 +1,535 @@
+# command: npx vitest run tests/unit/request-id.test.ts tests/unit/hint-modes.test.ts tests/unit/release-id.test.ts
+# date (UTC): 2026-12-15T05:39:08Z
+# git HEAD: d87690d; server code (src/server) unchanged at this point
+
+
+ RUN  v4.1.12 D:/Projects/SWE_Final_Project
+
+ ❯ tests/unit/release-id.test.ts (11 tests | 10 failed) 67ms
+     × undefined means no release identity 10ms
+     × "" means no release identity 3ms
+     × accepts abc unchanged 1ms
+     × accepts sha256:ab12.CD+3_x-y unchanged 2ms
+     × accepts rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr unchanged 1ms
+     × refuses "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" 1ms
+     × refuses "has space" 2ms
+     × refuses "a/b" 2ms
+     × refuses "new\nline" 2ms
+     × names the release when one is set 34ms
+ ❯ tests/unit/hint-modes.test.ts (26 tests | 25 failed) 147ms
+     × knows three modes 5ms
+     × defaults to success for undefined 1ms
+     × defaults to success for "" 1ms
+     × defaults to success for "   " 1ms
+     × reads "success" as success 0ms
+     × reads "VALIDATION" as validation 0ms
+     × reads " timeout " as timeout 0ms
+     × refuses anything else with the documented message 6ms
+     × advice 10 is refused: fallback with reason invalid 5ms
+     × advice 5 is refused: fallback with reason invalid 1ms
+     × advice 99 is refused: fallback with reason invalid 1ms
+     × advice 0 is refused: fallback with reason invalid 0ms
+     × advice -3 is refused: fallback with reason invalid 1ms
+     × advice 20.5 is refused: fallback with reason invalid 1ms
+     × advice null is refused: fallback with reason invalid 1ms
+     × advice "20" is refused: fallback with reason invalid 1ms
+     × advice undefined is refused: fallback with reason invalid 1ms
+     × a service that fails gives reason error 1ms
+     × a service that is too slow gives reason timeout 112ms
+     × success gives the legal middle suggestion 0ms
+     × validation repeats the last guess, or goes one past the top when there is none 0ms
+     × timeout is answered by the fallback quickly, not after the simulated delay 0ms
+     × answers as the table says, never changes the round, and the game stays playable 1ms
+     × answers as the table says, never changes the round, and the game stays playable 0ms
+     × answers as the table says, never changes the round, and the game stays playable 0ms
+ ❯ tests/unit/request-id.test.ts (32 tests | 15 failed) 110ms
+     × keeps a valid incoming ID and makes a lower-case UUID v4 for anything else 5ms
+     × is on EVERY response, generated as a UUID v4 when the caller sent none 3ms
+     × reuses a valid incoming ID, on a success and on an error 8ms
+     × replaces an invalid incoming ID (65 characters) and never echoes it 2ms
+     × replaces an invalid incoming ID (a space) and never echoes it 2ms
+     × replaces an invalid incoming ID (a comma) and never echoes it 3ms
+     × equals the header on every envelope answer 3ms
+     × is left out of /healthz and /api/game-config, which carry the header only 2ms
+     × ends with requestId and, for an error or a rejection, code 4ms
+     × 500: an unexpected error gives INTERNAL_ERROR, the ID in the body and an [error] line before the request line 4ms
+     × 503: a database failure gives DATABASE_UNAVAILABLE, the ID in the body and a [database] line 10ms
+     × a rejected guess is in the event list with its requestId and before equal to after 7ms
+     × a restart records the same ID on the old round (restart) and the new round (start) 6ms
+     × GameService stores the optional ID, and leaves the property out when there is none 1ms
+     × the console collector prints the requestId 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > NQ_HINT_MODE values (section 2) > knows three modes
+TypeError: HINT_MODES is not iterable
+ ❯ tests/unit/hint-modes.test.ts:25:16
+     23| describe('NQ_HINT_MODE values (section 2)', () => {
+     24|   it('knows three modes', () => {
+     25|     expect([...HINT_MODES]).toEqual(['success', 'validation', 'timeout…
+       |                ^
+     26|   });
+     27|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > NQ_HINT_MODE values (section 2) > defaults to success for undefined
+ FAIL  tests/unit/hint-modes.test.ts > NQ_HINT_MODE values (section 2) > defaults to success for ""
+ FAIL  tests/unit/hint-modes.test.ts > NQ_HINT_MODE values (section 2) > defaults to success for "   "
+TypeError: parseHintMode is not a function
+ ❯ tests/unit/hint-modes.test.ts:29:12
+     27|
+     28|   it.each([[undefined], [''], ['   ']])('defaults to success for %j', …
+     29|     expect(parseHintMode(value)).toBe('success');
+       |            ^
+     30|   });
+     31|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > NQ_HINT_MODE values (section 2) > reads "success" as success
+ FAIL  tests/unit/hint-modes.test.ts > NQ_HINT_MODE values (section 2) > reads "VALIDATION" as validation
+ FAIL  tests/unit/hint-modes.test.ts > NQ_HINT_MODE values (section 2) > reads " timeout " as timeout
+TypeError: parseHintMode is not a function
+ ❯ tests/unit/hint-modes.test.ts:33:12
+     31|
+     32|   it.each([['success', 'success'], ['VALIDATION', 'validation'], [' ti…
+     33|     expect(parseHintMode(value)).toBe(mode);
+       |            ^
+     34|   });
+     35|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > NQ_HINT_MODE values (section 2) > refuses anything else with the documented message
+AssertionError: expected [Function] to throw error including 'NQ_HINT_MODE must be one of: success,…' but got '(0 , __vite_ssr_import_8__.parseHintM…'
+
+Expected: [32m"NQ_HINT_MODE must be one of: success, validation, timeout."[39m
+Received: [31m"(0 , __vite_ssr_import_8__.parseHintMode) is not a function"[39m
+
+ ❯ tests/unit/hint-modes.test.ts:37:42
+     35|
+     36|   it('refuses anything else with the documented message', () => {
+     37|     expect(() => parseHintMode('bogus')).toThrowError('NQ_HINT_MODE mu…
+       |                                          ^
+     38|   });
+     39| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice 10 is refused: fallback with reason invalid
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice 5 is refused: fallback with reason invalid
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice 99 is refused: fallback with reason invalid
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice 0 is refused: fallback with reason invalid
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice -3 is refused: fallback with reason invalid
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice 20.5 is refused: fallback with reason invalid
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice null is refused: fallback with reason invalid
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice "20" is refused: fallback with reason invalid
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > advice undefined is refused: fallback with reason invalid
+AssertionError: expected { value: 11, source: 'fallback' } to deeply equal { value: 11, source: 'fallback', …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "reason": "invalid",[39m
+[2m    "source": "fallback",[22m
+[2m    "value": 11,[22m
+[2m  }[22m
+
+ ❯ tests/unit/hint-modes.test.ts:52:62
+     50|
+     51|   it.each([[10], [5], [99], [0], [-3], [20.5], [Number.NaN], ['20'], […
+     52|     expect(await getSuggestion(playing, answer(value), 200)).toEqual({…
+       |                                                              ^
+     53|   });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > a service that fails gives reason error
+AssertionError: expected { value: 11, source: 'fallback' } to deeply equal { value: 11, source: 'fallback', …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "reason": "error",[39m
+[2m    "source": "fallback",[22m
+[2m    "value": 11,[22m
+[2m  }[22m
+
+ ❯ tests/unit/hint-modes.test.ts:57:56
+     55|   it('a service that fails gives reason error', async () => {
+     56|     const failing: SuggestionService = { suggest: async () => Promise.…
+     57|     expect(await getSuggestion(playing, failing, 200)).toEqual({ value…
+       |                                                        ^
+     58|   });
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > fallback reasons (section 2) > a service that is too slow gives reason timeout
+AssertionError: expected { value: 11, source: 'fallback' } to deeply equal { value: 11, source: 'fallback', …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "reason": "timeout",[39m
+[2m    "source": "fallback",[22m
+[2m    "value": 11,[22m
+[2m  }[22m
+
+ ❯ tests/unit/hint-modes.test.ts:62:53
+     60|   it('a service that is too slow gives reason timeout', async () => {
+     61|     const slow: SuggestionService = { suggest: () => new Promise<numbe…
+     62|     expect(await getSuggestion(playing, slow, 100)).toEqual({ value: 1…
+       |                                                     ^
+     63|   });
+     64| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > the simulated services (section 2, table) > success gives the legal middle suggestion
+TypeError: simulatedSuggestionService is not a function
+ ❯ tests/unit/hint-modes.test.ts:68:18
+     66| describe('the simulated services (section 2, table)', () => {
+     67|   it('success gives the legal middle suggestion', async () => {
+     68|     expect(await simulatedSuggestionService('success', 100).suggest(vi…
+       |                  ^
+     69|   });
+     70|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > the simulated services (section 2, table) > validation repeats the last guess, or goes one past the top when there is none
+TypeError: simulatedSuggestionService is not a function
+ ❯ tests/unit/hint-modes.test.ts:72:21
+     70|
+     71|   it('validation repeats the last guess, or goes one past the top when…
+     72|     const service = simulatedSuggestionService('validation', 100);
+       |                     ^
+     73|     expect(await service.suggest(view(20, 10, 25))).toBe(25);
+     74|     expect(await service.suggest(view(20))).toBe(DEFAULT_CONFIG.max + …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > the simulated services (section 2, table) > timeout is answered by the fallback quickly, not after the simulated delay
+TypeError: simulatedSuggestionService is not a function
+ ❯ tests/unit/hint-modes.test.ts:79:54
+     77|   it('timeout is answered by the fallback quickly, not after the simul…
+     78|     const started = Date.now();
+     79|     const result = await getSuggestion(view(20, 10), simulatedSuggesti…
+       |                                                      ^
+     80|     expect(result).toEqual({ value: 11, source: 'fallback', reason: 't…
+     81|     expect(Date.now() - started).toBeLessThan(900);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/50]⎯
+
+ FAIL  tests/unit/hint-modes.test.ts > GET /suggestion in success mode (section 2, table and invariants) > answers as the table says, never changes the round, and the game stays playable
+ FAIL  tests/unit/hint-modes.test.ts > GET /suggestion in validation mode (section 2, table and invariants) > answers as the table says, never changes the round, and the game stays playable
+ FAIL  tests/unit/hint-modes.test.ts > GET /suggestion in timeout mode (section 2, table and invariants) > answers as the table says, never changes the round, and the game stays playable
+TypeError: simulatedSuggestionService is not a function
+ ❯ run tests/unit/hint-modes.test.ts:93:26
+     91|       service,
+     92|       events,
+     93|       suggestionService: simulatedSuggestionService(mode, 150),
+       |                          ^
+     94|       suggestionTimeoutMs: 150,
+     95|       publicDir: resolve('public'),
+ ❯ tests/unit/hint-modes.test.ts:111:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/50]⎯
+
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > undefined means no release identity
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > "" means no release identity
+Error: Cannot find module '/src/server/release-id.js' imported from D:/Projects/SWE_Final_Project/tests/unit/release-id.test.ts
+ ❯ tests/unit/release-id.test.ts:15:32
+     13| describe('NQ_RELEASE_ID values', () => {
+     14|   it.each([[undefined], ['']])('%j means no release identity', async (…
+     15|     const { parseReleaseId } = await import('../../src/server/release-…
+       |                                ^
+     16|     expect(parseReleaseId(value)).toBeUndefined();
+     17|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/50]⎯
+
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > accepts abc unchanged
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > accepts sha256:ab12.CD+3_x-y unchanged
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > accepts rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr unchanged
+Error: Cannot find module '/src/server/release-id.js' imported from D:/Projects/SWE_Final_Project/tests/unit/release-id.test.ts
+ ❯ tests/unit/release-id.test.ts:20:32
+     18|
+     19|   it.each([['abc'], ['sha256:ab12.CD+3_x-y'], ['r'.repeat(80)]])('acce…
+     20|     const { parseReleaseId } = await import('../../src/server/release-…
+       |                                ^
+     21|     expect(parseReleaseId(value)).toBe(value);
+     22|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/50]⎯
+
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > refuses "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > refuses "has space"
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > refuses "a/b"
+ FAIL  tests/unit/release-id.test.ts > NQ_RELEASE_ID values > refuses "new\nline"
+Error: Cannot find module '/src/server/release-id.js' imported from D:/Projects/SWE_Final_Project/tests/unit/release-id.test.ts
+ ❯ tests/unit/release-id.test.ts:25:32
+     23|
+     24|   it.each([['r'.repeat(81)], ['has space'], ['a/b'], ['new\nline']])('…
+     25|     const { parseReleaseId } = await import('../../src/server/release-…
+       |                                ^
+     26|     expect(() => parseReleaseId(value)).toThrow();
+     27|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/50]⎯
+
+ FAIL  tests/unit/release-id.test.ts > GET /healthz > names the release when one is set
+AssertionError: expected { status: 200, json: Object{ …(1) } } to deeply equal { status: 200, json: { …(2) } }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "json": {[22m
+[32m-     "release": "rel-1",[39m
+[2m      "status": "ok",[22m
+[2m    },[22m
+[2m    "status": 200,[22m
+[2m  }[22m
+
+ ❯ tests/unit/release-id.test.ts:46:35
+     44|
+     45|   it('names the release when one is set', async () => {
+     46|     expect(await health('rel-1')).toEqual({ status: 200, json: { statu…
+       |                                   ^
+     47|   });
+     48|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > the ID rule and resolveRequestId (section 1, Rules) > keeps a valid incoming ID and makes a lower-case UUID v4 for anything else
+Error: Cannot find module '/src/server/request-id.js' imported from D:/Projects/SWE_Final_Project/tests/unit/request-id.test.ts
+ ❯ tests/unit/request-id.test.ts:79:34
+     77|
+     78|   it('keeps a valid incoming ID and makes a lower-case UUID v4 for any…
+     79|     const { resolveRequestId } = await import('../../src/server/reques…
+       |                                  ^
+     80|     expect(resolveRequestId('trace-me.001')).toBe('trace-me.001');
+     81|     for (const bad of [undefined, '', 'has space', 'x'.repeat(65), ['a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > the X-Request-Id header (section 1, Rules) > is on EVERY response, generated as a UUID v4 when the caller sent none
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ tests/unit/request-id.test.ts:110:35
+    108|       const answer = await call(app, path, init);
+    109|       expect(answer.status, name).toBeGreaterThan(0);
+    110|       expect(answer.header, name).toMatch(UUID_V4);
+       |                                   ^
+    111|       seen.add(answer.header!);
+    112|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > the X-Request-Id header (section 1, Rules) > reuses a valid incoming ID, on a success and on an error
+AssertionError: expected null to be 'trace-me.001' // Object.is equality
+
+[32m- Expected:[39m
+"trace-me.001"
+
+[31m+ Received:[39m
+null
+
+ ❯ tests/unit/request-id.test.ts:117:74
+    115|
+    116|   it('reuses a valid incoming ID, on a success and on an error', async…
+    117|     expect((await call(app, '/healthz', { id: 'trace-me.001' })).heade…
+       |                                                                          ^
+    118|     const failed = await call(app, '/api/nope', { id: 'trace-me.002' }…
+    119|     expect(failed.status).toBe(404);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > the X-Request-Id header (section 1, Rules) > replaces an invalid incoming ID (65 characters) and never echoes it
+ FAIL  tests/unit/request-id.test.ts > the X-Request-Id header (section 1, Rules) > replaces an invalid incoming ID (a space) and never echoes it
+ FAIL  tests/unit/request-id.test.ts > the X-Request-Id header (section 1, Rules) > replaces an invalid incoming ID (a comma) and never echoes it
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ tests/unit/request-id.test.ts:127:27
+    125|     const answer = await call(app, '/healthz', { id: bad });
+    126|     expect(answer.status).toBe(200);
+    127|     expect(answer.header).toMatch(UUID_V4);
+       |                           ^
+    128|     expect(answer.header).not.toBe(bad);
+    129|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > the requestId in the JSON body (section 1, Envelope) > equals the header on every envelope answer
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ tests/unit/request-id.test.ts:149:35
+    147|     for (const [name, path, init] of cases) {
+    148|       const answer = await call(app, path, init);
+    149|       expect(answer.header, name).toMatch(UUID_V4);
+       |                                   ^
+    150|       expect(answer.json.requestId, name).toBe(answer.header);
+    151|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > the requestId in the JSON body (section 1, Envelope) > is left out of /healthz and /api/game-config, which carry the header only
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ tests/unit/request-id.test.ts:157:29
+    155|     for (const path of ['/healthz', '/api/game-config']) {
+    156|       const answer = await call(app, path);
+    157|       expect(answer.header).toMatch(UUID_V4);
+       |                             ^
+    158|       expect('requestId' in answer.json).toBe(false);
+    159|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > the request log line (section 1, Log lines) > ends with requestId and, for an error or a rejection, code
+AssertionError: expected null to be 'log-late-1' // Object.is equality
+
+[32m- Expected:[39m
+"log-late-1"
+
+[31m+ Received:[39m
+null
+
+ ❯ tests/unit/request-id.test.ts:175:25
+    173|     const late = await call(app, `/api/games/${id}/guesses`, { body: {…
+    174|     expect(late.status).toBe(409);
+    175|     expect(late.header).toBe('log-late-1');
+       |                         ^
+    176|     expect(app.lines).toContainEqual(expect.stringMatching(new RegExp(…
+    177|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > failures are logged with the same ID (section 1, Log lines) > 500: an unexpected error gives INTERNAL_ERROR, the ID in the body and an [error] line before the request line
+AssertionError: expected undefined to be 'boom-1' // Object.is equality
+
+[32m- Expected:[39m
+"boom-1"
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/request-id.test.ts:194:37
+    192|       expect(answer.status).toBe(500);
+    193|       expect(answer.json).toMatchObject({ accepted: false, code: 'INTE…
+    194|       expect(answer.json.requestId).toBe('boom-1');
+       |                                     ^
+    195|       const errorAt = failing.lines.findIndex((line) => line === `[err…
+    196|       const requestAt = failing.lines.findIndex((line) => /^GET \/api\…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > failures are logged with the same ID (section 1, Log lines) > 503: a database failure gives DATABASE_UNAVAILABLE, the ID in the body and a [database] line
+AssertionError: expected undefined to be 'db-1' // Object.is equality
+
+[32m- Expected:[39m
+"db-1"
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/request-id.test.ts:216:37
+    214|       expect(answer.status).toBe(503);
+    215|       expect(answer.json).toMatchObject({ accepted: false, code: 'DATA…
+    216|       expect(answer.json.requestId).toBe('db-1');
+       |                                     ^
+    217|       expect(failing.lines.some((line) => line.startsWith('[database] …
+    218|       expect(failing.lines).toContainEqual(expect.stringMatching(/ 503…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > game events carry the request ID (section 1, Events) > a rejected guess is in the event list with its requestId and before equal to after
+AssertionError: expected { …(9) } to match object { action: 'start', …(1) }
+(18 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "action": "start",[22m
+[32m-   "requestId": "ev-start",[39m
+[2m  }[22m
+
+ ❯ tests/unit/request-id.test.ts:231:23
+    229|     expect(rejected.status).toBe(400);
+    230|     const { events } = (await call(app, `/api/games/${id}/events`)).js…
+    231|     expect(events[0]).toMatchObject({ action: 'start', requestId: 'ev-…
+       |                       ^
+    232|     const last = events[events.length - 1]!;
+    233|     expect(last).toMatchObject({ action: 'guess', accepted: false, cod…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > game events carry the request ID (section 1, Events) > a restart records the same ID on the old round (restart) and the new round (start)
+AssertionError: expected { …(10) } to match object { Object (action, requestId) }
+(29 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "action": "restart",[22m
+[32m-   "requestId": "rs-1",[39m
+[2m  }[22m
+
+ ❯ tests/unit/request-id.test.ts:243:45
+    241|     const oldEvents = ((await call(app, `/api/games/${id}/events`)).js…
+    242|     const newEvents = ((await call(app, `/api/games/${restarted.json.s…
+    243|     expect(oldEvents[oldEvents.length - 1]).toMatchObject({ action: 'r…
+       |                                             ^
+    244|     expect(newEvents[0]).toMatchObject({ action: 'start', requestId: '…
+    245|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > game events carry the request ID (section 1, Events) > GameService stores the optional ID, and leaves the property out when there is none
+AssertionError: expected { …(9) } to match object { action: 'guess', requestId: 'req-1' }
+(28 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "action": "guess",[22m
+[32m-   "requestId": "req-1",[39m
+[2m  }[22m
+
+ ❯ tests/unit/request-id.test.ts:254:21
+    252|     service.guess(id, 11);
+    253|     const list = events.list(id);
+    254|     expect(list[1]).toMatchObject({ action: 'guess', requestId: 'req-1…
+       |                     ^
+    255|     expect('requestId' in list[2]!).toBe(false);
+    256|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/50]⎯
+
+ FAIL  tests/unit/request-id.test.ts > game events carry the request ID (section 1, Events) > the console collector prints the requestId
+AssertionError: expected undefined to be 'c-1' // Object.is equality
+
+[32m- Expected:[39m
+"c-1"
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/request-id.test.ts:262:68
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/50]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  50 failed | 19 passed (69)
+   Start at  11:09:12
+   Duration  846ms (transform 291ms, setup 0ms, import 416ms, tests 324ms, environment 69ms)
+
+exit code: 1

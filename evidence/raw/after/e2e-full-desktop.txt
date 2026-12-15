@@ -1,0 +1,397 @@
+# command: NQ_PORT=4173 NQ_TAG=desktop npx playwright test --project=desktop-chromium
+# date (UTC): 2026-12-15T06:22:58Z
+# git HEAD: d87690d plus the uncommitted working tree
+# note: the two profiles were run side by side on their own ports (4173 and 4174) to save time; together they are the whole suite
+
+[WebServer] [startup] test mode: using a fixed secret provider
+
+Running 289 tests using 1 worker
+
+  ok   1 [desktop-chromium] › tests\e2e\a11y.spec.ts:194:3 › landmarks and names › each screen has one h1 and one main area, and focus lands on the heading after every route change (1.9s)
+  ok   2 [desktop-chromium] › tests\e2e\a11y.spec.ts:244:3 › landmarks and names › the skip link hides until it is focused, then shows itself and moves focus to the main area (4.4s)
+  ok   3 [desktop-chromium] › tests\e2e\a11y.spec.ts:273:3 › landmarks and names › every control has an accessible name on every screen, and the icon-only buttons say what they do (2.3s)
+  ok   4 [desktop-chromium] › tests\e2e\a11y.spec.ts:330:3 › landmarks and names › the hint sheet is a named modal dialog: it takes focus, keeps it, and gives it back however it closes (4.6s)
+  ok   5 [desktop-chromium] › tests\e2e\a11y.spec.ts:370:3 › landmarks and names › the round log is a named modal dialog: it takes focus, keeps it, and gives it back however it closes (3.7s)
+  ok   6 [desktop-chromium] › tests\e2e\a11y.spec.ts:404:3 › landmarks and names › the leave-round question is a named modal dialog with a description; Keep playing gives the focus back to what opened it (14.3s)
+  ok   7 [desktop-chromium] › tests\e2e\a11y.spec.ts:439:3 › landmarks and names › tiles describe their state in words: plain, selected, too low, too high, ruled out, suggested, the only one left, correct (9.9s)
+  ok   8 [desktop-chromium] › tests\e2e\a11y.spec.ts:475:3 › landmarks and names › a missed clue is named on its tile, and the spoken reaction says which earlier guess it contradicts (2.8s)
+  ok   9 [desktop-chromium] › tests\e2e\a11y.spec.ts:497:3 › landmarks and names › the hearts have a text alternative that follows the lives, all the way down to "No lives left" (2.0s)
+  ok  10 [desktop-chromium] › tests\e2e\a11y.spec.ts:521:3 › landmarks and names › the charts have text alternatives: a summary sentence, a data table and a ring summary, and the pictures are hidden (1.1s)
+  ok  11 [desktop-chromium] › tests\e2e\a11y.spec.ts:559:3 › live regions › selecting a number and guessing: the selection is announced, then the reaction with the lives left, each once (3.5s)
+  ok  12 [desktop-chromium] › tests\e2e\a11y.spec.ts:591:3 › live regions › hints, suggestions and the theme switch are announced politely, once each (2.6s)
+  ok  13 [desktop-chromium] › tests\e2e\a11y.spec.ts:618:3 › live regions › a finished round is announced assertively once, with the secret and the points, and focus moves to the result title (3.5s)
+  ok  14 [desktop-chromium] › tests\e2e\a11y.spec.ts:645:3 › live regions › errors are alerts that are spoken at once; an offline notice is a polite status; the two live regions are set up that way (2.0s)
+  ok  15 [desktop-chromium] › tests\e2e\a11y.spec.ts:700:3 › live regions › over a whole round every message is spoken exactly once, and none is repeated back to back (4.7s)
+  ok  16 [desktop-chromium] › tests\e2e\a11y.spec.ts:745:3 › live regions › a number confirmed quickly is not followed by a late "selected, press Guess" message (2.1s)
+  ok  17 [desktop-chromium] › tests\e2e\a11y.spec.ts:767:3 › focus and keyboard › Tab goes back, round log, hints, the board (one stop), then Guess; arrows, Home and End move inside the board (1.5s)
+  ok  18 [desktop-chromium] › tests\e2e\a11y.spec.ts:825:3 › focus and keyboard › after sending a guess with the Guess button from the keyboard, focus is still on a control of the page (959ms)
+  ok  19 [desktop-chromium] › tests\e2e\a11y.spec.ts:840:3 › focus and keyboard › after Play again the focus is on the new round, not on <body> (1.6s)
+  ok  20 [desktop-chromium] › tests\e2e\a11y.spec.ts:855:3 › focus and keyboard › a whole game can be played with the keyboard alone: name, countdown, Play, digits, a hint, the win and Play again (1.5s)
+  ok  21 [desktop-chromium] › tests\e2e\a11y.spec.ts:929:3 › focus and keyboard › typing builds a number inside 1 to 30, and a quick burst of digits is announced as one number (2.4s)
+  ok  22 [desktop-chromium] › tests\e2e\a11y.spec.ts:984:3 › focus and keyboard › digits typed while a tile has the focus still build the number, and Enter then sends that number (998ms)
+  ok  23 [desktop-chromium] › tests\e2e\a11y.spec.ts:1002:3 › focus and keyboard › typing a number and pressing Enter sends it even when the lightbulb has the focus (966ms)
+  ok  24 [desktop-chromium] › tests\e2e\a11y.spec.ts:1012:3 › focus and keyboard › typing is ignored while a dialog is open or a text field has the focus, and Escape then closes only the dialog (2.5s)
+  ok  25 [desktop-chromium] › tests\e2e\a11y.spec.ts:1104:3 › reduced motion › there is no countdown and no confetti: signing in goes straight to Home and a win is calm (1.4s)
+  ok  26 [desktop-chromium] › tests\e2e\a11y.spec.ts:1135:3 › reduced motion › animations are shortened to nothing and none runs forever, even with one life left and a suggestion (1.5s)
+  ok  27 [desktop-chromium] › tests\e2e\a11y.spec.ts:1184:3 › reduced motion › the app is fully usable: hints, suggestions, the result and Home are all there at once, with numbers that do not count up (1.8s)
+  ok  28 [desktop-chromium] › tests\e2e\a11y.spec.ts:1259:3 › normal motion › the welcome backdrop drifts when motion is allowed and stands still as soon as the system asks for less (2.9s)
+  ok  29 [desktop-chromium] › tests\e2e\a11y.spec.ts:1284:3 › normal motion › a win bursts confetti on a canvas that is gone within about 3 seconds; a loss has none; one life left pulses the hearts (5.2s)
+  ok  30 [desktop-chromium] › tests\e2e\a11y.spec.ts:1398:3 › focus rings › every control a keyboard user can reach shows a ring when it has the focus, on every screen and in every dialog (2.8s)
+  ok  31 [desktop-chromium] › tests\e2e\a11y.spec.ts:1446:5 › focus rings › when the system forces its own colours › outlines are kept for the controls, the name field changes its border, and a picked tile still stands out (1.1s)
+  ok  32 [desktop-chromium] › tests\e2e\a11y.spec.ts:1482:3 › console health and security headers › the page is served with a strict Content-Security-Policy, and no inline script or style exists (444ms)
+  ok  33 [desktop-chromium] › tests\e2e\a11y.spec.ts:1526:7 › console health and security headers › in the dark theme › a complete journey makes no console errors or warnings, no failed requests and no policy violations (9.8s)
+  ok  34 [desktop-chromium] › tests\e2e\a11y.spec.ts:1526:7 › console health and security headers › in the light theme › a complete journey makes no console errors or warnings, no failed requests and no policy violations (10.5s)
+  ok  35 [desktop-chromium] › tests\e2e\history.spec.ts:236:3 › names › a name is required and validated before a game starts (1.6s)
+  ok  36 [desktop-chromium] › tests\e2e\history.spec.ts:293:3 › names › extra spaces around and inside a name are tidied before it is used (884ms)
+  ok  37 [desktop-chromium] › tests\e2e\history.spec.ts:310:3 › history after real rounds › finished games and statistics show up on Home after real rounds (10.3s)
+  ok  38 [desktop-chromium] › tests\e2e\history.spec.ts:352:3 › history after real rounds › points from real rounds add up on Home, and a missed clue costs 10 (7.1s)
+  ok  39 [desktop-chromium] › tests\e2e\history.spec.ts:384:3 › history after real rounds › a returning player in a new browser session is welcomed back with their history (4.1s)
+  ok  40 [desktop-chromium] › tests\e2e\history.spec.ts:415:3 › history after real rounds › a name nobody has used gets the empty state, not an error (1.1s)
+  ok  41 [desktop-chromium] › tests\e2e\history.spec.ts:432:3 › history after real rounds › Play again starts a fresh round for the same player, without reloading the page (3.2s)
+  ok  42 [desktop-chromium] › tests\e2e\history.spec.ts:457:3 › history after real rounds › a round that was left unfinished never shows up in the history (2.9s)
+  ok  43 [desktop-chromium] › tests\e2e\history.spec.ts:479:3 › history after real rounds › history stays after logging out and signing in again (7.4s)
+  ok  44 [desktop-chromium] › tests\e2e\history.spec.ts:507:3 › sessions › the signed-in player belongs to the tab: a new tab starts at the welcome screen with the last name filled in (2.4s)
+  ok  45 [desktop-chromium] › tests\e2e\history.spec.ts:546:3 › sessions › logging out hands the screen to the next player, who sees none of the last one's games (3.9s)
+  ok  46 [desktop-chromium] › tests\e2e\history.spec.ts:576:3 › sessions › reloading the page in the middle of a round resumes it (2.1s)
+  ok  47 [desktop-chromium] › tests\e2e\history.spec.ts:594:3 › sessions › reloading Home keeps the player signed in and brings the numbers back (2.0s)
+  ok  48 [desktop-chromium] › tests\e2e\history.spec.ts:609:3 › sessions › a name typed in another capitalisation finds the same player and history (2.2s)
+  ok  49 [desktop-chromium] › tests\e2e\history.spec.ts:629:3 › sessions › two players never see each other's games (2.9s)
+  ok  50 [desktop-chromium] › tests\e2e\history.spec.ts:661:3 › history that fails or is slow › a history request that fails is reported on Home and does not stop play (1.9s)
+  ok  51 [desktop-chromium] › tests\e2e\history.spec.ts:687:3 › history that fails or is slow › Try again after a dropped connection brings the numbers back (2.6s)
+  ok  52 [desktop-chromium] › tests\e2e\history.spec.ts:716:3 › history that fails or is slow › a failed refresh keeps the numbers already on Home and offers Try again (2.1s)
+  ok  53 [desktop-chromium] › tests\e2e\history.spec.ts:743:3 › history that fails or is slow › Home says the history is loading, and Play can already be pressed (1.6s)
+  ok  54 [desktop-chromium] › tests\e2e\history.spec.ts:781:3 › Home dashboard › the six stat tiles and the recent list show the right numbers (2.0s)
+  ok  55 [desktop-chromium] › tests\e2e\history.spec.ts:815:3 › Home dashboard › the current streak counts wins since the last loss, and the best streak remembers the longest run (1.5s)
+  ok  56 [desktop-chromium] › tests\e2e\history.spec.ts:830:3 › Home dashboard › a loss as the newest game ends the current streak but not the best one (1.3s)
+  ok  57 [desktop-chromium] › tests\e2e\history.spec.ts:844:3 › Home dashboard › the points chart draws one bar per game for the last 15 games, and tells screen readers the same (2.4s)
+  ok  58 [desktop-chromium] › tests\e2e\history.spec.ts:890:3 › Home dashboard › the ring and the win rate agree, with a decimal when the rate is not whole (1.8s)
+  ok  59 [desktop-chromium] › tests\e2e\history.spec.ts:905:3 › Home dashboard › a player with no wins yet sees 0% and a ring that is all losses (1.2s)
+  ok  60 [desktop-chromium] › tests\e2e\history.spec.ts:920:3 › Home dashboard › the recent list pages five games at a time, newest first, with Older and Newer (2.8s)
+  ok  61 [desktop-chromium] › tests\e2e\history.spec.ts:964:3 › Home dashboard › the server sends at most the 50 newest games, and Home says so (4.5s)
+  ok  62 [desktop-chromium] › tests\e2e\history.spec.ts:993:3 › Home dashboard › the points total and the streaks count every game, not only the 50 that are listed (3.7s)
+  ok  63 [desktop-chromium] › tests\e2e\history.spec.ts:1007:3 › Home dashboard › hovering a bar or an arc shows its details (mouse only) (2.5s)
+  ok  64 [desktop-chromium] › tests\e2e\history.spec.ts:1059:3 › Home dashboard › tapping a bar shows its details, tapping another moves them, and tapping elsewhere closes them (2.3s)
+  ok  65 [desktop-chromium] › tests\e2e\interaction.spec.ts:74:3 › focus when a control goes away › Dismiss on the banner hands the focus to the main area instead of dropping it on the page (1.7s)
+  ok  66 [desktop-chromium] › tests\e2e\interaction.spec.ts:88:3 › focus when a control goes away › Retry on the banner sends the guess again and the focus is not left on the page itself (1.6s)
+  ok  67 [desktop-chromium] › tests\e2e\interaction.spec.ts:103:3 › focus when a control goes away › the recent games: the button that switches itself off passes the focus to the other one (1.1s)
+  ok  68 [desktop-chromium] › tests\e2e\interaction.spec.ts:124:3 › focus when a control goes away › the round log: Previous and Next pass the focus on when one of them switches itself off (1.9s)
+  ok  69 [desktop-chromium] › tests\e2e\interaction.spec.ts:156:3 › "Pick a number first" › is replaced by the card it covered as soon as a number is picked (before any guess) (1.6s)
+  ok  70 [desktop-chromium] › tests\e2e\interaction.spec.ts:170:3 › "Pick a number first" › is replaced by the answer to the last guess when a number is typed (1.7s)
+  ok  71 [desktop-chromium] › tests\e2e\interaction.spec.ts:194:1 › a lost heart plays its break animation and keeps it; a reload does not play it again (2.0s)
+  ok  72 [desktop-chromium] › tests\e2e\interaction.spec.ts:223:1 › Alt, Ctrl, Shift and Meta with an arrow, Home or End key are left to the browser; the bare keys move between tiles (1.3s)
+  ok  73 [desktop-chromium] › tests\e2e\interaction.spec.ts:255:1 › the total points count up when Home appears and are not cut short by the redraw that follows (1.9s)
+  ok  74 [desktop-chromium] › tests\e2e\interaction.spec.ts:287:3 › the browser Back button after "Home" inside the app › one press leaves the app: Home, Play and Home again leave no dead entry behind (1.6s)
+  ok  75 [desktop-chromium] › tests\e2e\interaction.spec.ts:299:3 › the browser Back button after "Home" inside the app › the same holds after leaving a round that had guesses, once the player says yes (2.5s)
+  ok  76 [desktop-chromium] › tests\e2e\interaction.spec.ts:313:3 › the browser Back button after "Home" inside the app › the same holds after the Back button of the browser was answered with Keep playing (3.0s)
+  ok  77 [desktop-chromium] › tests\e2e\interaction.spec.ts:334:3 › the browser Back button after "Home" inside the app › a second round can be started and left the same way (2.0s)
+  ok  78 [desktop-chromium] › tests\e2e\interaction.spec.ts:354:1 › an answer revealed in the hint sheet is also spoken from inside the sheet (3.0s)
+  ok  79 [desktop-chromium] › tests\e2e\interaction.spec.ts:379:3 › the welcome backdrop › is painted again in the colours of the new theme when the theme is switched (1.1s)
+  ok  80 [desktop-chromium] › tests\e2e\interaction.spec.ts:426:3 › the welcome backdrop › is one picture from the moment it is added: nothing is laid out again in the frames after (802ms)
+  ok  81 [desktop-chromium] › tests\e2e\interaction.spec.ts:464:1 › when the server no longer knows the player, the app signs out, says why and lets the name be entered again (1.6s)
+  ok  82 [desktop-chromium] › tests\e2e\journeys.spec.ts:172:3 › a new player › goes from the welcome screen through the countdown and Home to a fresh round (3.9s)
+  ok  83 [desktop-chromium] › tests\e2e\journeys.spec.ts:220:3 › winning and losing › win journey: the example playthrough from the brief (6.0s)
+  ok  84 [desktop-chromium] › tests\e2e\journeys.spec.ts:302:3 › winning and losing › loss journey: five wrong guesses reveal the secret (2.6s)
+  ok  85 [desktop-chromium] › tests\e2e\journeys.spec.ts:338:3 › winning and losing › after a loss, Back to home lands on Home with the lost game in the recent list (3.8s)
+  ok  86 [desktop-chromium] › tests\e2e\journeys.spec.ts:364:3 › winning and losing › points and the streak add up across three rounds (8.8s)
+  ok  87 [desktop-chromium] › tests\e2e\journeys.spec.ts:421:3 › guesses on the board › a guess the clues had already ruled out is accepted, costs a life and does not move the range (3.0s)
+  ok  88 [desktop-chromium] › tests\e2e\journeys.spec.ts:450:3 › guesses on the board › when the clues leave a single number, the page says so and points at its tile (2.6s)
+  ok  89 [desktop-chromium] › tests\e2e\journeys.spec.ts:470:3 › guesses on the board › input the server refuses never costs a life, and the page explains it kindly (2.8s)
+  ok  90 [desktop-chromium] › tests\e2e\journeys.spec.ts:516:3 › guesses on the board › a repeated guess is refused with "Already tried!" and costs nothing (3.3s)
+  ok  91 [desktop-chromium] › tests\e2e\journeys.spec.ts:552:3 › guesses on the board › with nothing selected, Guess is disabled and Enter sends nothing (1.5s)
+  ok  92 [desktop-chromium] › tests\e2e\journeys.spec.ts:584:3 › guesses on the board › typed digits stay inside 1 to 30, and Backspace and Esc edit them (1.5s)
+  ok  93 [desktop-chromium] › tests\e2e\journeys.spec.ts:628:3 › the secret › is not exposed while playing, and is shown once the round ends (4.9s)
+  x   94 [desktop-chromium] › tests\e2e\journeys.spec.ts:676:3 › the round log › lists what was done, in order, in the words the server gives (5.7m)
+  x   95 [desktop-chromium] › tests\e2e\journeys.spec.ts:719:3 › the round log › closes with its button or with Esc, and focus goes back to the log button (35.1s)
+  ok  96 [desktop-chromium] › tests\e2e\journeys.spec.ts:742:3 › keyboard only › type the name, skip the countdown, reach Play and guess with digits (695ms)
+  ok  97 [desktop-chromium] › tests\e2e\journeys.spec.ts:774:3 › keyboard only › arrow keys move between tiles, and Enter selects and then confirms (1.1s)
+  ok  98 [desktop-chromium] › tests\e2e\journeys.spec.ts:807:3 › keyboard only › the hint sheet opens, a card flips with Enter, and Esc closes it with the focus back on the lightbulb (1.3s)
+  ok  99 [desktop-chromium] › tests\e2e\journeys.spec.ts:837:3 › failure handling › configuration HTTP failure shows a message and recovers on retry (379ms)
+  ok 100 [desktop-chromium] › tests\e2e\journeys.spec.ts:856:3 › failure handling › malformed configuration JSON is reported (233ms)
+  ok 101 [desktop-chromium] › tests\e2e\journeys.spec.ts:866:3 › failure handling › unexpected configuration is reported (223ms)
+  ok 102 [desktop-chromium] › tests\e2e\journeys.spec.ts:878:3 › failure handling › loading state is shown while the settings load (266ms)
+  ok 103 [desktop-chromium] › tests\e2e\journeys.spec.ts:896:3 › failure handling › a failed guess request keeps the round on screen, and Retry sends it again (1.7s)
+  ok 104 [desktop-chromium] › tests\e2e\journeys.spec.ts:926:3 › failure handling › dismissing the banner keeps the round, and Guess works again once the connection is back (2.0s)
+  ok 105 [desktop-chromium] › tests\e2e\journeys.spec.ts:949:3 › failure handling › a failed hint request spends nothing, and Retry reveals the hint afterwards (2.0s)
+  ok 106 [desktop-chromium] › tests\e2e\journeys.spec.ts:973:3 › failure handling › a failed hint request is explained inside the open hint sheet, and the sheet's Retry reveals the hint (2.6s)
+  ok 107 [desktop-chromium] › tests\e2e\journeys.spec.ts:999:3 › failure handling › a failed reload keeps the last confirmed state, then resumes after Retry (3.2s)
+  ok 108 [desktop-chromium] › tests\e2e\journeys.spec.ts:1031:3 › failure handling › a reload of a round the server no longer has ends on Home, and a fresh round can be started (2.1s)
+  ok 109 [desktop-chromium] › tests\e2e\journeys.spec.ts:1053:3 › failure handling › a guess for a round the server lost shows a friendly message, and a fresh round can be started (1.7s)
+  ok 110 [desktop-chromium] › tests\e2e\journeys.spec.ts:1078:3 › failure handling › a failed start of a round shows the banner, and Retry takes the player to the board (1.5s)
+  ok 111 [desktop-chromium] › tests\e2e\journeys.spec.ts:1099:3 › failure handling › a failed sign-in shows the banner, and Retry carries on to Home (1.2s)
+  ok 112 [desktop-chromium] › tests\e2e\journeys.spec.ts:1129:3 › resuming and leaving a round › reloading in the middle of a round resumes the same round (3.2s)
+  ok 113 [desktop-chromium] › tests\e2e\journeys.spec.ts:1155:3 › resuming and leaving a round › leaving a round asks only once a guess has been made (3.7s)
+  ok 114 [desktop-chromium] › tests\e2e\layout.spec.ts:412:3 › sideways scrolling › the sideways-scroll measurement really sees a page that is too wide (563ms)
+  ok 115 [desktop-chromium] › tests\e2e\layout.spec.ts:440:5 › sideways scrolling › 360x740: no screen or state scrolls sideways (11.8s)
+  ok 116 [desktop-chromium] › tests\e2e\layout.spec.ts:440:5 › sideways scrolling › 390x844: no screen or state scrolls sideways (17.5s)
+  ok 117 [desktop-chromium] › tests\e2e\layout.spec.ts:440:5 › sideways scrolling › 768x1024: no screen or state scrolls sideways (40.4s)
+  ok 118 [desktop-chromium] › tests\e2e\layout.spec.ts:440:5 › sideways scrolling › 1366x768: no screen or state scrolls sideways (34.6s)
+  ok 119 [desktop-chromium] › tests\e2e\layout.spec.ts:440:5 › sideways scrolling › 1920x1080: no screen or state scrolls sideways (15.5s)
+  ok 120 [desktop-chromium] › tests\e2e\layout.spec.ts:550:3 › 320 px wide windows › 320px: the welcome screen does not scroll sideways (1.3s)
+  ok 121 [desktop-chromium] › tests\e2e\layout.spec.ts:566:3 › 320 px wide windows › 320px: the home screen does not scroll sideways, for a new and for a returning player (2.9s)
+  ok 122 [desktop-chromium] › tests\e2e\layout.spec.ts:583:3 › 320 px wide windows › 320px: the play screen does not scroll sideways, in any state (7.7s)
+  ok 123 [desktop-chromium] › tests\e2e\layout.spec.ts:620:5 › the play screen height › 360x740: the play screen fits the window height at the start and after several guesses (4.7s)
+  ok 124 [desktop-chromium] › tests\e2e\layout.spec.ts:640:5 › the play screen height › 360x740: the play screen still fits the window height when the Warm chip shows (2.9s)
+  ok 125 [desktop-chromium] › tests\e2e\layout.spec.ts:653:5 › the play screen height › 360x740: the play screen still fits the window height when a suggestion shows (3.4s)
+  ok 126 [desktop-chromium] › tests\e2e\layout.spec.ts:675:5 › the play screen height › 360x740: the card for the answer keeps its height from one guess to the next (4.5s)
+  ok 127 [desktop-chromium] › tests\e2e\layout.spec.ts:620:5 › the play screen height › 390x844: the play screen fits the window height at the start and after several guesses (4.2s)
+  ok 128 [desktop-chromium] › tests\e2e\layout.spec.ts:640:5 › the play screen height › 390x844: the play screen still fits the window height when the Warm chip shows (2.8s)
+  ok 129 [desktop-chromium] › tests\e2e\layout.spec.ts:653:5 › the play screen height › 390x844: the play screen still fits the window height when a suggestion shows (4.4s)
+  ok 130 [desktop-chromium] › tests\e2e\layout.spec.ts:675:5 › the play screen height › 390x844: the card for the answer keeps its height from one guess to the next (4.5s)
+  ok 131 [desktop-chromium] › tests\e2e\layout.spec.ts:694:5 › the play screen height › 768x1024: the play screen fits the window height at the start and after several guesses (5.0s)
+  ok 132 [desktop-chromium] › tests\e2e\layout.spec.ts:694:5 › the play screen height › 1280x720: the play screen fits the window height at the start and after several guesses (5.3s)
+  ok 133 [desktop-chromium] › tests\e2e\layout.spec.ts:694:5 › the play screen height › 1366x768: the play screen fits the window height at the start and after several guesses (5.0s)
+  ok 134 [desktop-chromium] › tests\e2e\layout.spec.ts:694:5 › the play screen height › 1920x1080: the play screen fits the window height at the start and after several guesses (5.6s)
+  ok 135 [desktop-chromium] › tests\e2e\layout.spec.ts:718:5 › the play screen height › 1280x720: the end-of-round panel and both buttons are on screen without scrolling (3.8s)
+  ok 136 [desktop-chromium] › tests\e2e\layout.spec.ts:718:5 › the play screen height › 1366x768: the end-of-round panel and both buttons are on screen without scrolling (3.7s)
+  ok 137 [desktop-chromium] › tests\e2e\layout.spec.ts:718:5 › the play screen height › 1920x1080: the end-of-round panel and both buttons are on screen without scrolling (3.9s)
+  ok 138 [desktop-chromium] › tests\e2e\layout.spec.ts:733:3 › the play screen height › on a short phone (320x568) the Guess button stays on screen while the page scrolls (1.6s)
+  ok 139 [desktop-chromium] › tests\e2e\layout.spec.ts:748:3 › the play screen height › at every size the end-of-round buttons can be reached and nothing covers them (5.8s)
+  ok 140 [desktop-chromium] › tests\e2e\layout.spec.ts:774:3 › the board › on wide screens the board is 6 columns by 5 rows (1.8s)
+  ok 141 [desktop-chromium] › tests\e2e\layout.spec.ts:781:3 › the board › on phones the board is 5 columns by 6 rows (1.6s)
+  ok 142 [desktop-chromium] › tests\e2e\layout.spec.ts:788:3 › the board › laptops put the clues beside the board; tablets and phones stack everything in one column (2.3s)
+  ok 143 [desktop-chromium] › tests\e2e\layout.spec.ts:820:3 › touch targets › welcome: the name field, avatars, theme button and Start button are at least 44x44 (3.3s)
+  ok 144 [desktop-chromium] › tests\e2e\layout.spec.ts:836:3 › touch targets › home: the header buttons, Play and the pager buttons are at least 44x44 (12.1s)
+  ok 145 [desktop-chromium] › tests\e2e\layout.spec.ts:852:3 › touch targets › play: every tile, Guess, Hint, Round log, Back and the header buttons are at least 44x44 (4.5s)
+  ok 146 [desktop-chromium] › tests\e2e\layout.spec.ts:864:3 › touch targets › dialogs: hint sheet, round log and leave-round question have big enough buttons (6.2s)
+  ok 147 [desktop-chromium] › tests\e2e\layout.spec.ts:892:3 › touch targets › banner and result: Retry, Dismiss, Play again and Back to home are at least 44x44 (4.0s)
+  ok 148 [desktop-chromium] › tests\e2e\layout.spec.ts:913:3 › the hint sheet › on wide screens the hint sheet is a popover that opens right under the bulb (7.1s)
+  ok 149 [desktop-chromium] › tests\e2e\layout.spec.ts:935:3 › the hint sheet › on phones the hint sheet is a bottom sheet: full width, touching the bottom edge (7.3s)
+  ok 150 [desktop-chromium] › tests\e2e\layout.spec.ts:961:5 › the error banner › 360x740: an error banner floats over the page and moves nothing (3.0s)
+  ok 151 [desktop-chromium] › tests\e2e\layout.spec.ts:961:5 › the error banner › 1366x768: an error banner floats over the page and moves nothing (3.1s)
+  ok 152 [desktop-chromium] › tests\e2e\layout.spec.ts:1010:3 › the header › the words "Number Quest" show from 560 px up; phones show only the logo (2.6s)
+  ok 153 [desktop-chromium] › tests\e2e\layout.spec.ts:1039:3 › names › wide names of 20 characters (wide Latin capitals, then full-width characters) keep the header and greeting tidy (7.7s)
+  ok 154 [desktop-chromium] › tests\e2e\layout.spec.ts:1068:3 › names › 560 to 600 px wide: a 20-letter wide name does not make the header taller (the words stay on one line) (1.3s)
+  ok 155 [desktop-chromium] › tests\e2e\layout.spec.ts:1084:3 › names › names with stacked marks (Thai, Vietnamese) keep the header tidy (5.7s)
+  ok 156 [desktop-chromium] › tests\e2e\layout.spec.ts:1108:3 › names › the 3-2-1 greeting for a 20-letter wide name stays inside the window (2.7s)
+  ok 157 [desktop-chromium] › tests\e2e\layout.spec.ts:1139:3 › the welcome card › the welcome card fits the window height at 1366x768 (777ms)
+  ok 158 [desktop-chromium] › tests\e2e\layout.spec.ts:1152:3 › the welcome card › the welcome page needs no scrolling at 1366x768 (633ms)
+  ok 159 [desktop-chromium] › tests\e2e\layout.spec.ts:1159:3 › the welcome card › in a short window (360x500) the welcome card scrolls instead of being cut off (883ms)
+  ok 160 [desktop-chromium] › tests\e2e\layout.spec.ts:1193:5 › the welcome card › in a short window (360x500) the theme button does not sit on top of the welcome title (604ms)
+  ok 161 [desktop-chromium] › tests\e2e\layout.spec.ts:1193:5 › the welcome card › in a short window (360x640) the theme button does not sit on top of the welcome title (648ms)
+  ok 162 [desktop-chromium] › tests\e2e\layout.spec.ts:1220:3 › recent games and the round log › recent games are paged five to a page and paging never breaks the layout (3.3s)
+  ok 163 [desktop-chromium] › tests\e2e\layout.spec.ts:1273:3 › recent games and the round log › the round log opens in a dialog with pages, fits the window, and closes with Escape (3.2s)
+  ok 164 [desktop-chromium] › tests\e2e\reference.spec.ts:30:3 › banner reference › a real server failure shows the response request id (359ms)
+  ok 165 [desktop-chromium] › tests\e2e\reference.spec.ts:52:3 › banner reference › a stubbed 503 shows its header as the reference (708ms)
+  ok 166 [desktop-chromium] › tests\e2e\reference.spec.ts:60:3 › banner reference › an aborted request shows no reference (780ms)
+  ok 167 [desktop-chromium] › tests\e2e\reference.spec.ts:67:3 › banner reference › going offline shows no reference (425ms)
+  ok 168 [desktop-chromium] › tests\e2e\reference.spec.ts:76:3 › banner reference › dismissing the banner hides the reference (1.2s)
+  ok 169 [desktop-chromium] › tests\e2e\reference.spec.ts:85:3 › banner reference › at 390px wide the reference causes no horizontal overflow (672ms)
+  ok 170 [desktop-chromium] › tests\e2e\rules.spec.ts:333:3 › a missed clue › is accepted, costs a life, leaves the range alone and names the earlier guess it contradicts (2.5s)
+  ok 171 [desktop-chromium] › tests\e2e\rules.spec.ts:370:3 › a missed clue › on the high side it names the later guess, and its tile has a look of its own (2.3s)
+  ok 172 [desktop-chromium] › tests\e2e\rules.spec.ts:405:3 › a missed clue › on the last life it still ends the round (3.2s)
+  ok 173 [desktop-chromium] › tests\e2e\rules.spec.ts:433:1 › a repeated guess is refused for free with "Already tried!" (2.2s)
+  ok 174 [desktop-chromium] › tests\e2e\rules.spec.ts:466:3 › the server, without the page › refused guesses are free: a repeat, a number outside 1-30, a decimal and text all fail and keep every life (87ms)
+  ok 175 [desktop-chromium] › tests\e2e\rules.spec.ts:501:3 › the server, without the page › a missed clue is accepted with a 200 and recorded with the guess it contradicts (38ms)
+  ok 176 [desktop-chromium] › tests\e2e\rules.spec.ts:520:3 › the server, without the page › after the round is over the server refuses guesses and hints with 409 GAME_OVER and keeps the result (104ms)
+  ok 177 [desktop-chromium] › tests\e2e\rules.spec.ts:565:3 › points on the result panel › a win with the very first guess pays 160 (2.5s)
+  ok 178 [desktop-chromium] › tests\e2e\rules.spec.ts:579:3 › points on the result panel › a win on the fifth and last life is still a win and pays 80 (3.1s)
+  ok 179 [desktop-chromium] › tests\e2e\rules.spec.ts:602:3 › points on the result panel › a win after a missed clue loses 10 points for it (2.7s)
+  ok 180 [desktop-chromium] › tests\e2e\rules.spec.ts:617:3 › points on the result panel › every hint used costs 10 points of the bonus, and hints never cost a life (5.7s)
+  ok 181 [desktop-chromium] › tests\e2e\rules.spec.ts:638:3 › points on the result panel › the worst possible win still pays 20, so the 10-point floor never shows (5.0s)
+  ok 182 [desktop-chromium] › tests\e2e\rules.spec.ts:657:3 › points on the result panel › a lost round pays 5 and shows what would have been needed, without a breakdown (3.2s)
+  ok 183 [desktop-chromium] › tests\e2e\rules.spec.ts:674:3 › points on the result panel › the points on the result, in the recent games and in the Home total all agree with the server (4.4s)
+  ok 184 [desktop-chromium] › tests\e2e\rules.spec.ts:723:3 › streaks › two wins in a row show a streak of 2 on the second result (2.5s)
+  ok 185 [desktop-chromium] › tests\e2e\rules.spec.ts:737:3 › streaks › a loss resets the streak and says so, and the server and the Home tiles agree (8.4s)
+  ok 186 [desktop-chromium] › tests\e2e\rules.spec.ts:777:1 › with one number left the range says so and that tile is marked (1.9s)
+  ok 187 [desktop-chromium] › tests\e2e\rules.spec.ts:792:1 › tiles 1 and 30 look ruled out once the clues exclude them, and stay tappable (1.8s)
+  ok 188 [desktop-chromium] › tests\e2e\rules.spec.ts:914:3 › the secret at the very edges (1 and 30) › secret 1: a first guess of 1 wins at once (2.9s)
+  ok 189 [desktop-chromium] › tests\e2e\rules.spec.ts:928:3 › the secret at the very edges (1 and 30) › secret 1: guessing 2 leaves only tile 1, and the hints treat 1 as neither prime nor composite (5.0s)
+  ok 190 [desktop-chromium] › tests\e2e\rules.spec.ts:957:3 › the secret at the very edges (1 and 30) › secret 30: a guess of 29 and then 30 works, and the hints know 30 (5.0s)
+  ok 191 [desktop-chromium] › tests\e2e\rules.spec.ts:995:3 › double taps and rapid submits › double-clicking Guess sends one request and costs one life (2.0s)
+  ok 192 [desktop-chromium] › tests\e2e\rules.spec.ts:1017:3 › double taps and rapid submits › pressing Enter twice quickly sends one request and costs one life (1.2s)
+  ok 193 [desktop-chromium] › tests\e2e\rules.spec.ts:1037:3 › double taps and rapid submits › tapping a tile three times quickly sends one guess (the second tap confirms, the third finds the page busy) (1.2s)
+  ok 194 [desktop-chromium] › tests\e2e\rules.spec.ts:1053:3 › double taps and rapid submits › double-clicking Play starts exactly one round (1.0s)
+  ok 195 [desktop-chromium] › tests\e2e\rules.spec.ts:1069:3 › double taps and rapid submits › double-clicking Play again starts exactly one new round (2.5s)
+  ok 196 [desktop-chromium] › tests\e2e\rules.spec.ts:1087:3 › double taps and rapid submits › double-clicking "Let's play" creates one player and one countdown (871ms)
+  ok 197 [desktop-chromium] › tests\e2e\rules.spec.ts:1114:1 › once the round is over the page offers no more guesses or hints, and typing does nothing (1.7s)
+  ok 198 [desktop-chromium] › tests\e2e\rules.spec.ts:1143:3 › two tabs on one round › a second tab that shows an old round catches up when the window gets focus or the tab becomes visible (4.0s)
+  ok 199 [desktop-chromium] › tests\e2e\rules.spec.ts:1174:3 › two tabs on one round › after catching up, the reaction card talks about the newest guess and not the old one (1.9s)
+  ok 200 [desktop-chromium] › tests\e2e\rules.spec.ts:1227:5 › two tabs on one round › a stale second tab shows the won result instead of letting its guess through (3.1s)
+  ok 201 [desktop-chromium] › tests\e2e\rules.spec.ts:1251:5 › two tabs on one round › a second tab that missed the end of a won round shows the result when it comes back (focus) (16.6s)
+  ok 202 [desktop-chromium] › tests\e2e\rules.spec.ts:1227:5 › two tabs on one round › a stale second tab shows the lost result instead of letting its guess through (3.7s)
+  ok 203 [desktop-chromium] › tests\e2e\rules.spec.ts:1251:5 › two tabs on one round › a second tab that missed the end of a lost round shows the result when it comes back (visibilitychange) (3.6s)
+  ok 204 [desktop-chromium] › tests\e2e\rules.spec.ts:1272:3 › reduced motion › signing in goes straight to Home, with no 3-2-1-GO countdown (605ms)
+  ok 205 [desktop-chromium] › tests\e2e\rules.spec.ts:1281:3 › reduced motion › a win after a missed clue gives the same exact points, at once and without confetti (1.8s)
+  ok 206 [desktop-chromium] › tests\e2e\rules.spec.ts:1305:3 › reduced motion › a lost round gives the same result as with motion, with the number shown at once (2.9s)
+  ok 207 [desktop-chromium] › tests\e2e\rules.spec.ts:1325:3 › normal motion › a win shows the countdown on the way in and bursts confetti that clears itself (5.9s)
+  ok 208 [desktop-chromium] › tests\e2e\shell.spec.ts:202:3 › welcome screen: the name › an empty name is explained next to the field, announced as an alert, and not sent (1.7s)
+  ok 209 [desktop-chromium] › tests\e2e\shell.spec.ts:235:3 › welcome screen: the name › a name that is too short is explained, and one that is too long is flagged while it is typed (5.3s)
+  ok 210 [desktop-chromium] › tests\e2e\shell.spec.ts:267:3 › welcome screen: the name › the too-long message goes away as soon as the name is shortened to 20 characters (685ms)
+  ok 211 [desktop-chromium] › tests\e2e\shell.spec.ts:278:3 › welcome screen: the name › characters that are not allowed are explained, and the message goes when the name is fixed (6.3s)
+  ok 212 [desktop-chromium] › tests\e2e\shell.spec.ts:316:3 › welcome screen: the name › spaces around a name, extra spaces inside it and capital letters are tidied up, not rejected (3.3s)
+  ok 213 [desktop-chromium] › tests\e2e\shell.spec.ts:337:3 › welcome screen: the name › nothing is sent to the server for an invalid name, however it is submitted (2.8s)
+  ok 214 [desktop-chromium] › tests\e2e\shell.spec.ts:357:3 › welcome screen: the name › pressing Enter in the name field submits the form, or explains a bad name instead (1.5s)
+  ok 215 [desktop-chromium] › tests\e2e\shell.spec.ts:378:3 › welcome screen: avatars › nine avatars are offered with the neutral one selected, and the chosen one shows in the header and on Home (11.8s)
+  ok 216 [desktop-chromium] › tests\e2e\shell.spec.ts:411:3 › welcome screen: avatars › an avatar is remembered for its name and returns when the name is typed again, in any capitalisation (9.9s)
+  ok 217 [desktop-chromium] › tests\e2e\shell.spec.ts:443:3 › welcome screen: avatars › an avatar picked by hand is not overridden by the one remembered for the name (13.7s)
+  ok 218 [desktop-chromium] › tests\e2e\shell.spec.ts:470:3 › welcome screen: greeting, pre-fill and countdown › a new name is greeted as new (4.2s)
+  ok 219 [desktop-chromium] › tests\e2e\shell.spec.ts:480:3 › welcome screen: greeting, pre-fill and countdown › a name the server already knows is greeted as returning, in any capitalisation (7.4s)
+  ok 220 [desktop-chromium] › tests\e2e\shell.spec.ts:497:3 › welcome screen: greeting, pre-fill and countdown › the last name and avatar are pre-filled after a reload and in a new tab, where nobody is signed in (18.8s)
+  x  221 [desktop-chromium] › tests\e2e\shell.spec.ts:520:3 › welcome screen: greeting, pre-fill and countdown › the countdown shows 3, 2, 1, GO! and then opens Home (2.2s)
+  x  222 [desktop-chromium] › tests\e2e\shell.spec.ts:538:3 › welcome screen: greeting, pre-fill and countdown › the countdown can be skipped with a click, Enter, Space or Escape, and other keys do not skip it (1.9s)
+  ok 223 [desktop-chromium] › tests\e2e\shell.spec.ts:569:5 › welcome screen: greeting, pre-fill and countdown › when the system asks for reduced motion › there is no countdown: signing in goes straight to Home (1.1s)
+  ok 224 [desktop-chromium] › tests\e2e\shell.spec.ts:589:3 › routes and guards › with nobody signed in, #/home, #/play and unknown addresses all end on the welcome screen (1.9s)
+  ok 225 [desktop-chromium] › tests\e2e\shell.spec.ts:619:3 › routes and guards › an address the guards turn away is replaced rather than added, so the Back button is never trapped by it (2.2s)
+  ok 226 [desktop-chromium] › tests\e2e\shell.spec.ts:645:3 › routes and guards › when signed in, #/play without a round goes to Home and an unknown address goes to the welcome screen (2.2s)
+  ok 227 [desktop-chromium] › tests\e2e\shell.spec.ts:671:3 › routes and guards › the welcome screen is not skipped when signed in, and Back and Forward move between it and Home (3.1s)
+  ok 228 [desktop-chromium] › tests\e2e\shell.spec.ts:703:3 › routes and guards › the skip link moves focus to the main area without changing the address (2.3s)
+  ok 229 [desktop-chromium] › tests\e2e\shell.spec.ts:718:3 › routes and guards › a reload in the middle of a round resumes it, and a reload on Home stays on Home (5.0s)
+  ok 230 [desktop-chromium] › tests\e2e\shell.spec.ts:743:3 › routes and guards › a reload while the server cannot be reached keeps the last known round on screen, and Retry carries on (7.8s)
+  ok 231 [desktop-chromium] › tests\e2e\shell.spec.ts:767:3 › routes and guards › a reload when the server no longer has the round lands on Home without a fuss (9.3s)
+  ok 232 [desktop-chromium] › tests\e2e\shell.spec.ts:785:3 › routes and guards › Back from a round with guesses asks first: Keep playing stays put, Leave round goes Home and drops the round (6.6s)
+  ok 233 [desktop-chromium] › tests\e2e\shell.spec.ts:840:3 › routes and guards › leaving a round before the first guess never asks (2.2s)
+  ok 234 [desktop-chromium] › tests\e2e\shell.spec.ts:869:3 › logging out › the logout button has an accessible name and a tooltip text (719ms)
+  ok 235 [desktop-chromium] › tests\e2e\shell.spec.ts:877:3 › logging out › hovering the logout button shows its tooltip (1.6s)
+  ok 236 [desktop-chromium] › tests\e2e\shell.spec.ts:895:3 › logging out › logging out from Home goes straight to the welcome screen, forgets the player but not the name, and shows the next person nothing of theirs (1.2s)
+  ok 237 [desktop-chromium] › tests\e2e\shell.spec.ts:922:3 › logging out › logging out in the middle of a round asks first: Keep playing keeps the round, Log out ends it (6.1s)
+  ok 238 [desktop-chromium] › tests\e2e\shell.spec.ts:967:3 › logging out › after logging out from Play the Back button cannot return to Home (2.6s)
+  ok 239 [desktop-chromium] › tests\e2e\shell.spec.ts:985:3 › logging out › after logging out from Home the Forward button cannot bring Play back (5.8s)
+  ok 240 [desktop-chromium] › tests\e2e\shell.spec.ts:1010:3 › theme › the page starts dark or light to match the system, and follows it until the player chooses (11.5s)
+  ok 241 [desktop-chromium] › tests\e2e\shell.spec.ts:1039:3 › theme › the toggle flips the theme, says what it will do, saves the choice and keeps it after a reload (30.3s)
+  ok 242 [desktop-chromium] › tests\e2e\shell.spec.ts:1077:3 › theme › the saved theme is set before the first paint, by a blocking script in the head (3.4s)
+  ok 243 [desktop-chromium] › tests\e2e\shell.spec.ts:1128:3 › theme › the toggle works on the welcome, home and play screens, and the choice goes with the player (3.9s)
+  ok 244 [desktop-chromium] › tests\e2e\shell.spec.ts:1188:3 › storage that is not available › when reading and writing storage throws, the app still works and nothing is kept (7.6s)
+  ok 245 [desktop-chromium] › tests\e2e\shell.spec.ts:1200:3 › storage that is not available › when the storage objects themselves cannot be opened, the app still works and nothing is kept (5.3s)
+  ok 246 [desktop-chromium] › tests\e2e\shell.spec.ts:1228:3 › server and network problems › a 503 while signing in shows a banner with Retry and Dismiss, keeps the name and leaves the form usable (1.8s)
+  ok 247 [desktop-chromium] › tests\e2e\shell.spec.ts:1262:3 › server and network problems › a network failure while signing in shows a banner with Retry and keeps the name (2.2s)
+  ok 248 [desktop-chromium] › tests\e2e\shell.spec.ts:1285:5 › server and network problems › Retry on the sign-in banner finishes signing in once the server answers again (a 503) (1.9s)
+  ok 249 [desktop-chromium] › tests\e2e\shell.spec.ts:1285:5 › server and network problems › Retry on the sign-in banner finishes signing in once the server answers again (a network failure) (2.1s)
+  ok 250 [desktop-chromium] › tests\e2e\shell.spec.ts:1311:3 › server and network problems › going offline on the welcome screen shows the offline banner, which goes away by itself when the connection returns (1.9s)
+  ok 251 [desktop-chromium] › tests\e2e\shell.spec.ts:1334:3 › server and network problems › going offline mid-round shows the offline banner, keeps the board usable and loses no guess (3.4s)
+  ok 252 [desktop-chromium] › tests\e2e\shell.spec.ts:1385:3 › server and network problems › while the game settings load a message is shown; if they fail, Try again recovers (1.3s)
+  ok 253 [desktop-chromium] › tests\e2e\shell.spec.ts:1409:3 › server and network problems › game settings the page cannot read, or does not expect, are reported (787ms)
+  ok 254 [desktop-chromium] › tests\e2e\smoke.spec.ts:6:1 › a new player signs in, starts a round, and wins with the secret (2.9s)
+  ok 255 [desktop-chromium] › tests\e2e\suggestion.spec.ts:83:3 › with the real server › shows a suggestion, closes the sheet, and uses no life, no hint and no guess (4.8s)
+  ok 256 [desktop-chromium] › tests\e2e\suggestion.spec.ts:121:3 › with the real server › tapping the chip picks that tile, and Guess then plays it (4.9s)
+  ok 257 [desktop-chromium] › tests\e2e\suggestion.spec.ts:143:3 › with the real server › the suggestion is announced to screen readers (2.7s)
+  ok 258 [desktop-chromium] › tests\e2e\suggestion.spec.ts:150:3 › with the real server › after a guess the old suggestion is cleared and the next one follows the range (6.9s)
+  ok 259 [desktop-chromium] › tests\e2e\suggestion.spec.ts:170:3 › with the real server › is switched off when the round is over (3.0s)
+  ok 260 [desktop-chromium] › tests\e2e\suggestion.spec.ts:196:3 › when the suggestion cannot be used › while it waits, the button is off and the sheet says it is thinking (4.5s)
+  ok 261 [desktop-chromium] › tests\e2e\suggestion.spec.ts:219:3 › when the suggestion cannot be used › the basic fallback suggestion is labelled as such but is used in the same way (7.8s)
+  ok 262 [desktop-chromium] › tests\e2e\suggestion.spec.ts:236:3 › when the suggestion cannot be used › a failing request or a server error gives one plain message, and the game carries on (4.9s)
+  ok 263 [desktop-chromium] › tests\e2e\suggestion.spec.ts:273:3 › when the suggestion cannot be used › a request that never answers gives up after a few seconds and can be tried again (9.7s)
+  ok 264 [desktop-chromium] › tests\e2e\suggestion.spec.ts:291:3 › when the suggestion cannot be used › a number that does not fit the game is never shown (6.5s)
+  ok 265 [desktop-chromium] › tests\e2e\suggestion.spec.ts:317:3 › when the suggestion cannot be used › an answer worked out for an earlier state of the round is dropped (4.5s)
+  ok 266 [desktop-chromium] › tests\e2e\suggestion.spec.ts:345:3 › when the suggestion cannot be used › an answer that arrives after a guess is ignored (4.6s)
+  ok 267 [desktop-chromium] › tests\e2e\ui.spec.ts:107:1 › the header appears once someone is signed in: logo, player, theme switch and log out (2.5s)
+  ok 268 [desktop-chromium] › tests\e2e\ui.spec.ts:148:1 › the lives, the range and the board follow the game settings (3.8s)
+  ok 269 [desktop-chromium] › tests\e2e\ui.spec.ts:184:1 › each guess is marked on its tile with its direction, and the card, the range and the voice agree (4.9s)
+  ok 270 [desktop-chromium] › tests\e2e\ui.spec.ts:243:1 › the result of a quick guess is the last thing announced, not an old "selected" prompt (5.0s)
+  ok 271 [desktop-chromium] › tests\e2e\ui.spec.ts:259:1 › the round log numbers every action the server recorded, accepted or not (4.3s)
+  ok 272 [desktop-chromium] › tests\e2e\ui.spec.ts:288:1 › input that cannot be a guess is explained in plain words and costs nothing (2.3s)
+  ok 273 [desktop-chromium] › tests\e2e\ui.spec.ts:341:1 › a guess the server refuses is explained in friendly words and costs nothing (2.7s)
+  ok 274 [desktop-chromium] › tests\e2e\ui.spec.ts:379:1 › winning shows the number and how it went, with the clues out of the way and a way on (6.9s)
+  ok 275 [desktop-chromium] › tests\e2e\ui.spec.ts:415:1 › losing shows what the number was and how close the clues had got, without a celebration (4.0s)
+  ok 276 [desktop-chromium] › tests\e2e\ui.spec.ts:448:1 › Node-only rules: a close guess is warm, a missed clue is called out, and the points add up (8.3s)
+  ok 277 [desktop-chromium] › tests\e2e\ui.spec.ts:511:1 › leaving a round that has a guess asks first; keeping it changes nothing and leaving drops it (3.9s)
+  ok 278 [desktop-chromium] › tests\e2e\ui.spec.ts:547:1 › leaving before the first guess does not ask (1.9s)
+  ok 279 [desktop-chromium] › tests\e2e\ui.spec.ts:562:1 › there is no sideways scrolling at this viewport, and recent games stay inside it (2.7s)
+  ok 280 [desktop-chromium] › tests\e2e\ui.spec.ts:595:1 › the main controls are big enough to tap (3.4s)
+  ok 281 [desktop-chromium] › tests\e2e\ui.spec.ts:638:1 › keyboard focus is clearly visible on every control the Tab key reaches (2.7s)
+  ok 282 [desktop-chromium] › tests\e2e\ui.spec.ts:675:1 › with "reduce motion" on there is no countdown, nothing animates and the score shows at once (1.8s)
+  ok 283 [desktop-chromium] › tests\e2e\ui.spec.ts:716:3 › the hint sheet › the lightbulb opens a sheet of three cards, and it closes with the button, Escape or a tap outside (4.0s)
+  ok 284 [desktop-chromium] › tests\e2e\ui.spec.ts:768:3 › the hint sheet › each card reveals its answer once; the card then shows it and stops being an action (3.7s)
+  ok 285 [desktop-chromium] › tests\e2e\ui.spec.ts:803:3 › the hint sheet › the badge on the lightbulb counts down as hints are used, by tap, Enter or Space (3.0s)
+  ok 286 [desktop-chromium] › tests\e2e\ui.spec.ts:837:3 › the hint sheet › a used hint stays visible when the sheet is opened again, and after a reload (12.9s)
+  ok 287 [desktop-chromium] › tests\e2e\ui.spec.ts:861:3 › the hint sheet › hints never change the lives, the range or the guesses (4.1s)
+  ok 288 [desktop-chromium] › tests\e2e\ui.spec.ts:888:3 › the hint sheet › once the round is over the lightbulb is off, the cards are locked and the server refuses a hint (5.3s)
+  ok 289 [desktop-chromium] › tests\e2e\ui.spec.ts:938:3 › the hint sheet › after the sheet closes, a typed number is still played with Enter (3.1s)
+
+
+  1) [desktop-chromium] › tests\e2e\journeys.spec.ts:676:3 › the round log › lists what was done, in order, in the words the server gives 
+
+    Test timeout of 30000ms exceeded while setting up "page".
+
+    Error Context: test-results\playwright-artifacts-desktop\journeys-the-round-log-lis-9d27a--the-words-the-server-gives-desktop-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\playwright-artifacts-desktop\journeys-the-round-log-lis-9d27a--the-words-the-server-gives-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\playwright-artifacts-desktop\journeys-the-round-log-lis-9d27a--the-words-the-server-gives-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-chromium] › tests\e2e\journeys.spec.ts:719:3 › the round log › closes with its button or with Esc, and focus goes back to the log button 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.goto: net::ERR_ABORTED; maybe frame was detached?
+    Call log:
+      - navigating to "http://127.0.0.1:4173/", waiting until "load"
+
+
+       at helpers.ts:58
+
+      56 | /** Welcome screen, name, optional avatar, "Let's play", skip the countdown. Ends on Home. Returns the name. */
+      57 | export async function signIn(page: Page, name: string = uniqueName(), options: SignInOptions = {}): Promise<string> {
+    > 58 |   if (options.open !== false) await page.goto('/');
+         |                                          ^
+      59 |   await expect(byId(page, 'welcome-screen')).toBeVisible();
+      60 |   await enterName(page, name);
+      61 |   // The radio input sits (invisibly) on top of its picture, so it is what a finger lands on; the label is covered.
+        at signIn (D:\Projects\SWE_Final_Project\tests\e2e\helpers.ts:58:42)
+        at startGame (D:\Projects\SWE_Final_Project\tests\e2e\helpers.ts:77:9)
+        at D:\Projects\SWE_Final_Project\tests\e2e\journeys.spec.ts:720:11
+
+    Error Context: test-results\playwright-artifacts-desktop\journeys-the-round-log-clo-7d5ff-goes-back-to-the-log-button-desktop-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\playwright-artifacts-desktop\journeys-the-round-log-clo-7d5ff-goes-back-to-the-log-button-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\playwright-artifacts-desktop\journeys-the-round-log-clo-7d5ff-goes-back-to-the-log-button-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop-chromium] › tests\e2e\shell.spec.ts:520:3 › welcome screen: greeting, pre-fill and countdown › the countdown shows 3, 2, 1, GO! and then opens Home 
+
+    Error: clock.pauseAt: Error: Cannot fast-forward to the past
+        at ClockController._innerFastForwardTo (<anonymous>:207:13)
+        at ClockController.pauseAt (<anonymous>:133:16)
+        at async <anonymous>:388:23
+        at ClockController._innerFastForwardTo (<anonymous>:207:13)
+        at ClockController.pauseAt (<anonymous>:133:16)
+        at async <anonymous>:388:23
+        at openWelcomeWithTimeStopped (D:\Projects\SWE_Final_Project\tests\e2e\shell.spec.ts:165:20)
+        at D:\Projects\SWE_Final_Project\tests\e2e\shell.spec.ts:522:5
+
+    Error Context: test-results\playwright-artifacts-desktop\shell-welcome-screen-greet-45eee--2-1-GO-and-then-opens-Home-desktop-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\playwright-artifacts-desktop\shell-welcome-screen-greet-45eee--2-1-GO-and-then-opens-Home-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\playwright-artifacts-desktop\shell-welcome-screen-greet-45eee--2-1-GO-and-then-opens-Home-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [desktop-chromium] › tests\e2e\shell.spec.ts:538:3 › welcome screen: greeting, pre-fill and countdown › the countdown can be skipped with a click, Enter, Space or Escape, and other keys do not skip it 
+
+    Error: clock.pauseAt: Error: Cannot fast-forward to the past
+        at ClockController._innerFastForwardTo (<anonymous>:207:13)
+        at ClockController.pauseAt (<anonymous>:133:16)
+        at async <anonymous>:388:23
+        at ClockController._innerFastForwardTo (<anonymous>:207:13)
+        at ClockController.pauseAt (<anonymous>:133:16)
+        at async <anonymous>:388:23
+        at openWelcomeWithTimeStopped (D:\Projects\SWE_Final_Project\tests\e2e\shell.spec.ts:165:20)
+        at D:\Projects\SWE_Final_Project\tests\e2e\shell.spec.ts:545:5
+
+    Error Context: test-results\playwright-artifacts-desktop\shell-welcome-screen-greet-a7c4b-d-other-keys-do-not-skip-it-desktop-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\playwright-artifacts-desktop\shell-welcome-screen-greet-a7c4b-d-other-keys-do-not-skip-it-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\playwright-artifacts-desktop\shell-welcome-screen-greet-a7c4b-d-other-keys-do-not-skip-it-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [desktop-chromium] › tests\e2e\journeys.spec.ts:676:3 › the round log › lists what was done, in order, in the words the server gives 
+    [desktop-chromium] › tests\e2e\journeys.spec.ts:719:3 › the round log › closes with its button or with Esc, and focus goes back to the log button 
+    [desktop-chromium] › tests\e2e\shell.spec.ts:520:3 › welcome screen: greeting, pre-fill and countdown › the countdown shows 3, 2, 1, GO! and then opens Home 
+    [desktop-chromium] › tests\e2e\shell.spec.ts:538:3 › welcome screen: greeting, pre-fill and countdown › the countdown can be skipped with a click, Enter, Space or Escape, and other keys do not skip it 
+  285 passed (33.5m)
+exit code: 1

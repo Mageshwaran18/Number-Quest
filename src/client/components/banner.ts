@@ -13,13 +13,14 @@ export interface BannerView {
 
 export function createBanner(onDismiss: () => void): BannerView {
   const text = h('p', { class: 'banner-text', data: { testid: 'banner-text' } });
+  const reference = h('p', { class: 'banner-reference', data: { testid: 'banner-reference' }, attrs: { hidden: true } });
   const retry = h('button', { class: 'button button-small button-secondary', text: 'Retry', attrs: { type: 'button' }, data: { testid: 'banner-retry' } });
   const close = h(
     'button',
     { class: 'icon-button banner-close', attrs: { type: 'button', 'aria-label': 'Dismiss message' }, data: { testid: 'banner-dismiss' } },
     icon('x', { size: 18 }),
   );
-  const el = h('div', { class: 'banner', data: { testid: 'banner' }, attrs: { hidden: true } }, icon('alert', { size: 20, class: 'banner-icon' }), text, retry, close);
+  const el = h('div', { class: 'banner', data: { testid: 'banner' }, attrs: { hidden: true } }, icon('alert', { size: 20, class: 'banner-icon' }), h('div', { class: 'banner-body' }, text, reference), retry, close);
 
   let retryAction: (() => void) | undefined;
   retry.addEventListener('click', () => {
@@ -44,6 +45,8 @@ export function createBanner(onDismiss: () => void): BannerView {
       el.dataset.kind = banner.kind;
       el.setAttribute('role', banner.kind === 'error' ? 'alert' : 'status');
       text.textContent = banner.message;
+      reference.hidden = !banner.reference;
+      reference.textContent = banner.reference ? `Reference: ${banner.reference}` : '';
       retryAction = banner.retry;
       retry.hidden = !banner.retry;
     },

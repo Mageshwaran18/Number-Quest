@@ -1,0 +1,14 @@
+# command: node scripts/persistence-check.mjs
+# date (UTC): 2026-12-15T06:06:55Z
+# git HEAD: d87690d plus the uncommitted working tree
+
+history before restart: {"player":{"id":"cfeeac27-a591-415e-b57f-fe5be7a80773","username":"Persist Check","createdAt":"2026-12-15T06:06:55.902Z"},"stats":{"gamesPlayed":1,"wins":1,"losses":0,"winPercentage":100,"totalPoints":140,"currentStreak":1,"bestStreak":1},"games":[{"gameId":"7d43a68e-fadb-4a53-ad18-91b806463e5d","startedAt":"2026-12-15T06:06:55.908Z","finishedAt":"2026-12-15T06:06:55.915Z","result":"win","secret":14,"attemptsUsed":2,"guesses":[10,14],"hintsUsed":0,"points":140}]}
+history after restart:  {"player":{"id":"cfeeac27-a591-415e-b57f-fe5be7a80773","username":"Persist Check","createdAt":"2026-12-15T06:06:55.902Z"},"stats":{"gamesPlayed":1,"wins":1,"losses":0,"winPercentage":100,"totalPoints":140,"currentStreak":1,"bestStreak":1},"games":[{"gameId":"7d43a68e-fadb-4a53-ad18-91b806463e5d","startedAt":"2026-12-15T06:06:55.908Z","finishedAt":"2026-12-15T06:06:55.915Z","result":"win","secret":14,"attemptsUsed":2,"guesses":[10,14],"hintsUsed":0,"points":140}]}
+FAIL  active round identical after process restart
+PASS  game history identical after process restart
+PASS  history contains the finished game with its secret
+PASS  returning player recognised by name after restart
+PASS  duplicate guess after restart rejected with 409
+FAIL  rejected request left stored state unchanged
+PASS  round finished after restart recorded once (2 games total)
+exit code: 1

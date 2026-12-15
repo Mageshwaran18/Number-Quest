@@ -1,0 +1,15 @@
+[startup] test mode: using a fixed secret provider
+[startup] hint mode: validation (simulated advice service)
+Number Quest listening on http://127.0.0.1:50369
+Sessions: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\hints\validation/sessions.json
+History database: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\hints\validation/number-quest.db
+GET /healthz 200 7ms requestId=3a4b96b6-ff0d-4a8b-9cd6-3509b5f1661e
+POST /api/players 201 3ms requestId=56d142e2-6e38-4fb5-8f10-a2354f2c91a3
+POST /api/games 201 2ms requestId=7bdb8a5f-f382-4f3c-99d0-89ba5fa179fe
+POST /api/games/afca9610-8c4e-4040-b96e-9d5780e7453b/guesses 200 3ms requestId=955e3018-81f0-4157-9429-bb791494f90d
+GET /api/games/afca9610-8c4e-4040-b96e-9d5780e7453b 200 1ms requestId=3d366d6a-a80b-4cde-ba52-50368ccd08b3
+GET /api/games/afca9610-8c4e-4040-b96e-9d5780e7453b/events 200 0ms requestId=fda79377-1e50-4544-b140-0dd515b5936d
+GET /api/games/afca9610-8c4e-4040-b96e-9d5780e7453b/suggestion 200 0ms requestId=evidence-hint-validation hint=fallback:invalid
+GET /api/games/afca9610-8c4e-4040-b96e-9d5780e7453b 200 0ms requestId=d1b3daae-356b-422c-bad0-2809373cc775
+GET /api/games/afca9610-8c4e-4040-b96e-9d5780e7453b/events 200 0ms requestId=46504262-22a5-4c17-8aa3-f66e8e1716b8
+POST /api/games/afca9610-8c4e-4040-b96e-9d5780e7453b/guesses 200 3ms requestId=54aeef09-6e93-4ca9-9cdb-8ea36980d436

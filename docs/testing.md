@@ -1,12 +1,12 @@
 # Testing
 
-The newest results are in [Verification of the multi-page rebuild](#verification-of-the-multi-page-rebuild), followed by what each test file covers, how the tests the brief asked for are met, the defects that were found, and what was not run. [Docker build and container check](#docker-build-and-container-check) and [Kubernetes check](#kubernetes-check) hold the GitHub Actions results. Sections titled "Earlier run" describe the single-page version of the game. Their numbers differ from the newest run because the game and its tests have changed since. They are kept as a record.
+The newest work (request IDs, hint modes and a local release rehearsal) is verified in [../evidence/06-test-results.md](../evidence/06-test-results.md); the whole unit suite now has 2,493 tests in 20 files and the browser suite has 289 tests per profile. The whole browser suite (867 tests: 3 profiles × 289) passed in one uninterrupted run, with 2 tests skipped by design. An earlier run of the three profiles side by side had 7 tests that timed out while the machine was busy; they passed when run again alone. The results of the multi-page rebuild are in [Verification of the multi-page rebuild](#verification-of-the-multi-page-rebuild) (taken before that work, when the unit suite had 2,412 tests in 16 files), followed by what each test file covers, how the tests the brief asked for are met, the defects that were found, and what was not run. [Docker build and container check](#docker-build-and-container-check) and [Kubernetes check](#kubernetes-check) hold the GitHub Actions results. Sections titled "Earlier run" describe the single-page version of the game. Their numbers differ from the newest run because the game and its tests have changed since. They are kept as a record.
 
 ## Verification of the multi-page rebuild
 
 Run on 2026-12-15, Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 10.0.405, Playwright 1.66 (Chromium, and the installed Microsoft Edge where stated). The output of each command is saved in [logs/](logs/).
 
-**Status key:** Passed = ran and succeeded. Failed = ran and failed. Skipped = deliberately not run by the test itself. Blocked = could not be run because of the machine. Not run = no run was made. Pending = needs a step that has not happened yet.
+**Status key:** Passed = ran and succeeded. Failed = ran and failed. Skipped = deliberately not run by the test itself. Yet to Finish = not complete: it could not be run (for example because of the machine), was not run, or needs a step that has not happened yet.
 
 | Check | Command | Result | Status | Log |
 | --- | --- | --- | --- | --- |
@@ -23,11 +23,11 @@ Run on 2026-12-15, Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 10
 | Release smoke test | `npm run release` | 8 of 8 PASS | Passed | [release.txt](logs/release.txt) |
 | Screenshots | `node scripts/screenshots.mjs --format jpeg` | 112 pictures: 8 screens at 5 sizes and 8 more states at 2 sizes, each in both themes; none scrolls sideways | Passed | [screenshots/matrix/](screenshots/matrix/) |
 | Screenshots, reduced motion | same script with `--reduced-motion` | 60 pictures (2 sizes, both themes, 15 states), looked through; not committed | Passed | |
-| `docker compose up --build` | | Docker is not installed on this machine | **Not run** | |
-| GitHub Actions on the new image | **Run workflow** | The workflow starts only by hand | **Pending** | |
-| Browser tests through .NET | `npm run test:e2e:dotnet` | Windows Application Control blocks the .NET server | **Blocked** | see below |
-| Firefox, Safari, a real phone, a real screen reader | | Not available here | **Not run** | |
-| `npm audit`, `npm ci` | | No dependency was added or changed, and both need the network | **Not run** | [audit.txt](logs/audit.txt) and [rebuild-check.txt](logs/rebuild-check.txt) are from 2026-12-11 |
+| `docker compose up --build` | | Docker is not installed on this machine | **Yet to Finish** | |
+| GitHub Actions on the new image | **Run workflow** | The workflow starts only by hand | **Yet to Finish** | |
+| Browser tests through .NET | `npm run test:e2e:dotnet` | Windows Application Control blocks the .NET server | **Yet to Finish** | see below |
+| Firefox, Safari, a real phone, a real screen reader | | Not available here | **Yet to Finish** | |
+| `npm audit`, `npm ci` | | No dependency was added or changed, and both need the network | **Yet to Finish** | [audit.txt](logs/audit.txt) and [rebuild-check.txt](logs/rebuild-check.txt) are from 2026-12-11 |
 
 **Type check.** `npm run typecheck` covers `src/`. The test files are run by Vitest and Playwright, which do not check types, so they are outside it. A one-off check of `src/` and `tests/` together, with a scratch configuration, found no problems in the browser tests and a few complaints about the shape of the rows given to the `cases()` helper in two unit-test files (`client-core.test.ts` and `shared-fixtures.test.ts`). They do not change how those tests run and were left as they are.
 
@@ -39,11 +39,11 @@ Run on 2026-12-15, Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 10
 
 **Slim layout and a stopped server.** `scripts/runtime-check.mjs` copies only `package.json`, `dist/` and `public/` into a new folder, which is what the Dockerfile's runtime stage holds, and starts the server from it. It checks that the page is served with the security policy and that the style sheet and scripts are served, that source files, tests and `package.json` are not served (404), that a real browser can play and the answer is saved under `data/`, and that the saved round and history survive a restart. It also stops a second server in the middle of a round: the page keeps the round on screen with a Retry banner, and Retry carries on when the server returns. It is a stand-in for `docker compose up --build`. It does not test the image, the container user or the volume.
 
-**Why .NET is Blocked.** Starting the .NET server stops with a message from Windows: "An Application Control policy has blocked this file." The policy was not changed or worked around. The C# code is tested inside the xUnit process (221 tests), including the shared cases from `tests/fixtures/shared-cases.json`. The new features (missed clues, points, streaks, the Warm chip) exist only in the Node backend. The shared fixture file keeps their expectations in `v2` blocks that only the TypeScript tests read, so `npm run test:dotnet` does not fail because of them. See [dotnet.md](dotnet.md).
+**Why the .NET server is Yet to Finish.** Starting the .NET server stops with a message from Windows: "An Application Control policy has blocked this file." The policy was not changed or worked around. The C# code is tested inside the xUnit process (221 tests), including the shared cases from `tests/fixtures/shared-cases.json`. The new features (missed clues, points, streaks, the Warm chip) exist only in the Node backend. The shared fixture file keeps their expectations in `v2` blocks that only the TypeScript tests read, so `npm run test:dotnet` does not fail because of them. See [dotnet.md](dotnet.md).
 
 ## What the unit tests cover
 
-16 files in `tests/unit/`, 2,412 tests, no browser. Expected values are literals worked out by hand from the game contract (the comments show the arithmetic), not computed by calling the code under test. Random numbers are removed by injecting the secret (and, for the reaction wording, the random source).
+20 files in `tests/unit/`, 2,493 tests, no browser (2,412 in 16 files at the time of the multi-page rebuild; the new files are `request-id`, `hint-modes`, `release-id` and `client-reference`, written before the code they test, see [../evidence/01-scope-and-baseline.md](../evidence/01-scope-and-baseline.md)). Expected values are literals worked out by hand from the game contract (the comments show the arithmetic), not computed by calling the code under test. Random numbers are removed by injecting the secret (and, for the reaction wording, the random source).
 
 | File | Tests | What it covers |
 | --- | ---: | --- |
@@ -63,6 +63,10 @@ Run on 2026-12-15, Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 10
 | `client-game.test.ts` | 417 | Typing digits, the tile states, range and lives text, every reaction (including that none is sarcastic) |
 | `client-router.test.ts` | 172 | Hash routes, the guards, replace versus push, Back and Forward, stepping back to the Home the app came from (once, however often Home is asked for before the browser answers, and again after Keep playing), a question answered after the round was lost, Back or Forward onto the screen that is already showing, a browser that never answers |
 | `client-chart.test.ts` | 276 | The geometry of the two charts and the sentences read to people who cannot see them |
+| `request-id.test.ts` | 32 | The request ID rule (which values are accepted), reading or making an ID for each request, the `X-Request-Id` header and the `requestId` field on every kind of answer, the log line, the events |
+| `hint-modes.test.ts` | 26 | `NQ_HINT_MODE` (`success`, `validation`, `timeout`): which values are accepted, the reason the route gives for each fallback, and what each simulated service answers |
+| `release-id.test.ts` | 11 | `NQ_RELEASE_ID`: which values are accepted and what `/healthz` answers with and without one |
+| `client-reference.test.ts` | 12 | The page: the API client keeps the request ID from the header or the body, the envelope parser reads it, and the controller puts it on the banner only when a server answered |
 
 The router tests use a hand-written window that delivers `hashchange` in a microtask, where a browser delivers it in a later task, so the races between the browser and the page are covered by the browser tests (`shell.spec.ts`, `interaction.spec.ts`) and not by these.
 
@@ -70,7 +74,7 @@ The shared fixture file makes the two engines agree case by case: the C# tests r
 
 ## What the browser tests cover
 
-283 tests in 10 files in `tests/e2e/`, each run in every profile. They use real clicks, keys, reloads, a second tab and stubbed network answers, against a server started with the secret fixed to 14.
+289 tests in 11 files in `tests/e2e/`, each run in every profile. They use real clicks, keys, reloads, a second tab and stubbed network answers, against a server started with the secret fixed to 14.
 
 | File | Tests | What it covers |
 | --- | ---: | --- |
@@ -83,6 +87,7 @@ The shared fixture file makes the two engines agree case by case: the C# tests r
 | `suggestion.spec.ts` | 12 | Suggest next guess with the real server and with stubbed failures, timeouts and outdated answers |
 | `layout.spec.ts` | 50 | No sideways scrolling at five sizes; 320 px windows; the play screen height; the board grid; touch targets; the hint popover and bottom sheet; the error banner; the header; long, wide and stacked-mark (Thai, Vietnamese) names; the welcome card in short windows; recent games and the round log; the board staying where it is between guesses (the reaction card keeps its height, with or without the Warm chip or a suggestion) |
 | `interaction.spec.ts` | 17 | Small things a player feels without being able to name: where the focus goes when the banner's Retry or Dismiss, or a pager button, switches itself off; the "Pick a number first" nudge giving way; a lost heart keeping its break animation; Alt, Ctrl, Shift and Meta with the arrow keys left to the browser; the Home numbers counting up; the browser's Back button after the in-app Home button (also after the player kept playing); hint answers spoken from inside the sheet; the welcome backdrop repainted after a theme switch and one picture from the moment it appears; a server that no longer knows the player |
+| `reference.spec.ts` | 6 | The request reference on banners: a real server failure shows the answer's ID; a stubbed 503 shows its header; an aborted request and going offline show none; dismissing hides it; no sideways overflow at 390 px |
 | `a11y.spec.ts` | 34 | Landmarks, one `h1` per screen, accessible names, dialogs that take and give back focus, live regions that speak each message once, keyboard order and a whole game by keyboard, reduced motion, normal motion, focus rings (also with forced colours), a strict Content-Security-Policy and a clean console in both themes |
 
 The layout check, the contrast check and the screenshot script share two helpers in `scripts/lib/`: `flows.mjs` (the walk through every state) and `seed.mjs` (creating a returning player with real rounds).
@@ -107,7 +112,7 @@ The layout check, the contrast check and the screenshot script share two helpers
 | Hints and guesses after the game is over | `rules.spec.ts` "once the round is over…" and "after the round is over the server refuses guesses and hints with 409 GAME_OVER…"; `ui.spec.ts` "once the round is over the lightbulb is off…" |
 | A win on the fifth life; secret 1 and 30 | `rules.spec.ts` "a win on the fifth and last life…" and "the secret at the very edges (1 and 30)" (3) |
 | A range of one number | `journeys.spec.ts` "when the clues leave a single number…"; `rules.spec.ts` "with one number left…" |
-| Keyboard and screen-reader play | `a11y.spec.ts` (34). A real screen reader was **not run** |
+| Keyboard and screen-reader play | `a11y.spec.ts` (34). A real screen reader is **Yet to Finish** |
 | Reduced motion | `a11y.spec.ts` (3), `rules.spec.ts` (3), `shell.spec.ts` (1), `ui.spec.ts` (1); the reduced-motion screenshot pass |
 | Colour contrast in both themes | `npm run check:contrast` |
 | Layout from 320 to 1920 pixels | `layout.spec.ts` (50); `npm run check:layout` (224 checks) |
@@ -170,13 +175,13 @@ Found by a last read of the code, the tests and the documents, made between the 
 40. **The contrast check could have failed by chance.** It read the countdown numeral at whatever moment the clock gave, which could be near the end of the numeral's fade. It now looks at the middle of the stretch in which the numeral is fully shown (`contrast-check.mjs`).
 41. **About twenty sentences in the documents did not match the code or the runs**: a button called Back that is called Home, 9 specs for 10, a Retry button that is called Try again, the colours of two text tokens, the Docker volume and the page on .NET described as working when neither has been tried, a check said to test more than it does, and a few more. All were corrected.
 
-## Not run, blocked or not verified
+## Yet to Finish
 
-- **`docker compose up --build`** was not run: Docker is not installed on this machine. The Dockerfile (two stages, non-root `node` user, only `package.json`, `dist/` and `public/` in the runtime stage) and `docker-compose.yml` (port 3000, a named volume on `/app/data`, a health check on `/healthz`) were checked by reading them and by `check:runtime`, which stands in for the runtime layout. The image, the container user, the volume and the compose health check are **not verified**.
-- **The GitHub Actions workflow on the new image** is **Pending**. It starts only by hand, and its steps have not changed (see the next two sections for the earlier run).
-- **Browser tests through the .NET server** are **Blocked** (above). The .NET server does not have the new features, and its own page is the new one, so some of the shared tests would not apply to it.
-- **Firefox and Safari**, **a real phone** and **a real screen reader** (NVDA, VoiceOver, TalkBack) were **not run**. The phone tests use Chromium's Pixel 7 profile, and the accessibility tests check names, roles, live regions and focus, not what a reader says.
-- **Several people at the same time** and a **very slow network** were not tested. The tests stub slow and failing answers instead.
+- **`docker compose up --build`** is **Yet to Finish**: Docker is not installed on this machine. The Dockerfile (two stages, non-root `node` user, only `package.json`, `dist/` and `public/` in the runtime stage) and `docker-compose.yml` (port 3000, a named volume on `/app/data`, a health check on `/healthz`) were checked by reading them and by `check:runtime`, which stands in for the runtime layout. The image, the container user, the volume and the compose health check are **Yet to Finish**.
+- **The GitHub Actions workflow on the new image** is **Yet to Finish**. It starts only by hand, and its steps have not changed (see the next two sections for the earlier run).
+- **Browser tests through the .NET server** are **Yet to Finish** (above). The .NET server does not have the new features, and its own page is the new one, so some of the shared tests would not apply to it.
+- **Firefox and Safari**, **a real phone** and **a real screen reader** (NVDA, VoiceOver, TalkBack) are **Yet to Finish**. The phone tests use Chromium's Pixel 7 profile, and the accessibility tests check names, roles, live regions and focus, not what a reader says.
+- **Several people at the same time** and a **very slow network** are **Yet to Finish**. The tests stub slow and failing answers instead.
 
 ## Docker build and container check
 
@@ -190,13 +195,13 @@ Run in GitHub Actions on commit `1503816` ("Fixed container access"). Evidence: 
 | Game page | `GET http://127.0.0.1:3000/` | Passed |
 | Game settings | `GET http://127.0.0.1:3000/api/game-config` | Passed |
 
-The status comes from the run succeeding. Each request uses `curl --fail`, so an error response would have failed the job. The response bodies, the run date and the number of Vitest tests of that run were not copied here, so they are **unverified** in this repository; the run page is the record. Run #5 (next section) repeated the same Docker steps and passed again, and its results are recorded there.
+The status comes from the run succeeding. Each request uses `curl --fail`, so an error response would have failed the job. The response bodies, the run date and the number of Vitest tests of that run were not copied here, so they are not recorded in this repository (**Yet to Finish**); the run page is the record. Run #5 (next section) repeated the same Docker steps and passed again, and its results are recorded there.
 
 **Earlier failure.** An earlier run failed the container check because the server inside the container listened only on `127.0.0.1`. Commit `1503816` adds `ENV HOST=0.0.0.0` to the `Dockerfile`; the server code and the local default (`127.0.0.1`) did not change. The link to the failed run was not recorded.
 
-**Not covered.** No gameplay, browser tests or restart check were run inside the container, so keeping data across container restarts is **not verified**. Kubernetes is covered in the next section. Argo CD / GitOps are incomplete.
+**Not covered.** No gameplay, browser tests or restart check were run inside the container, so keeping data across container restarts is **Yet to Finish**. Kubernetes is covered in the next section. Argo CD / GitOps are **Yet to Finish**.
 
-**Since this run.** The rebuild replaced the single-stage `Dockerfile` that this run built with a two-stage one (the runtime stage holds only `package.json`, `dist/` and `public/`, and runs as the `node` user) and added `docker-compose.yml`. Neither has been built or run: `docker compose up --build` is **Not run** (no Docker on the development machine) and the workflow on the new image is **Pending**. `npm run check:runtime` covers the runtime layout without Docker. See [Not run, blocked or not verified](#not-run-blocked-or-not-verified).
+**Since this run.** The rebuild replaced the single-stage `Dockerfile` that this run built with a two-stage one (the runtime stage holds only `package.json`, `dist/` and `public/`, and runs as the `node` user) and added `docker-compose.yml`. Neither has been built or run: `docker compose up --build` is **Yet to Finish** (no Docker on the development machine) and so is the workflow on the new image. `npm run check:runtime` covers the runtime layout without Docker. See [Yet to Finish](#yet-to-finish).
 
 ## Kubernetes check
 
@@ -221,9 +226,9 @@ The Pod's own log was not printed, because that step only runs when a check fail
 
 **What the Service check shows.** `kubectl port-forward` used the Service's selector and port 3000 to reach the ready Pod, and the three requests were answered. It connects to the Pod directly through the Kubernetes API, so traffic through the Service's cluster IP (for example from another Pod), a NodePort, a LoadBalancer or an Ingress was not tested.
 
-**Incomplete.** Argo CD / GitOps. Kubernetes persistent storage and recovery: no volume is defined, so data is lost if the Pod is deleted, and no recovery test was run. .NET browser integration: the .NET server was not put in the cluster, and its browser tests are blocked by Windows Application Control. No gameplay or browser tests were run in the cluster.
+**Yet to Finish.** Argo CD / GitOps. Kubernetes persistent storage and recovery: no volume is defined, so data is lost if the Pod is deleted, and no recovery test was run. .NET browser integration: the .NET server was not put in the cluster, and its browser tests are blocked by Windows Application Control. No gameplay or browser tests were run in the cluster.
 
-**Since this run.** The files in `k8s/` have not changed. This run used the earlier image. The new image has not been through the cluster check (**Pending**).
+**Since this run.** The files in `k8s/` have not changed. This run used the earlier image. The new image has not been through the cluster check (**Yet to Finish**).
 
 ## How to run the tests
 
@@ -232,12 +237,12 @@ All commands run from the repository root. The browser tests, the layout and con
 | Command | What it runs |
 | --- | --- |
 | `npm run typecheck` | `tsc --noEmit` over `src/` |
-| `npm test` | Vitest: 16 files in `tests/unit/` (the rules, points, shared cases, session, HTTP, history, suggestions, and the browser modules: API client, controller, core, game, router, charts) |
+| `npm test` | Vitest: 20 files in `tests/unit/` (the request IDs, hint modes and release identity, the rules, points, shared cases, session, HTTP, history, suggestions, and the browser modules: API client, controller, core, game, router, charts) |
 | `npm run test:e2e` | Builds, then runs Playwright: 10 specs in `tests/e2e/`, on a desktop Chromium profile and a Pixel 7 profile |
 | `NQ_EDGE=1 npx playwright test` | Adds a third profile that uses the installed Microsoft Edge. Run `npm run build` first |
 | `npm run test:all` | Type check, unit tests and browser tests, in turn |
 | `npm run test:dotnet` | xUnit tests for the C# engine and API (`dotnet test dotnet/NumberQuest.slnx`). The API is run inside the test process, so no server is started |
-| `npm run test:e2e:dotnet` | The Playwright tests against the .NET server. **Blocked on the development machine**, and the .NET server does not have the new features (see [dotnet.md](dotnet.md)) |
+| `npm run test:e2e:dotnet` | The Playwright tests against the .NET server. **Yet to Finish: blocked on the development machine**, and the .NET server does not have the new features (see [dotnet.md](dotnet.md)) |
 | `npm run check:layout` | Every screen and state at 7 window sizes in both themes: no sideways scrolling, controls of at least 44×44 pixels, the phone play screen fitting the window. `NQ_BROWSER=edge` uses Microsoft Edge |
 | `npm run check:contrast` | The contrast of every colour pair in both themes, then of the colour actually painted behind every piece of text in 32 screen states. Exit code 1 if any is below its limit. `--markdown` prints the tables used in [ui-design.md](ui-design.md#contrast) |
 | `npm run check:runtime` | The server run from a folder that holds only `package.json`, `dist/` and `public/` (the Docker runtime layout), then stopped in the middle of a round. A stand-in for `docker compose up --build` |
@@ -245,7 +250,7 @@ All commands run from the repository root. The browser tests, the layout and con
 | `npm run release` | Builds, packages `release/number-quest-<version>/`, smoke-tests the packaged server |
 | `node scripts/screenshots.mjs` | Every screen and state at 5 sizes in both themes, to `docs/screenshots/matrix/` (options: `--out`, `--sizes`, `--themes`, `--extras`, `--reduced-motion`, `--format jpeg`) |
 | `node scripts/capture-evidence.mjs` | The numbered pictures in `docs/screenshots/` that the documents point to. The test-results picture needs the HTML report of a default `npx playwright test` run |
-| `docker compose up --build` | Builds the two-stage image and runs it on http://localhost:3000 with a named volume on `/app/data`. **Not run** on the development machine |
+| `docker compose up --build` | Builds the two-stage image and runs it on http://localhost:3000 with a named volume on `/app/data`. **Yet to Finish** on the development machine |
 | GitHub Actions: **Number Quest Docker Build** > **Run workflow** | Installs, builds, runs Vitest, builds the Docker image, starts the container and checks `/healthz`, `/` and `/api/game-config`. Then creates a temporary kind cluster, deploys `k8s/`, and checks the same three URLs through `kubectl port-forward` to the Service |
 
 Expected values in tests are literals worked out from the game contract by hand, not computed by calling the implementation. Randomness is removed by injecting the secret: `fixedSecretProvider`/`sequenceSecretProvider` in unit tests, and `NQ_TEST_SECRET=14` with `NODE_ENV=test` for the browser test server.
@@ -299,7 +304,7 @@ This is the run of 2026-12-11, before the multi-page rebuild. Its numbers (393 u
 
 Run on 2026-12-11, Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 10.0.405, Playwright 1.66 (Chromium and the installed Microsoft Edge). The output of each command was saved in [logs/](logs/). The newer run replaced those files; only [audit.txt](logs/audit.txt) and [rebuild-check.txt](logs/rebuild-check.txt) are still from this one.
 
-**Status key:** Passed = ran and succeeded. Failed = ran and failed. Skipped = deliberately not run by the test itself. Blocked = could not be run because of the machine. Not run = no run was made.
+**Status key:** Passed = ran and succeeded. Failed = ran and failed. Skipped = deliberately not run by the test itself. **Yet to Finish** = could not be run because of the machine, or no run was made.
 
 | Check | Command | Result | Status |
 | --- | --- | --- | --- |
@@ -315,10 +320,10 @@ Run on 2026-12-11, Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 10
 | Release smoke test | `npm run release` | 8 of 8 PASS | Passed |
 | Dependency audit | `npm audit` | 0 vulnerabilities ([audit.txt](logs/audit.txt)) | Passed |
 | Rebuild from the submission files | Files copied to a new empty folder, then `npm ci`, build, typecheck, Vitest, `dotnet test`, Playwright (Chromium and Pixel 7), persistence check, release | `npm ci` exit 0 (0 vulnerabilities); build and typecheck exit 0; Vitest 393 passed; xUnit 219 passed; Playwright 96 passed, 10 skipped by design, 0 failed; persistence 7 of 7; release 8 of 8 ([rebuild-check.txt](logs/rebuild-check.txt)) | Passed |
-| Browser tests through .NET | `npm run test:e2e:dotnet` | Stopped before any test ran | **Blocked** |
-| Real .NET server | `dotnet run --project dotnet/NumberQuest.Api` | Could not start | **Blocked** |
-| Node vs .NET response comparison | (script not written) | Needs the .NET server | **Not run** |
-| Firefox | | Not installed on this machine | **Not run** |
+| Browser tests through .NET | `npm run test:e2e:dotnet` | Stopped before any test ran | **Yet to Finish** (blocked) |
+| Real .NET server | `dotnet run --project dotnet/NumberQuest.Api` | Could not start | **Yet to Finish** (blocked) |
+| Node vs .NET response comparison | (script not written) | Needs the .NET server | **Yet to Finish** |
+| Firefox | | Not installed on this machine | **Yet to Finish** |
 
 **The 20 skipped tests.** `layout.spec.ts` has 10 tests. They set their own screen sizes, so they run only in the desktop Chromium project and are skipped in the Pixel 7 and Edge projects (10 × 2 = 20).
 
@@ -326,14 +331,14 @@ Run on 2026-12-11, Windows 11 Enterprise, Node 26.13.1, npm 11.20.0, .NET SDK 10
 
 **Another run, earlier the same day.** `npx playwright test --repeat-each=2` gave 192 passed, 0 failed, 20 skipped, with the same source code. It was not repeated for the final run.
 
-**What "Blocked" means here.** Starting the .NET server stopped with this message from Windows (paths shortened):
+**Why these are Yet to Finish (blocked).** Starting the .NET server stopped with this message from Windows (paths shortened):
 
 ```text
 An error occurred trying to start process '...\dotnet\NumberQuest.Api\bin\Debug\net10.0\NumberQuest.Api.exe' ...
 An Application Control policy has blocked this file.
 ```
 
-The policy was not changed or worked around. The C# API is tested inside the xUnit test process instead (219 tests), but that is not the same as running the server and using it from the browser. The full game through .NET is **unverified**, so .NET browser integration is **incomplete**.
+The policy was not changed or worked around. The C# API is tested inside the xUnit test process instead (219 tests), but that is not the same as running the server and using it from the browser. The full game through .NET is **Yet to Finish**, and so is .NET browser integration.
 
 **Screenshots.** The pictures of that run showed the single-page game. The rebuild replaced them; see [../evidence.md](../evidence.md#screenshots).
 
@@ -503,9 +508,9 @@ One layout problem was found: the first version of the suggestion button made th
 
 ### Remaining
 
-- **The browser tests have not been run against the running .NET server.** `npm run test:e2e:dotnet` stopped because Windows Application Control on this machine blocked `NumberQuest.Api.exe` ("An Application Control policy has blocked this file"). It was not worked around. The six suggestion tests that need .NET therefore have not run, and the real-endpoint behaviour is covered only by the in-process xUnit tests.
+- **Running the browser tests against the .NET server is Yet to Finish.** `npm run test:e2e:dotnet` stopped because Windows Application Control on this machine blocked `NumberQuest.Api.exe` ("An Application Control policy has blocked this file"). It was not worked around. The six suggestion tests that need .NET therefore have not run, and the real-endpoint behaviour is covered only by the in-process xUnit tests.
 - `scripts/api-parity.mjs` (comparing Node and .NET responses side by side) was not written, because it also needs the .NET server running.
-- A restart-persistence check with the real .NET process was not run. The xUnit restart test starts the app twice in process instead.
+- A restart-persistence check with the real .NET process is **Yet to Finish**. The xUnit restart test starts the app twice in process instead.
 
 ## Earlier run: Suggest Next Guess on the Node server
 
@@ -535,11 +540,11 @@ What the new tests cover:
 
 **Gameplay checked by the existing browser tests** (all passed in the runs above): starting a game, wrong and right guesses, winning (including on the last attempt), losing and seeing the number, restarting with Play Again and New Game, all three hints, rejected input costing no attempt, usernames (case-insensitive match, invalid names), saved history with statistics and paging, and the layouts without scrolling or clipping.
 
-**Note on the earlier skips.** The 6 suggestion tests that were limited to .NET at first now run on the Node server too, so they are no longer skipped there. They have not run against the .NET server (see "Remaining" above).
+**Note on the earlier skips.** The 6 suggestion tests that were limited to .NET at first now run on the Node server too, so they are no longer skipped there. Running them against the .NET server is **Yet to Finish** (see "Remaining" above).
 
 **Remaining limitations**
 
 - Firefox was not tested.
-- The .NET server still has not been run in a browser here.
+- Running the .NET server in a browser is still **Yet to Finish**.
 - The suggestion service is local, so its timeout and failure handling are exercised only with stand-in services.
 - `EBUSY` errors while Playwright deletes trace files happened once in an earlier run on this Windows machine. They did not reappear in the runs listed here.

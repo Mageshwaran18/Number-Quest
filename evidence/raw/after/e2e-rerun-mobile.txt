@@ -1,0 +1,12 @@
+# command: NQ_PORT=4180 NQ_TAG=rerun-mobile npx playwright test --project=mobile-chromium tests/e2e/journeys.spec.ts:676
+# date (UTC): 2026-12-15T06:51:15Z
+# note: the one test that failed in e2e-full-mobile.txt, run again alone on its own port while the other two profile runs were still going
+
+[WebServer] [startup] test mode: using a fixed secret provider
+
+Running 1 test using 1 worker
+
+  ok 1 [mobile-chromium] › tests\e2e\journeys.spec.ts:676:3 › the round log › lists what was done, in order, in the words the server gives (38.4s)
+
+  1 passed (1.1m)
+exit code: 0

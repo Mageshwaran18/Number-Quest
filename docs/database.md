@@ -14,7 +14,7 @@ NQ_DB_FILE=/path/to/history.db npm start      # Git Bash / macOS / Linux
 
 `NQ_DB_FILE=memory` keeps the database in memory. The browser tests use it, and everything is lost when the process stops.
 
-In the Docker image the server's root is `/app`, so the files are `/app/data/number-quest.db` and `/app/data/sessions.json`. `docker-compose.yml` mounts the named volume `number-quest-data` there, so the history should survive `docker compose down` and rebuilds (not yet tried: Docker is not installed on the development machine). `docker compose down -v` deletes the volume, and with it every player and game.
+In the Docker image the server's root is `/app`, so the files are `/app/data/number-quest.db` and `/app/data/sessions.json`. `docker-compose.yml` mounts the named volume `number-quest-data` there, so the history should survive `docker compose down` and rebuilds (**Yet to Finish**: not tried, because Docker is not installed on the development machine). `docker compose down -v` deletes the volume, and with it every player and game.
 
 Connection settings, applied on every open:
 

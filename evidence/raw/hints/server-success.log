@@ -1,0 +1,14 @@
+[startup] test mode: using a fixed secret provider
+Number Quest listening on http://127.0.0.1:50363
+Sessions: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\hints\success/sessions.json
+History database: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\hints\success/number-quest.db
+GET /healthz 200 8ms requestId=dad44c25-4756-45b0-944d-678946ea4ee8
+POST /api/players 201 6ms requestId=34c46f6e-85d2-44d7-b765-f98d254ed80d
+POST /api/games 201 3ms requestId=30aab6dd-b1df-4fcd-a06f-d1d46598e0f2
+POST /api/games/67f4345d-3b51-467b-b87a-01323ad59018/guesses 200 2ms requestId=830c4996-8c3a-44a2-9f02-4ce227b9d4c5
+GET /api/games/67f4345d-3b51-467b-b87a-01323ad59018 200 1ms requestId=d71a95fe-db25-4f4c-9262-c332f4a6c4cc
+GET /api/games/67f4345d-3b51-467b-b87a-01323ad59018/events 200 1ms requestId=5c2e4735-3079-4718-bafb-f92588501467
+GET /api/games/67f4345d-3b51-467b-b87a-01323ad59018/suggestion 200 1ms requestId=evidence-hint-success hint=service
+GET /api/games/67f4345d-3b51-467b-b87a-01323ad59018 200 0ms requestId=d02e3825-3a25-4089-a5db-09ee6303e8d8
+GET /api/games/67f4345d-3b51-467b-b87a-01323ad59018/events 200 0ms requestId=47399fb9-890c-4f08-8bde-d1d76ba31578
+POST /api/games/67f4345d-3b51-467b-b87a-01323ad59018/guesses 200 3ms requestId=f165be58-2a28-4a11-b06c-347920a10432

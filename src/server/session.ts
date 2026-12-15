@@ -81,7 +81,7 @@ export class GameService {
     this.history = options.history;
   }
 
-  start(playerId?: string): ActionResult {
+  start(playerId?: string, requestId?: string): ActionResult {
     if (this.history) {
       if (!playerId) throw new PlayerError('PLAYER_REQUIRED', 'Enter your name before starting a game.');
       if (!this.history.getPlayer(playerId)) {
@@ -100,7 +100,7 @@ export class GameService {
       ...(playerId ? { playerId } : {}),
     };
     const view = toPublicView(round);
-    const stored = this.record(session, round, 'start', null, true, null, null, view);
+    const stored = this.record(session, round, 'start', null, true, null, null, view, undefined, requestId);
     return {
       accepted: true,
       code: null,
@@ -115,12 +115,12 @@ export class GameService {
     return session ? toPublicView(session.round) : undefined;
   }
 
-  guess(id: string, raw: unknown): ActionResult | undefined {
-    return this.act(id, 'guess', raw, (round) => applyGuess(round, raw));
+  guess(id: string, raw: unknown, requestId?: string): ActionResult | undefined {
+    return this.act(id, 'guess', raw, (round) => applyGuess(round, raw), requestId);
   }
 
-  hint(id: string, type: unknown): ActionResult | undefined {
-    return this.act(id, 'hint', type, (round) => applyHint(round, type));
+  hint(id: string, type: unknown, requestId?: string): ActionResult | undefined {
+    return this.act(id, 'hint', type, (round) => applyHint(round, type), requestId);
   }
 
   /**
@@ -128,7 +128,7 @@ export class GameService {
    * Restarting an already-replaced session returns its replacement, so a
    * double-clicked Play Again does not spawn two rounds.
    */
-  restart(id: string): ActionResult | undefined {
+  restart(id: string, requestId?: string): ActionResult | undefined {
     const old = this.repository.get(id);
     if (!old) return undefined;
 
@@ -146,9 +146,9 @@ export class GameService {
     }
 
     // The new round belongs to the same player as the old one.
-    const next = this.start(old.playerId);
+    const next = this.start(old.playerId, requestId);
     const before = toPublicView(old.round);
-    this.record({ ...old, replacedBy: next.sessionId }, old.round, 'restart', null, true, null, before, before, next.sessionId);
+    this.record({ ...old, replacedBy: next.sessionId }, old.round, 'restart', null, true, null, before, before, next.sessionId, requestId);
     return { ...next, message: 'New round started. Good luck!' };
   }
 
@@ -157,6 +157,7 @@ export class GameService {
     action: GameAction,
     raw: unknown,
     rule: (round: Round) => ReturnType<typeof applyGuess>,
+    requestId?: string,
   ): ActionResult | undefined {
     const session = this.repository.get(id);
     if (!session) return undefined;
@@ -176,7 +177,7 @@ export class GameService {
     }
 
     // Rejected decisions return the original round object, so storing it is a no-op for game state.
-    this.record(session, decision.round, action, raw, decision.accepted, code, before, after);
+    this.record(session, decision.round, action, raw, decision.accepted, code, before, after, undefined, requestId);
 
     return { accepted: decision.accepted, code, message: decision.message, sessionId: id, view: after };
   }
@@ -212,6 +213,7 @@ export class GameService {
     before: PublicView | null,
     after: PublicView,
     nextRunId?: string,
+    requestId?: string,
   ): StoredSession {
     const sequence = session.sequence + 1;
     const updated: StoredSession = { ...session, round, sequence };
@@ -228,6 +230,7 @@ export class GameService {
       before,
       after,
       ...(nextRunId ? { nextRunId } : {}),
+      ...(requestId ? { requestId } : {}),
     };
     this.telemetry.emit(event);
     return updated;

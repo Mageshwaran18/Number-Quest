@@ -19,7 +19,7 @@ Node.js server               src/server/, src/shared/rules.ts
 - **Storage:** SQLite (Node's built-in `node:sqlite`) holds players and finished games. Rounds in progress live in a JSON file. See [database.md](database.md).
 - **Packaging:** a multi-stage `Dockerfile` and a `docker-compose.yml` (see [Running in a container](#running-in-a-container)).
 
-A second backend written in C# (ASP.NET Core) offers the same routes. It is described in [dotnet.md](dotnet.md), has not been run in a browser, and does **not** include the features added with the multi-screen rebuild (see [dotnet.md](dotnet.md#what-the-net-backend-does-not-have)). The rest of this file describes the Node version.
+A second backend written in C# (ASP.NET Core) offers the same routes. It is described in [dotnet.md](dotnet.md), running it in a browser is **Yet to Finish**, and it does **not** include the features added with the multi-screen rebuild (see [dotnet.md](dotnet.md#what-the-net-backend-does-not-have)). The rest of this file describes the Node version.
 
 ## Modules
 
@@ -145,11 +145,11 @@ All `/api/games` responses use one envelope:
 { "accepted": true, "sessionId": "…", "state": { "status": "playing", "…": "…" }, "message": "Too low" }
 ```
 
-A rejection adds `"code"` and sets `accepted` to false. Where a session exists, `state` is its unchanged current state. A guess in the public view looks like `{ "value": 3, "feedback": "higher", "missedClue": { "contradicts": 10 }, "close": true }`; the last two are optional.
+A rejection adds `"code"` and sets `accepted` to false. Every envelope also carries `"requestId"`, the same value as the `X-Request-Id` header that **every** response has (see [observability.md](observability.md)). Where a session exists, `state` is its unchanged current state. A guess in the public view looks like `{ "value": 3, "feedback": "higher", "missedClue": { "contradicts": 10 }, "close": true }`; the last two are optional.
 
 | Endpoint | Success | Notes |
 | --- | --- | --- |
-| `GET /healthz` | 200 `{"status":"ok"}` | |
+| `GET /healthz` | 200 `{"status":"ok"}` | With `NQ_RELEASE_ID` set: `{"status":"ok","release":"<id>"}` |
 | `GET /api/game-config` | 200 config | Range, attempts, hint definitions |
 | `POST /api/players` | 201 new / 200 returning | Body `{"username": "Alice"}`; returns `{player, returning}` |
 | `GET /api/players?username=Alice` | 200 `{player}` | Lookup without creating; 404 if unknown |
@@ -161,7 +161,7 @@ A rejection adds `"code"` and sets `accepted` to false. Where a session exists, 
 | `POST /api/games/{id}/hints` | 200 | Body `{"type": "parity" \| "prime" \| "divisibility"}` |
 | `POST /api/games/{id}/restart` | 201 | Issues a **new** session ID; repeating it on the old ID returns the same replacement. **Play again** uses it first and, if the old round is gone (404), starts a new game for the same player instead |
 | `GET /api/games/{id}/events` | 200 `{runId, events}` | In-memory event log for that run (shown in the round log dialog). It keeps the newest 200 events of a run and the 1,000 runs used most recently |
-| `GET /api/games/{id}/suggestion` | 200 envelope plus `suggestion: {value, source}` | `source` is `service` or `fallback`. Read-only: no life used, no event. 409 `GAME_OVER` once the round has ended |
+| `GET /api/games/{id}/suggestion` | 200 envelope plus `suggestion: {value, source, reason?}` | `source` is `service` or `fallback`; `reason` (`invalid`, `timeout` or `error`) is there only for a fallback. Read-only: no life used, no event. 409 `GAME_OVER` once the round has ended |
 
 | Status | Meaning | Codes |
 | --- | --- | --- |
@@ -181,12 +181,12 @@ button -> controller.suggest() -> api.suggestion(id) -> GET /api/games/{id}/sugg
   -> app.ts: UUID check, session lookup, public view (no secret)
   -> getSuggestion(view, service, timeout): service answer -> suggestionFits? -> use it
                                             failure / timeout / bad number -> lowest possible number
-  -> 200 { ...envelope, suggestion: { value, source } }
+  -> 200 { ...envelope, suggestion: { value, source, reason? } }   (log line ends hint=service or hint=fallback:<reason>)
   -> api.ts parseSuggestion re-checks the number against the returned state
   -> controller keeps it only if the round on screen has not changed since the request
 ```
 
-The service receives the public view only. Nothing is saved and no event is emitted, so asking never changes a game. The controller counts changes to the round, so an answer that arrives after a guess or a new round is dropped. If the request fails or takes more than four seconds, the page shows "Suggestions are not available right now." and play carries on. The built-in service runs inside the server; no external service is used.
+The service receives the public view only. Nothing is saved and no event is emitted, so asking never changes a game. The controller counts changes to the round, so an answer that arrives after a guess or a new round is dropped. If the request fails or takes more than four seconds, the page shows "Suggestions are not available right now." and play carries on. The built-in service runs inside the server; no external service is used. With `NQ_HINT_MODE=validation` or `timeout` the server swaps it for a simulated service that advises a number it must refuse, or answers one second after the timeout, so the two fallback paths can be shown on demand ([observability.md](observability.md#2-hint-modes)). This is Node-only.
 
 ## Error handling in the browser
 
@@ -194,6 +194,8 @@ The service receives the public view only. Nothing is saved and no event is emit
 
 - **Transport errors** raise `ApiError`: network failure, any 5xx, unreadable JSON, a 4xx without a valid envelope, or configuration that does not match the expected contract. During start-up the boot screen shows the message with **Try again**. Later, a floating banner with **Retry** appears and the last confirmed round stays on screen and usable.
 - **Game rejections** are ordinary envelopes with `accepted: false`. The page shows a friendly reaction card ("Already tried!", "Out of range") and changes nothing else.
+
+When a server answer causes a banner, the page also keeps the request ID the server sent (the `X-Request-Id` header, or the body's `requestId` as a fallback, accepted only if it fits the ID pattern) and shows it as a second line, **Reference: `<id>`**, so that someone can find the matching server log line. A network failure or the offline banner has no answer and so no reference.
 
 The client checks the configuration against the exact contract (1–30, five attempts, the three known hints). The UI text and layout assume those values, so any drift is better reported than rendered wrongly.
 
@@ -203,7 +205,7 @@ Each action, accepted or rejected, produces one event:
 
 ```ts
 { runId, sequence, timestamp, action: 'start'|'guess'|'hint'|'restart',
-  input /* ≤32 chars */, accepted, code, before: PublicView|null, after: PublicView, nextRunId? }
+  input /* ≤32 chars */, accepted, code, before: PublicView|null, after: PublicView, nextRunId?, requestId? }
 ```
 
 `runId` is the session ID, and `sequence` is stored with the session, so it continues across restarts. The service saves state **before** emitting, and `Telemetry.emit` catches both thrown errors and rejected promises from each collector. A broken collector therefore cannot undo or block an accepted action. Tests cover both the sync and async cases.
@@ -226,7 +228,7 @@ Points and streaks are not stored. `HistoryStore` reads the games it already kee
 
 ## Running in a container
 
-The `Dockerfile` has two stages. The **build** stage (`node:22-bookworm-slim`) runs `npm ci` and `npm run build`. The **runtime** stage starts from the same slim image and copies only `package.json`, `dist/` and `public/` (no source, tests, scripts or dev dependencies), creates `/app/data` for the user `node` and runs `node dist/server/main.js` as that non-root user with `HOST=0.0.0.0` and `PORT=3000`. `docker-compose.yml` publishes port 3000, keeps `/app/data` on a named volume (`number-quest-data`) so that players and history should survive `docker compose down` (not yet tried), and checks `/healthz`. `.dockerignore` keeps the build context small. `npm run check:runtime` checks the same slim layout without Docker.
+The `Dockerfile` has two stages. The **build** stage (`node:22-bookworm-slim`) runs `npm ci` and `npm run build`. The **runtime** stage starts from the same slim image and copies only `package.json`, `dist/` and `public/` (no source, tests, scripts or dev dependencies), creates `/app/data` for the user `node` and runs `node dist/server/main.js` as that non-root user with `HOST=0.0.0.0` and `PORT=3000`. `docker-compose.yml` publishes port 3000, keeps `/app/data` on a named volume (`number-quest-data`) so that players and history should survive `docker compose down` (**Yet to Finish**: not tried), and checks `/healthz`. `.dockerignore` keeps the build context small. `npm run check:runtime` checks the same slim layout without Docker.
 
 ## Design choices
 

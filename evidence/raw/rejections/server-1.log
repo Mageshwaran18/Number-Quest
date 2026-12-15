@@ -1,0 +1,41 @@
+[startup] test mode: using a fixed secret provider
+Number Quest listening on http://127.0.0.1:50342
+Sessions: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\rejections/sessions.json
+History database: D:\Projects\SWE_Final_Project\test-results\evidence-workspaces\rejections/number-quest.db
+GET /healthz 200 9ms requestId=50a7a1a7-9ba7-45a0-9a0f-b75b451cc3d3
+POST /api/players 201 5ms requestId=c2248f91-c1a8-4461-b067-b1fd1e83dc00
+POST /api/games 201 3ms requestId=6080cd10-775e-4a58-83c8-c99ccb4e02db
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 1ms requestId=92fb8a99-4878-4d9a-8973-8c111cfbfaac
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 200 2ms requestId=4f6055e7-e72c-4065-b553-743eaeae4da0
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=57d3b397-ff85-4777-bfd1-9ce411037a1c
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 400 1ms requestId=fe80f03a-1e5d-418a-abd7-7ce72550104c code=MALFORMED_REQUEST
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 1ms requestId=0a309e13-43ca-4aac-b782-46d5f639f3d4
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 1ms requestId=d7f13370-a019-4546-8034-1637cc664a22
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 400 1ms requestId=48497d27-4fb7-43c9-9b55-f53fccb76c7a code=MALFORMED_REQUEST
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 1ms requestId=e457bb37-28aa-452a-ae03-09f9f9b51d13
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=e428c623-8b70-4fd7-9ff9-71c71121fc3a
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 400 0ms requestId=a55cf2e5-af3f-442b-b6ef-38335292f53f code=MALFORMED_REQUEST
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=b21d4cd2-a27c-432e-a799-1180d8370ba7
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=816f8657-4a38-4cf7-9b2e-c674c0c99b87
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 400 3ms requestId=7482a342-9844-4bc7-b7a0-2bc2b0135234 code=NOT_A_NUMBER
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=2dff6597-d730-4885-9a92-67a9212fabf7
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=dcbf82b4-648e-4b14-9510-95047ba8a008
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 400 1ms requestId=da5a9139-460d-4d6b-b6d3-c5f7d07f612d code=EMPTY_GUESS
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=0fa2655e-9c19-4a68-878a-b6e5c20a859a
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=646b2759-ae4f-4153-a543-685356bef3de
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 400 2ms requestId=8691ff3b-9064-4340-baf4-c1dc61d76d0a code=OUT_OF_RANGE
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=0befd031-083d-4f1a-9ef9-e1d8e60527e8
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=c20f82ca-393f-4093-9e5b-df82c12fda33
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 400 2ms requestId=9ef81a07-ce7e-4849-b30a-51c5f1cf4734 code=OUT_OF_RANGE
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=5ce60c33-5ba1-4a2c-a3fa-886e986b2aab
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=15775607-0528-473b-98a0-eb14073ae6eb
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 409 1ms requestId=67f75cf9-2d58-493b-a23f-f68a7ae0829f code=DUPLICATE_GUESS
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=5f9cb5f6-4565-4119-8b79-85ebd18297cc
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 200 1ms requestId=cc692cee-f53b-44e6-b21b-bf8f2ddab7ed
+GET /api/players/b44b2a0d-757f-4762-8907-dba58f517fc7/history 200 1ms requestId=1bf4f2f9-a3b4-467f-a93a-85b089863b0e
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 200 3ms requestId=49dcfaef-8862-446b-a2e7-3c9c46e5a05b
+GET /api/players/b44b2a0d-757f-4762-8907-dba58f517fc7/history 200 1ms requestId=f31be5f8-9185-49b3-9d4d-bf2fc5ff63c5
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=f744295b-dbe6-4417-8ccb-90c9bb86eacb
+POST /api/games/c0bab6b8-0525-4f89-88c2-78464383a170/guesses 409 2ms requestId=73438cc6-0f6f-4b9e-87f4-ddf2fe2a23c9 code=GAME_OVER
+GET /api/games/c0bab6b8-0525-4f89-88c2-78464383a170 200 0ms requestId=96a0ddcd-fe5a-486b-9ff1-26286bc9b93a
+GET /api/players/b44b2a0d-757f-4762-8907-dba58f517fc7/history 200 1ms requestId=838f8c4c-3900-4acf-928f-d123205fe83d

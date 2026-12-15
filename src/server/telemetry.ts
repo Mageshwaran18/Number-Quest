@@ -55,6 +55,7 @@ export class ConsoleCollector implements EventCollector {
         accepted: event.accepted,
         code: event.code,
         status: event.after.status,
+        ...(event.requestId ? { requestId: event.requestId } : {}),
       }),
     );
   }

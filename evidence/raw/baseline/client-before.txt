@@ -1,0 +1,211 @@
+# command: npx vitest run tests/unit/client-reference.test.ts
+# date (UTC): 2026-12-15T05:37:47Z
+# git HEAD: d87690d; changed files in working tree: 6
+
+
+ RUN  v4.1.12 D:/Projects/SWE_Final_Project
+
+ ❯ tests/unit/client-reference.test.ts (12 tests | 9 failed) 34ms
+     × keeps the header id on an envelope answer 11ms
+     × puts the header id on a 503 ApiError 2ms
+     × falls back to body.requestId when there is no header 1ms
+     × reports the id of a failed player lookup 5ms
+     × puts the id on a failed history request 1ms
+     × keeps a valid requestId and drops an invalid one 1ms
+     × shows the reference when the player is missing at round start 6ms
+     × shows the reference on a 503 for a guess 1ms
+     × shows the reference when the round is missing (no state) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/client-reference.test.ts > createApiClient request ids > keeps the header id on an envelope answer
+AssertionError: expected undefined to be 'req-abc.123_X' // Object.is equality
+
+[32m- Expected:[39m
+"req-abc.123_X"
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/client-reference.test.ts:33:30
+     31|     const api = createApiClient(answer(404, NOT_FOUND, { 'X-Request-Id…
+     32|     const result = await api.getGame('x');
+     33|     expect(result.requestId).toBe(ID);
+       |                              ^
+     34|     expect(result.envelope.requestId).toBe(ID);
+     35|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/unit/client-reference.test.ts > createApiClient request ids > puts the header id on a 503 ApiError
+AssertionError: expected undefined to be 'req-abc.123_X' // Object.is equality
+
+[32m- Expected:[39m
+"req-abc.123_X"
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/client-reference.test.ts:41:29
+     39|     const error = await failure(api.getGame('x'));
+     40|     expect(error.status).toBe(503);
+     41|     expect(error.requestId).toBe(ID);
+       |                             ^
+     42|   });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/unit/client-reference.test.ts > createApiClient request ids > falls back to body.requestId when there is no header
+AssertionError: expected undefined to be 'from-body' // Object.is equality
+
+[32m- Expected:[39m
+"from-body"
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/client-reference.test.ts:46:48
+     44|   it('falls back to body.requestId when there is no header', async () …
+     45|     const api = createApiClient(answer(404, { ...NOT_FOUND, requestId:…
+     46|     expect((await api.getGame('x')).requestId).toBe('from-body');
+       |                                                ^
+     47|   });
+     48|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/unit/client-reference.test.ts > createApiClient request ids > reports the id of a failed player lookup
+AssertionError: expected { ok: false, …(2) } to deeply equal { ok: false, …(3) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "code": "PLAYER_NOT_FOUND",[22m
+[2m    "message": "No player.",[22m
+[2m    "ok": false,[22m
+[32m-   "requestId": "req-abc.123_X",[39m
+[2m  }[22m
+
+ ❯ tests/unit/client-reference.test.ts:57:44
+     55|     const body = { message: 'No player.', code: 'PLAYER_NOT_FOUND' };
+     56|     const api = createApiClient(answer(404, body, { 'X-Request-Id': ID…
+     57|     expect(await api.enterPlayer('Alice')).toEqual({
+       |                                            ^
+     58|       ok: false,
+     59|       code: 'PLAYER_NOT_FOUND',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/unit/client-reference.test.ts > createApiClient request ids > puts the id on a failed history request
+AssertionError: expected undefined to be 'req-abc.123_X' // Object.is equality
+
+[32m- Expected:[39m
+"req-abc.123_X"
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/client-reference.test.ts:67:57
+     65|   it('puts the id on a failed history request', async () => {
+     66|     const api = createApiClient(answer(404, { code: 'PLAYER_NOT_FOUND'…
+     67|     expect((await failure(api.history('p'))).requestId).toBe(ID);
+       |                                                         ^
+     68|   });
+     69|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/unit/client-reference.test.ts > parseEnvelope request ids > keeps a valid requestId and drops an invalid one
+AssertionError: expected undefined to be 'req-abc.123_X' // Object.is equality
+
+[32m- Expected:[39m
+"req-abc.123_X"
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/client-reference.test.ts:82:71
+     80| describe('parseEnvelope request ids', () => {
+     81|   it('keeps a valid requestId and drops an invalid one', () => {
+     82|     expect(parseEnvelope({ ...NOT_FOUND, requestId: ID })?.requestId).…
+       |                                                                       ^
+     83|     expect(parseEnvelope({ ...NOT_FOUND, requestId: 'bad id' })?.reque…
+     84|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/unit/client-reference.test.ts > controller banners > shows the reference when the player is missing at round start
+AssertionError: expected { kind: 'info', …(1) } to match object { kind: 'info', …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "info",[22m
+[2m    "message": "That player could not be found. Enter your name again.",[22m
+[32m-   "reference": "req-abc.123_X",[39m
+[2m  }[22m
+
+ ❯ tests/unit/client-reference.test.ts:128:44
+    126|     });
+    127|     await h.controller.startRound();
+    128|     expect(h.controller.getState().banner).toMatchObject({ kind: 'info…
+       |                                            ^
+    129|   });
+    130|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/unit/client-reference.test.ts > controller banners > shows the reference on a 503 for a guess
+AssertionError: expected { kind: 'error', …(2) } to match object { kind: 'error', …(1) }
+(2 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "error",[22m
+[32m-   "reference": "req-abc.123_X",[39m
+[2m  }[22m
+
+ ❯ tests/unit/client-reference.test.ts:152:44
+    150|     await h.controller.startRound();
+    151|     await h.controller.submitGuess(7);
+    152|     expect(h.controller.getState().banner).toMatchObject({ kind: 'erro…
+       |                                            ^
+    153|   });
+    154|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/unit/client-reference.test.ts > controller banners > shows the reference when the round is missing (no state)
+AssertionError: expected { kind: 'info', …(1) } to match object { kind: 'info', …(2) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "info",[22m
+[2m    "message": "Your previous round could not be found, so a new one is needed.",[22m
+[32m-   "reference": "req-abc.123_X",[39m
+[2m  }[22m
+
+ ❯ tests/unit/client-reference.test.ts:172:44
+    170|     await h.controller.startRound();
+    171|     await h.controller.submitGuess(7);
+    172|     expect(h.controller.getState().banner).toMatchObject({ kind: 'info…
+       |                                            ^
+    173|   });
+    174|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 3 passed (12)
+   Start at  11:07:51
+   Duration  471ms (transform 109ms, setup 0ms, import 139ms, tests 34ms, environment 21ms)
+
+exit code: 1

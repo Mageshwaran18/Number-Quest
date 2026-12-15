@@ -1,0 +1,28 @@
+# command: node scripts/release-rehearsal.mjs   (default output folder evidence/raw/rehearsal)
+# date (UTC): 2026-12-15T07:20:18Z
+# git HEAD: d87690d plus the uncommitted working tree
+# note: run again after the known-good checks were changed to follow the last commit (so the script also passes once the work is committed). The first run of the earlier version of the script also passed 20 of 20. The output of this run replaced it.
+
+LOCAL REHEARSAL: not the classroom GitOps pipeline.
+PASS  pipeline: typecheck (exit 0, 1114 ms)
+PASS  pipeline: unit tests (exit 0, 7059 ms)
+PASS  known-good: git archive HEAD extracted
+PASS  known-good: compiled (exit 0)
+PASS  known-good: packaged (known-good-d87690d, manifest f1891becc89c)
+PASS  candidate: compiled (exit 0)
+PASS  candidate: packaged (candidate-d87690d-f1312794, revision d87690d+uncommitted changes)
+PASS  candidate: /healthz status ok
+PASS  candidate: /healthz release id (got candidate-d87690d-f1312794:f131279469c4)
+PASS  candidate: X-Request-Id header (82448df5-12bb-4fa6-85b0-6ccfd2e892b0)
+PASS  candidate: player created
+PASS  candidate: first game finished as won (status won)
+PASS  candidate: second round open after one guess
+PASS  known-good: /healthz has no release field (predates NQ_RELEASE_ID) (healthz {"status":"ok"})
+PASS  known-good: no X-Request-Id header (predates request IDs) (absent)
+PASS  restore: open round session state identical (compared sessionId and state; per-response requestId excluded)
+PASS  restore: history lists finished game exactly once (session id occurrences 1, games listed 1)
+PASS  restore: history unchanged (per-response requestId excluded)
+PASS  restore: database ino unchanged (19140298416381670 -> 19140298416381670)
+PASS  restore: database birthtimeMs unchanged (1797319232283.732 -> 1797319232283.732)
+PASS: 20/20 checks. Report in d:\Projects\SWE_Final_Project\evidence\raw\rehearsal
+exit code: 0
