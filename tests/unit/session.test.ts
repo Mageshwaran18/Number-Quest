@@ -190,6 +190,29 @@ describe('telemetry', () => {
     expect(service.view(sessionId)?.guesses).toEqual([{ value: 10, feedback: 'higher' }]);
   });
 
+  it('the in-memory log keeps the rounds that were active most recently and lets the idlest go', () => {
+    const event = (runId: string, sequence: number): GameEvent => ({
+      runId,
+      sequence,
+      timestamp: 't',
+      action: 'guess',
+      input: '10',
+      accepted: true,
+      code: null,
+      before: null,
+      after: { status: 'playing' } as never,
+    });
+    const log = new MemoryCollector(200, 3);
+    for (const run of ['a', 'b', 'c']) log.record(event(run, 1));
+    log.record(event('a', 2)); // a is active again, so b is now the one that has been idle longest
+    log.record(event('d', 1)); // a fourth run: over the limit of three
+
+    expect(log.list('b')).toEqual([]);
+    expect(log.list('a').map((e) => e.sequence)).toEqual([1, 2]);
+    expect(log.list('c')).toHaveLength(1);
+    expect(log.list('d')).toHaveLength(1);
+  });
+
   it('the default error handler does not log the event payload', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const telemetry = new Telemetry([{ name: 'x', record: () => { throw new Error('boom'); } }]);

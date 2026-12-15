@@ -18,6 +18,10 @@
     "test:dotnet": "dotnet test dotnet/NumberQuest.slnx",
     "start:dotnet": "npm run build && dotnet run --project dotnet/NumberQuest.Api",
     "test:all": "npm run typecheck && npm test && npm run test:e2e",
+    "check:contrast": "npm run build && node scripts/contrast-check.mjs",
+    "check:layout": "npm run build && node scripts/layout-check.mjs",
+    "check:runtime": "npm run build && node scripts/runtime-check.mjs",
+    "screenshots": "npm run build && node scripts/screenshots.mjs",
     "release": "npm run build && node scripts/release.mjs"
   },
   "devDependencies": {

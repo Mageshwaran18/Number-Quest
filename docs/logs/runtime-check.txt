@@ -1,0 +1,41 @@
+# node scripts/runtime-check.mjs
+Runtime folder: data, dist, package.json, public
+PASS the server starts from dist/ and public/ only
+PASS GET /healthz is 200
+PASS GET / serves the page
+PASS the page has a same-origin Content-Security-Policy (present)
+PASS GET /styles.css is 200
+PASS GET /js/client/main.js is 200
+PASS GET /js/client/theme-init.js is 200
+PASS GET /js/shared/rules.js is 200
+PASS GET /package.json is 404 (not served)
+PASS GET /src/server/main.ts is 404 (not served)
+PASS GET /dist/server/main.js is 404 (not served)
+PASS GET /tests/e2e/helpers.ts is 404 (not served)
+PASS GET /data/sessions.json is 404 (not served)
+PASS GET /api/game-config returns 1-30 with 5 attempts
+PASS GET // is answered with 400 (400 expected)
+PASS GET /// is answered with 400 (400 expected)
+PASS GET //[ is answered with 400 (400 expected)
+PASS GET //?x=1 is answered with 400 (400 expected)
+PASS the server is still running after those requests
+PASS the page started a round and kept its id
+PASS the browser reported no errors
+PASS the history database was created in data/ (number-quest.db, number-quest.db-shm, number-quest.db-wal, sessions.json)
+PASS the server starts again from the same folder
+PASS the round and its guess survived the restart
+PASS the player's history is readable after the restart (200)
+[startup] test mode: using a fixed secret provider
+PASS a second server starts for the mid-round check
+PASS a banner explains the problem ("Could not reach the game server. Check your connection and try again. Your round is safe on screen.")
+PASS the banner offers Retry
+PASS the round stays on screen with its 4 lives
+PASS the board is still there (the banner does not block the screen)
+[startup] test mode: using a fixed secret provider
+PASS the server comes back
+PASS Retry sends the guess and the banner goes away
+PASS a refresh resumes the round with 3 lives
+PASS the round can still be won after the restart
+
+All runtime checks passed
+exit code: 0

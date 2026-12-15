@@ -14,6 +14,8 @@ NQ_DB_FILE=/path/to/history.db npm start      # Git Bash / macOS / Linux
 
 `NQ_DB_FILE=memory` keeps the database in memory. The browser tests use it, and everything is lost when the process stops.
 
+In the Docker image the server's root is `/app`, so the files are `/app/data/number-quest.db` and `/app/data/sessions.json`. `docker-compose.yml` mounts the named volume `number-quest-data` there, so the history should survive `docker compose down` and rebuilds (not yet tried: Docker is not installed on the development machine). `docker compose down -v` deletes the volume, and with it every player and game.
+
 Connection settings, applied on every open:
 
 | Setting | Why |
@@ -61,6 +63,8 @@ Index: `games_by_player (player_id, finished_at DESC)`, which serves the "my his
 
 The username is not copied into `games`. It is joined through `player_id`, so a player has one name in one place.
 
+**Points, streaks and avatars have no column.** The game-points feature needed no migration. Points come from what the row already holds (the secret, the guesses in order, hints used and the result), by replaying the guesses to count missed clues (`src/shared/points.ts`, see [game-design.md](game-design.md#points-and-streaks)). Streaks come from the sequence of results. A player's avatar is a choice made in the browser and is never sent to the server. Because nothing is stored, changing the points formula later also changes the points of old games, which is intended.
+
 Guesses are a JSON array rather than a separate `guesses` table. A round has at most five guesses, they are only ever read together, and one column keeps the schema easy to follow. A separate table would make sense if the game ever needed per-guess queries.
 
 ### `schema_migrations`
@@ -105,7 +109,7 @@ accepted final guess
 
 Each of these has a test in `tests/unit/history-integration.test.ts`.
 
-**Reading history** (`GET /api/players/{id}/history`). Two queries: one for totals (`COUNT(*)`, `SUM(result = 'win')`, `SUM(result = 'loss')`) over all games, and one for the 50 most recent games. The win percentage is calculated on the server, rounded to one decimal place, and is `null` when no games have been played.
+**Reading history** (`GET /api/players/{id}/history`). One query reads every game of the player, newest first (`ORDER BY finished_at DESC, rowid DESC`: two rounds that finish in the same millisecond keep the order in which they were saved, which is what the streaks and the list rely on). The server counts wins and losses, works out each game's points and the streaks from those rows, and sends back `stats` for all games (`gamesPlayed`, `wins`, `losses`, `winPercentage`, `totalPoints`, `currentStreak`, `bestStreak`) together with the 50 most recent games, each with its `points`. The win percentage is rounded to one decimal place and is `null` when no games have been played. A player plays a few dozen games at most in this setting, so replaying five guesses per game on every read costs nothing noticeable.
 
 ## Validation and safety
 
@@ -124,18 +128,17 @@ The C# / .NET server (`dotnet/NumberQuest.Api`) uses this same file and the same
 
 A username is a display name. There is no password, and anyone who types `Alice` sees Alice's history and adds games to it. That matches the brief, which asked for no authentication or registration, and it is stated next to the name field on the page. Do not store anything private against a username.
 
-The browser remembers the player for the current tab only (`sessionStorage`). Closing the tab forgets them, which suits a shared classroom computer.
+The browser remembers the signed-in player for the current tab only (`sessionStorage`). Closing the tab signs them out, which suits a shared classroom computer. For convenience the browser also keeps the last name and avatar in `localStorage` to fill in the welcome form; that is never sent to the server and holds no history.
 
 ## Backup and inspection
 
 - **Backup:** stop the server and copy `number-quest.db`. If it is running, copy the `-wal` file too, or use `sqlite3 number-quest.db ".backup copy.db"`.
 - **Inspect:** `sqlite3 data/number-quest.db "SELECT username, COUNT(*) FROM games JOIN players ON players.id = games.player_id GROUP BY username;"`. Or, without the sqlite3 tool: `node -e "const {DatabaseSync}=require('node:sqlite');console.log(new DatabaseSync('data/number-quest.db').prepare('SELECT * FROM games').all())"`.
-- **Reset:** stop the server and delete `data/number-quest.db*`. A fresh schema is created on the next start. This deletes all players and history.
+- **Reset:** stop the server and delete `data/number-quest.db*` and `data/sessions.json`. A fresh schema is created on the next start. This deletes all players and history. The sessions file holds the rounds that are still open, and their players are gone with the database: a round left in it can still be played, but the guess that would finish it is answered with `PLAYER_NOT_FOUND` and the page asks for the name again.
 
 ## Limitations
 
 - One server process. SQLite handles one writer at a time; that is plenty for a classroom game but not for many concurrent servers.
 - History lists the 50 most recent games. The totals always cover every game.
 - There is no way in the app to rename or delete a player, or to delete history.
-- Rounds started before this change have no player. If one is finished it is not recorded, and **Play Again** on it asks for a name.
 - Sessions and history live in two files, `sessions.json` and `number-quest.db`, so they cannot share one transaction. The write order and duplicate-proof insert above are what keep them consistent.

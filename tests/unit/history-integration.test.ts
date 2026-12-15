@@ -71,7 +71,16 @@ describe('GameService with history', () => {
 
     service.guess(sessionId, 14);
     const history = store.getHistory(player.id)!;
-    expect(history.stats).toEqual({ gamesPlayed: 1, wins: 1, losses: 0, winPercentage: 100 });
+    // 50 base + 2 lives left x 20 + 1 unused hint x 10 = 100 points.
+    expect(history.stats).toEqual({
+      gamesPlayed: 1,
+      wins: 1,
+      losses: 0,
+      winPercentage: 100,
+      totalPoints: 100,
+      currentStreak: 1,
+      bestStreak: 1,
+    });
     expect(history.games[0]).toMatchObject({
       gameId: sessionId,
       result: 'win',
@@ -79,6 +88,7 @@ describe('GameService with history', () => {
       attemptsUsed: 3,
       guesses: [10, 16, 14],
       hintsUsed: 2,
+      points: 100,
     });
   });
 
@@ -144,6 +154,26 @@ describe('GameService with history', () => {
 
     expect(service.guess(sessionId, 14)?.view.status).toBe('won');
     expect(store.getHistory(player.id)?.stats.gamesPlayed).toBe(1);
+  });
+
+  it('answers PLAYER_NOT_FOUND, not "try again", when the database no longer has the player of the finishing round', () => {
+    const { service, store, db } = setup();
+    const { player } = store.findOrCreatePlayer('Alice');
+    const { sessionId } = service.start(player.id);
+    service.guess(sessionId, 10);
+
+    db.exec('DELETE FROM players'); // as if the database had been replaced while the round was open
+
+    let thrown: unknown;
+    try {
+      service.guess(sessionId, 14);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(PlayerError);
+    expect((thrown as PlayerError).code).toBe('PLAYER_NOT_FOUND');
+    expect(service.view(sessionId)?.status).toBe('playing'); // the round is untouched
+    expect(service.guess(sessionId, 15)?.view.attemptsRemaining).toBe(3); // guesses that do not end the round still work
   });
 
   it('if saving the session fails after the history insert, the retry does not duplicate the record', () => {
@@ -250,8 +280,23 @@ describe('players and history over HTTP', () => {
 
     await call(`/api/games/${sessionId}/guesses`, { guess: 14 });
     const after = await call(`/api/players/${player.id}/history`);
-    expect(after.json.stats).toEqual({ gamesPlayed: 1, wins: 1, losses: 0, winPercentage: 100 });
-    expect(after.json.games[0]).toMatchObject({ gameId: sessionId, secret: 14, guesses: [10, 14], attemptsUsed: 2 });
+    // 50 base + 3 lives left x 20 + 3 unused hints x 10 = 140 points.
+    expect(after.json.stats).toEqual({
+      gamesPlayed: 1,
+      wins: 1,
+      losses: 0,
+      winPercentage: 100,
+      totalPoints: 140,
+      currentStreak: 1,
+      bestStreak: 1,
+    });
+    expect(after.json.games[0]).toMatchObject({
+      gameId: sessionId,
+      secret: 14,
+      guesses: [10, 14],
+      attemptsUsed: 2,
+      points: 140,
+    });
   });
 
   it('answers 503 when the database is down and keeps the round playable', async () => {
@@ -272,6 +317,20 @@ describe('players and history over HTTP', () => {
     const state = (await call(`/api/games/${sessionId}`)).json.state;
     expect(state).toMatchObject({ status: 'playing', attemptsRemaining: 4 });
     expect(JSON.stringify(state)).not.toContain('"secret"');
+  });
+
+  it('answers 404 PLAYER_NOT_FOUND to the finishing guess after the player was removed from the database', async () => {
+    const db = memoryDb();
+    const { call } = await serve(db);
+    const { player } = (await call('/api/players', { username: 'Alice' })).json;
+    const { sessionId } = (await call('/api/games', { playerId: player.id })).json;
+    await call(`/api/games/${sessionId}/guesses`, { guess: 10 });
+    db.exec('DELETE FROM players'); // the database was replaced while the round was open
+
+    const finishing = await call(`/api/games/${sessionId}/guesses`, { guess: 14 });
+    expect(finishing).toMatchObject({ status: 404, json: { accepted: false, code: 'PLAYER_NOT_FOUND' } });
+    expect(finishing.json.message).toMatch(/Enter your name again/);
+    expect((await call(`/api/games/${sessionId}`)).json.state).toMatchObject({ status: 'playing', attemptsRemaining: 4 });
   });
 
   it('history is still there after the server restarts on the same database file', async () => {

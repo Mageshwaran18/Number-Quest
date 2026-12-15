@@ -4,7 +4,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { createApiClient, parseSuggestion, parseView } from '../../src/client/api.js';
-import { suggestionFits, suggestionIsCurrent, suggestionText } from '../../src/client/present.js';
+import { suggestionStatusText } from '../../src/client/components/hints.js';
+import { suggestionFits } from '../../src/shared/suggestion.js';
 
 // Secret is hidden; range left is 11..30 after one guess of 10.
 const PLAYING = {
@@ -44,25 +45,6 @@ describe('suggestionFits', () => {
   it('refuses everything once the round is over', () => {
     const over = parseView({ ...PLAYING, status: 'lost', secret: 25 })!;
     expect(suggestionFits(over, 20)).toBe(false);
-  });
-});
-
-describe('suggestionIsCurrent', () => {
-  it('is true only for the same number of guesses and a number that still fits', () => {
-    expect(suggestionIsCurrent(view(), 20, 1)).toBe(true);
-    expect(suggestionIsCurrent(view(), 20, 0)).toBe(false); // made before the first guess
-    expect(suggestionIsCurrent(null, 20, 1)).toBe(false);
-  });
-
-  it('is false when a later guess ruled the number out', () => {
-    const later = parseView({
-      ...PLAYING,
-      attemptsRemaining: 3,
-      interval: { low: 11, high: 17 },
-      guesses: [...PLAYING.guesses, { value: 18, feedback: 'lower' }],
-    })!;
-    expect(suggestionIsCurrent(later, 20, 1)).toBe(false);
-    expect(suggestionIsCurrent(later, 20, 2)).toBe(false);
   });
 });
 
@@ -138,9 +120,18 @@ describe('api.suggestion', () => {
   }, 10000);
 });
 
-describe('suggestionText', () => {
+describe('suggestionStatusText', () => {
+  it('says what is going on while the answer is awaited', () => {
+    expect(suggestionStatusText({ status: 'pending' })).toBe('Thinking of a number…');
+    expect(suggestionStatusText({ status: 'none' })).toBe('');
+  });
+
   it('marks the simple backup suggestion', () => {
-    expect(suggestionText(15, 'service')).toBe('Suggested guess: 15');
-    expect(suggestionText(11, 'fallback')).toBe('Suggested guess: 11 (basic suggestion)');
+    expect(suggestionStatusText({ status: 'ready', value: 15, source: 'service' })).toBe('Suggested guess: 15');
+    expect(suggestionStatusText({ status: 'ready', value: 11, source: 'fallback' })).toBe('Suggested guess: 11 (basic suggestion)');
+  });
+
+  it('turns any failure into a plain "not available"', () => {
+    expect(suggestionStatusText({ status: 'unavailable' })).toBe('Suggestions are not available right now.');
   });
 });

@@ -1,0 +1,22 @@
+# Keep the build context small: the image only needs package files, tsconfig.json, src/ and public/.
+.git
+.github
+.vscode
+.vs
+node_modules
+dist
+data
+release
+test-results
+playwright-report
+dotnet
+k8s
+docs
+tests
+scripts
+*.md
+*.db
+*.db-wal
+*.db-shm
+Dockerfile
+docker-compose.yml

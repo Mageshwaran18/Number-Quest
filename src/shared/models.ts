@@ -27,10 +27,27 @@ export interface GameConfig {
 /** Direction relative to the secret: `higher` means "the secret is higher than this guess". */
 export type Feedback = 'correct' | 'higher' | 'lower';
 
+/**
+ * A guess that fell outside the range earlier clues had already ruled out.
+ * It still costs an attempt, but it teaches the player nothing new.
+ */
+export interface MissedClue {
+  /** The earlier guess whose feedback had already ruled this guess out. */
+  readonly contradicts: number;
+}
+
 export interface GuessRecord {
   readonly value: number;
+  /** Direction toward the secret. It stays true for a missed clue too. */
   readonly feedback: Feedback;
+  /** Present only when this guess contradicted an earlier clue. */
+  readonly missedClue?: MissedClue;
+  /** Present when a wrong guess landed within a few numbers of the secret. */
+  readonly close?: true;
 }
+
+/** The reaction a guess earns: the three directions, plus `missed_clue` for a wasted one. */
+export type GuessKind = Feedback | 'missed_clue';
 
 /** Inclusive range of values that are still possible given all feedback so far. */
 export interface Interval {
@@ -153,6 +170,8 @@ export interface GameRecord {
   readonly attemptsUsed: number;
   readonly guesses: readonly number[];
   readonly hintsUsed: number;
+  /** Worked out from the stored game, never stored (see points.ts). */
+  readonly points: number;
 }
 
 export interface HistoryStats {
@@ -161,6 +180,12 @@ export interface HistoryStats {
   readonly losses: number;
   /** Rounded to one decimal place; null when no games have been played. */
   readonly winPercentage: number | null;
+  /** Points over every finished game, not just the ones listed. */
+  readonly totalPoints: number;
+  /** Wins in a row, counting back from the newest game. */
+  readonly currentStreak: number;
+  /** Longest run of wins across all games. */
+  readonly bestStreak: number;
 }
 
 export interface PlayerHistory {

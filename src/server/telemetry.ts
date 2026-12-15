@@ -17,13 +17,23 @@ export class MemoryCollector implements EventCollector {
   readonly name = 'memory';
   private readonly byRun = new Map<string, GameEvent[]>();
 
-  constructor(private readonly maxEventsPerRun = 200) {}
+  /** Keeps at most `maxEventsPerRun` events for a run, and the runs that were active most recently (`maxRuns`). */
+  constructor(
+    private readonly maxEventsPerRun = 200,
+    private readonly maxRuns = 1000,
+  ) {}
 
   record(event: GameEvent): void {
     const list = this.byRun.get(event.runId) ?? [];
     list.push(event);
     if (list.length > this.maxEventsPerRun) list.shift();
+    // Putting the run back at the end of the map keeps the idlest run first in line to go.
+    this.byRun.delete(event.runId);
     this.byRun.set(event.runId, list);
+    if (this.byRun.size > this.maxRuns) {
+      const idlest = this.byRun.keys().next();
+      if (!idlest.done) this.byRun.delete(idlest.value);
+    }
   }
 
   list(runId: string): readonly GameEvent[] {

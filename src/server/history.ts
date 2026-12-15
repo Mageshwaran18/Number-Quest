@@ -7,6 +7,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { GameRecord, GameResult, HistoryStats, Player, PlayerHistory } from '../shared/models.js';
+import { computeStreaks, scoreGame } from '../shared/points.js';
 import { usernameKey, validateUsername } from '../shared/username.js';
 import { DatabaseError, transaction } from './database.js';
 
@@ -139,31 +140,31 @@ export class HistoryStore implements GameRecorder {
       const player = this.getPlayer(playerId);
       if (!player) return undefined;
 
-      const totals = this.db
-        .prepare(
-          `SELECT COUNT(*) AS played,
-                  COALESCE(SUM(result = 'win'), 0) AS wins,
-                  COALESCE(SUM(result = 'loss'), 0) AS losses
-           FROM games WHERE player_id = ?`,
-        )
-        .get(playerId) as { played: number; wins: number; losses: number };
-
+      // Every game is read (newest first) because points and streaks are worked
+      // out from the stored rows rather than kept in a column. Only the latest
+      // `limit` games are sent back as a list. Two games can finish in the same
+      // millisecond; the one stored later (the higher rowid) is the newer one.
       const rows = this.db
         .prepare(
           `SELECT id, started_at, finished_at, result, secret, attempts_used, guesses, hints_used
            FROM games WHERE player_id = ?
-           ORDER BY finished_at DESC, id DESC
-           LIMIT ?`,
+           ORDER BY finished_at DESC, rowid DESC`,
         )
-        .all(playerId, limit) as unknown as GameRow[];
+        .all(playerId) as unknown as GameRow[];
 
+      const games = rows.map(toGameRecord);
+      const wins = games.filter((g) => g.result === 'win').length;
+      const streaks = computeStreaks(games.map((g) => g.result));
       const stats: HistoryStats = {
-        gamesPlayed: totals.played,
-        wins: totals.wins,
-        losses: totals.losses,
-        winPercentage: totals.played === 0 ? null : Math.round((totals.wins / totals.played) * 1000) / 10,
+        gamesPlayed: games.length,
+        wins,
+        losses: games.length - wins,
+        winPercentage: games.length === 0 ? null : Math.round((wins / games.length) * 1000) / 10,
+        totalPoints: games.reduce((sum, g) => sum + g.points, 0),
+        currentStreak: streaks.current,
+        bestStreak: streaks.best,
       };
-      return { player, stats, games: rows.map(toGameRecord) };
+      return { player, stats, games: games.slice(0, limit) };
     });
   }
 
@@ -183,15 +184,19 @@ function toPlayer(row: PlayerRow): Player {
 }
 
 function toGameRecord(row: GameRow): GameRecord {
-  return {
-    gameId: row.id,
-    startedAt: row.started_at,
-    finishedAt: row.finished_at,
+  const facts = {
     result: row.result,
     secret: row.secret,
     attemptsUsed: row.attempts_used,
     guesses: JSON.parse(row.guesses) as number[],
     hintsUsed: row.hints_used,
+  };
+  return {
+    gameId: row.id,
+    startedAt: row.started_at,
+    finishedAt: row.finished_at,
+    ...facts,
+    points: scoreGame(facts).total,
   };
 }
 

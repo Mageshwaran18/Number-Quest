@@ -3,63 +3,230 @@
 Number Quest listening on http://127.0.0.1:4176
 Sessions: in memory only
 History database: in memory only
-PASS 1920x1080 1-welcome              
-PASS 1920x1080 2-playing              
-PASS 1920x1080 2-suggestion           
-PASS 1920x1080 2-suggestion-failed    
-PASS 1920x1080 3-won                  
-PASS 1920x1080 layout (hints 59%, play 51%) 
-PASS 1920x1080 4-history-page-2       
-PASS 1920x1080 5-lost                 
-PASS 1920x1080 6-event-log            
-PASS 1366x768  1-welcome              
-PASS 1366x768  2-playing              
-PASS 1366x768  2-suggestion           
-PASS 1366x768  2-suggestion-failed    
-PASS 1366x768  3-won                  
-PASS 1366x768  layout (hints 47%, play 51%) 
-PASS 1366x768  4-history-page-2       
-PASS 1366x768  5-lost                 
-PASS 1366x768  6-event-log            
-PASS 1280x720  1-welcome              
-PASS 1280x720  2-playing              
-PASS 1280x720  2-suggestion           
-PASS 1280x720  2-suggestion-failed    
-PASS 1280x720  3-won                  
-PASS 1280x720  layout (hints 51%, play 51%) 
-PASS 1280x720  4-history-page-2       
-PASS 1280x720  5-lost                 
-PASS 1280x720  6-event-log            
-PASS 768x1024  1-welcome              
-PASS 768x1024  2-playing              
-PASS 768x1024  2-suggestion           
-PASS 768x1024  2-suggestion-failed    
-PASS 768x1024  3-won                  
-PASS 768x1024  layout (hints 57%, play 50%) 
-PASS 768x1024  4-history-page-2       
-PASS 768x1024  5-lost                 
-PASS 768x1024  6-event-log            
-PASS 390x844   1-welcome-play         
-PASS 390x844   1-welcome-hints        
-PASS 390x844   1-welcome-history      
-PASS 390x844   2-playing-play         
-PASS 390x844   2-playing-hints        
-PASS 390x844   2-playing-history      
-PASS 390x844   2-suggestion-play      
-PASS 390x844   2-suggestion-hints     
-PASS 390x844   2-suggestion-history   
-PASS 390x844   2-suggestion-failed-play 
-PASS 390x844   2-suggestion-failed-hints 
-PASS 390x844   2-suggestion-failed-history 
-PASS 390x844   3-won-play             
-PASS 390x844   3-won-hints            
-PASS 390x844   3-won-history          
-PASS 390x844   4-history-page-2       
-PASS 390x844   5-lost-play            
-PASS 390x844   5-lost-hints           
-PASS 390x844   5-lost-history         
-PASS 390x844   6-event-log            
+PASS 320x568   dark  welcome           
+PASS 320x568   dark  welcome-error     
+PASS 320x568   dark  countdown         
+PASS 320x568   dark  home-empty        
+PASS 320x568   dark  play-start        
+PASS 320x568   dark  play-clues        
+PASS 320x568   dark  play-missed-clue  
+PASS 320x568   dark  play-duplicate    
+PASS 320x568   dark  hints             
+PASS 320x568   dark  suggestion        
+PASS 320x568   dark  leave-dialog      
+PASS 320x568   dark  offline-banner    
+PASS 320x568   dark  win               
+PASS 320x568   dark  loss              
+PASS 320x568   dark  play-warm         
+PASS 320x568   dark  home              
+PASS 320x568   light welcome           
+PASS 320x568   light welcome-error     
+PASS 320x568   light countdown         
+PASS 320x568   light home-empty        
+PASS 320x568   light play-start        
+PASS 320x568   light play-clues        
+PASS 320x568   light play-missed-clue  
+PASS 320x568   light play-duplicate    
+PASS 320x568   light hints             
+PASS 320x568   light suggestion        
+PASS 320x568   light leave-dialog      
+PASS 320x568   light offline-banner    
+PASS 320x568   light win               
+PASS 320x568   light loss              
+PASS 320x568   light play-warm         
+PASS 320x568   light home              
+PASS 360x740   dark  welcome           
+PASS 360x740   dark  welcome-error     
+PASS 360x740   dark  countdown         
+PASS 360x740   dark  home-empty        
+PASS 360x740   dark  play-start        
+PASS 360x740   dark  play-clues        
+PASS 360x740   dark  play-missed-clue  
+PASS 360x740   dark  play-duplicate    
+PASS 360x740   dark  hints             
+PASS 360x740   dark  suggestion        
+PASS 360x740   dark  leave-dialog      
+PASS 360x740   dark  offline-banner    
+PASS 360x740   dark  win               
+PASS 360x740   dark  loss              
+PASS 360x740   dark  play-warm         
+PASS 360x740   dark  home              
+PASS 360x740   light welcome           
+PASS 360x740   light welcome-error     
+PASS 360x740   light countdown         
+PASS 360x740   light home-empty        
+PASS 360x740   light play-start        
+PASS 360x740   light play-clues        
+PASS 360x740   light play-missed-clue  
+PASS 360x740   light play-duplicate    
+PASS 360x740   light hints             
+PASS 360x740   light suggestion        
+PASS 360x740   light leave-dialog      
+PASS 360x740   light offline-banner    
+PASS 360x740   light win               
+PASS 360x740   light loss              
+PASS 360x740   light play-warm         
+PASS 360x740   light home              
+PASS 390x844   dark  welcome           
+PASS 390x844   dark  welcome-error     
+PASS 390x844   dark  countdown         
+PASS 390x844   dark  home-empty        
+PASS 390x844   dark  play-start        
+PASS 390x844   dark  play-clues        
+PASS 390x844   dark  play-missed-clue  
+PASS 390x844   dark  play-duplicate    
+PASS 390x844   dark  hints             
+PASS 390x844   dark  suggestion        
+PASS 390x844   dark  leave-dialog      
+PASS 390x844   dark  offline-banner    
+PASS 390x844   dark  win               
+PASS 390x844   dark  loss              
+PASS 390x844   dark  play-warm         
+PASS 390x844   dark  home              
+PASS 390x844   light welcome           
+PASS 390x844   light welcome-error     
+PASS 390x844   light countdown         
+PASS 390x844   light home-empty        
+PASS 390x844   light play-start        
+PASS 390x844   light play-clues        
+PASS 390x844   light play-missed-clue  
+PASS 390x844   light play-duplicate    
+PASS 390x844   light hints             
+PASS 390x844   light suggestion        
+PASS 390x844   light leave-dialog      
+PASS 390x844   light offline-banner    
+PASS 390x844   light win               
+PASS 390x844   light loss              
+PASS 390x844   light play-warm         
+PASS 390x844   light home              
+PASS 768x1024  dark  welcome           
+PASS 768x1024  dark  welcome-error     
+PASS 768x1024  dark  countdown         
+PASS 768x1024  dark  home-empty        
+PASS 768x1024  dark  play-start        
+PASS 768x1024  dark  play-clues        
+PASS 768x1024  dark  play-missed-clue  
+PASS 768x1024  dark  play-duplicate    
+PASS 768x1024  dark  hints             
+PASS 768x1024  dark  suggestion        
+PASS 768x1024  dark  leave-dialog      
+PASS 768x1024  dark  offline-banner    
+PASS 768x1024  dark  win               
+PASS 768x1024  dark  loss              
+PASS 768x1024  dark  play-warm         
+PASS 768x1024  dark  home              
+PASS 768x1024  light welcome           
+PASS 768x1024  light welcome-error     
+PASS 768x1024  light countdown         
+PASS 768x1024  light home-empty        
+PASS 768x1024  light play-start        
+PASS 768x1024  light play-clues        
+PASS 768x1024  light play-missed-clue  
+PASS 768x1024  light play-duplicate    
+PASS 768x1024  light hints             
+PASS 768x1024  light suggestion        
+PASS 768x1024  light leave-dialog      
+PASS 768x1024  light offline-banner    
+PASS 768x1024  light win               
+PASS 768x1024  light loss              
+PASS 768x1024  light play-warm         
+PASS 768x1024  light home              
+PASS 1280x720  dark  welcome           
+PASS 1280x720  dark  welcome-error     
+PASS 1280x720  dark  countdown         
+PASS 1280x720  dark  home-empty        
+PASS 1280x720  dark  play-start        
+PASS 1280x720  dark  play-clues        
+PASS 1280x720  dark  play-missed-clue  
+PASS 1280x720  dark  play-duplicate    
+PASS 1280x720  dark  hints             
+PASS 1280x720  dark  suggestion        
+PASS 1280x720  dark  leave-dialog      
+PASS 1280x720  dark  offline-banner    
+PASS 1280x720  dark  win               
+PASS 1280x720  dark  loss              
+PASS 1280x720  dark  play-warm         
+PASS 1280x720  dark  home              
+PASS 1280x720  light welcome           
+PASS 1280x720  light welcome-error     
+PASS 1280x720  light countdown         
+PASS 1280x720  light home-empty        
+PASS 1280x720  light play-start        
+PASS 1280x720  light play-clues        
+PASS 1280x720  light play-missed-clue  
+PASS 1280x720  light play-duplicate    
+PASS 1280x720  light hints             
+PASS 1280x720  light suggestion        
+PASS 1280x720  light leave-dialog      
+PASS 1280x720  light offline-banner    
+PASS 1280x720  light win               
+PASS 1280x720  light loss              
+PASS 1280x720  light play-warm         
+PASS 1280x720  light home              
+PASS 1366x768  dark  welcome           
+PASS 1366x768  dark  welcome-error     
+PASS 1366x768  dark  countdown         
+PASS 1366x768  dark  home-empty        
+PASS 1366x768  dark  play-start        
+PASS 1366x768  dark  play-clues        
+PASS 1366x768  dark  play-missed-clue  
+PASS 1366x768  dark  play-duplicate    
+PASS 1366x768  dark  hints             
+PASS 1366x768  dark  suggestion        
+PASS 1366x768  dark  leave-dialog      
+PASS 1366x768  dark  offline-banner    
+PASS 1366x768  dark  win               
+PASS 1366x768  dark  loss              
+PASS 1366x768  dark  play-warm         
+PASS 1366x768  dark  home              
+PASS 1366x768  light welcome           
+PASS 1366x768  light welcome-error     
+PASS 1366x768  light countdown         
+PASS 1366x768  light home-empty        
+PASS 1366x768  light play-start        
+PASS 1366x768  light play-clues        
+PASS 1366x768  light play-missed-clue  
+PASS 1366x768  light play-duplicate    
+PASS 1366x768  light hints             
+PASS 1366x768  light suggestion        
+PASS 1366x768  light leave-dialog      
+PASS 1366x768  light offline-banner    
+PASS 1366x768  light win               
+PASS 1366x768  light loss              
+PASS 1366x768  light play-warm         
+PASS 1366x768  light home              
+PASS 1920x1080 dark  welcome           
+PASS 1920x1080 dark  welcome-error     
+PASS 1920x1080 dark  countdown         
+PASS 1920x1080 dark  home-empty        
+PASS 1920x1080 dark  play-start        
+PASS 1920x1080 dark  play-clues        
+PASS 1920x1080 dark  play-missed-clue  
+PASS 1920x1080 dark  play-duplicate    
+PASS 1920x1080 dark  hints             
+PASS 1920x1080 dark  suggestion        
+PASS 1920x1080 dark  leave-dialog      
+PASS 1920x1080 dark  offline-banner    
+PASS 1920x1080 dark  win               
+PASS 1920x1080 dark  loss              
+PASS 1920x1080 dark  play-warm         
+PASS 1920x1080 dark  home              
+PASS 1920x1080 light welcome           
+PASS 1920x1080 light welcome-error     
+PASS 1920x1080 light countdown         
+PASS 1920x1080 light home-empty        
+PASS 1920x1080 light play-start        
+PASS 1920x1080 light play-clues        
+PASS 1920x1080 light play-missed-clue  
+PASS 1920x1080 light play-duplicate    
+PASS 1920x1080 light hints             
+PASS 1920x1080 light suggestion        
+PASS 1920x1080 light leave-dialog      
+PASS 1920x1080 light offline-banner    
+PASS 1920x1080 light win               
+PASS 1920x1080 light loss              
+PASS 1920x1080 light play-warm         
+PASS 1920x1080 light home              
 
-All layout checks passed
-Screenshots in test-results/screenshots/layout/
+All 224 layout checks passed
 exit code: 0

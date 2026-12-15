@@ -70,7 +70,13 @@ const handler = createApp({
 });
 
 const server = createServer((req, res) => {
-  void handler(req, res);
+  // The handler answers every error it knows about. This is the last resort, so that
+  // one unexpected failure ends one request and never the whole server.
+  handler(req, res).catch((error: unknown) => {
+    console.error(`[error] unhandled: ${error instanceof Error ? error.message : String(error)}`);
+    if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end();
+  });
 });
 
 server.listen(port, host, () => {

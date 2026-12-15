@@ -7,12 +7,15 @@ import {
   type Feedback,
   type FinishedView,
   type GameConfig,
+  type GuessKind,
+  type GuessRecord,
   type GuessRejectionCode,
   type HintResult,
   type HintType,
   HINT_TYPES,
   type Interval,
   isHintType,
+  type MissedClue,
   type PublicView,
   type Round,
 } from './models.js';
@@ -171,6 +174,31 @@ export function narrowInterval(interval: Interval, guess: number, feedback: Feed
   }
 }
 
+/** A wrong guess this close (inclusive) to the secret is flagged as `close`. */
+export const WARM_DISTANCE = 3;
+
+/**
+ * Detects a guess that the earlier clues had already ruled out. The guess is
+ * still legal (it costs an attempt) but the interval never moves for it.
+ * `contradicts` is the earlier guess that set the nearest boundary: the
+ * interval's edge is always one past that guess.
+ */
+export function findMissedClue(interval: Interval, guess: number): MissedClue | undefined {
+  if (guess < interval.low) return { contradicts: interval.low - 1 };
+  if (guess > interval.high) return { contradicts: interval.high + 1 };
+  return undefined;
+}
+
+/** `missed_clue` when the guess contradicted an earlier clue, otherwise its direction. */
+export function guessKind(record: GuessRecord): GuessKind {
+  return record.missedClue ? 'missed_clue' : record.feedback;
+}
+
+function missedClueMessage(guess: number, feedback: Feedback, clue: MissedClue): string {
+  const known = feedback === 'higher' ? 'higher' : 'lower';
+  return `Missed clue: you already knew it is ${known} than ${clue.contradicts}, so ${guess} can't be it.`;
+}
+
 export function applyGuess(round: Round, raw: unknown): Decision {
   if (round.status !== 'playing') {
     return {
@@ -197,12 +225,20 @@ export function applyGuess(round: Round, raw: unknown): Decision {
   }
 
   const feedback = compareGuess(guess, round.secret);
+  const missedClue = findMissedClue(round.interval, guess);
+  const close = feedback !== 'correct' && Math.abs(guess - round.secret) <= WARM_DISTANCE;
+  const record: GuessRecord = {
+    value: guess,
+    feedback,
+    ...(missedClue ? { missedClue } : {}),
+    ...(close ? { close: true as const } : {}),
+  };
   const attemptsRemaining = round.attemptsRemaining - 1;
   const base = {
     config: round.config,
     secret: round.secret,
     attemptsRemaining,
-    guesses: [...round.guesses, { value: guess, feedback }],
+    guesses: [...round.guesses, record],
     hints: round.hints,
     interval: narrowInterval(round.interval, guess, feedback),
   };
@@ -214,6 +250,22 @@ export function applyGuess(round: Round, raw: unknown): Decision {
       accepted: true,
       round: { ...base, status: 'won' },
       message: `Correct! The number was ${round.secret}. You found it in ${used} ${used === 1 ? 'guess' : 'guesses'}.`,
+    };
+  }
+
+  if (missedClue) {
+    const sentence = missedClueMessage(guess, feedback, missedClue);
+    if (attemptsRemaining === 0) {
+      return {
+        accepted: true,
+        round: { ...base, status: 'lost' },
+        message: `${sentence} That was your last attempt. The number was ${round.secret}.`,
+      };
+    }
+    return {
+      accepted: true,
+      round: { ...base, status: 'playing' },
+      message: `${sentence} That cost an attempt.`,
     };
   }
 

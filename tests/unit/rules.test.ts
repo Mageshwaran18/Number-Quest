@@ -6,10 +6,13 @@ import {
   computeHint,
   createRound,
   DEFAULT_CONFIG,
+  findMissedClue,
+  guessKind,
   isPrime,
   narrowInterval,
   parseGuess,
   toPublicView,
+  WARM_DISTANCE,
 } from '../../src/shared/rules.js';
 import { cases, show } from './cases.js';
 
@@ -117,7 +120,7 @@ describe('applyGuess', () => {
     expect(d.accepted).toBe(true);
     expect(d.message).toBe('Try lower');
     expect(d.round.interval).toEqual({ low: 1, high: 15 });
-    expect(d.round.guesses).toEqual([{ value: 16, feedback: 'lower' }]);
+    expect(d.round.guesses).toEqual([{ value: 16, feedback: 'lower', close: true }]); // 2 away from 14
   });
 
   it('a correct guess wins and the view reveals the secret', () => {
@@ -205,6 +208,127 @@ describe('applyGuess', () => {
         if (round.status !== 'playing') break;
       }
     }
+  });
+});
+
+describe('missed clues', () => {
+  it('accepts a guess below the range, spends an attempt and leaves the range alone', () => {
+    const round = play(createRound(14), 10); // the secret is now known to be above 10
+    const d = applyGuess(round, 4);
+    expect(d.accepted).toBe(true);
+    expect(d.round.status).toBe('playing');
+    expect(d.round.attemptsRemaining).toBe(3);
+    expect(d.round.interval).toEqual({ low: 11, high: 30 });
+    expect(d.round.guesses.at(-1)).toEqual({ value: 4, feedback: 'higher', missedClue: { contradicts: 10 } });
+    expect(d.message).toBe("Missed clue: you already knew it is higher than 10, so 4 can't be it. That cost an attempt.");
+  });
+
+  it('accepts a guess above the range and names the earlier guess it contradicts', () => {
+    const round = play(createRound(14), 20); // the secret is now known to be below 20
+    const d = applyGuess(round, 25);
+    expect(d.accepted).toBe(true);
+    expect(d.round.attemptsRemaining).toBe(3);
+    expect(d.round.interval).toEqual({ low: 1, high: 19 });
+    expect(d.round.guesses.at(-1)).toEqual({ value: 25, feedback: 'lower', missedClue: { contradicts: 20 } });
+    expect(d.message).toBe("Missed clue: you already knew it is lower than 20, so 25 can't be it. That cost an attempt.");
+  });
+
+  it('points at the nearest boundary when several clues are known', () => {
+    const round = play(createRound(14), 10, 20, 12, 16); // the secret is in 13 to 15
+    expect(round.interval).toEqual({ low: 13, high: 15 });
+    expect(findMissedClue(round.interval, 1)).toEqual({ contradicts: 12 });
+    expect(findMissedClue(round.interval, 30)).toEqual({ contradicts: 16 });
+  });
+
+  it('on the last attempt it loses the round and reveals the secret', () => {
+    const fourGuesses = play(createRound(14), 10, 20, 12, 16);
+    expect(fourGuesses.attemptsRemaining).toBe(1);
+    const d = applyGuess(fourGuesses, 25);
+    expect(d.accepted).toBe(true);
+    expect(d.round.status).toBe('lost');
+    expect(d.round.attemptsRemaining).toBe(0);
+    expect(d.message).toBe(
+      "Missed clue: you already knew it is lower than 16, so 25 can't be it. That was your last attempt. The number was 14.",
+    );
+    const view = toPublicView(d.round);
+    expect(view.status !== 'playing' && view.secret).toBe(14);
+  });
+
+  it('still rejects a repeat of a missed clue without spending anything', () => {
+    const round = play(createRound(14), 10, 4);
+    const d = applyGuess(round, 4);
+    expect(d.accepted).toBe(false);
+    expect(!d.accepted && d.code).toBe('DUPLICATE_GUESS');
+    expect(d.round).toBe(round);
+    expect(d.round.attemptsRemaining).toBe(3);
+  });
+
+  it('does not flag a guess that sits exactly on the edge of the range', () => {
+    const round = play(createRound(14), 10, 20); // range 11 to 19
+    for (const edge of [11, 19]) {
+      const d = applyGuess(round, edge);
+      expect(d.accepted).toBe(true);
+      expect(d.round.guesses.at(-1)).not.toHaveProperty('missedClue');
+    }
+  });
+
+  it('never flags the first guess, whatever it is', () => {
+    for (let guess = 1; guess <= 30; guess++) {
+      const d = applyGuess(createRound(14), guess);
+      expect(d.round.guesses[0]).not.toHaveProperty('missedClue');
+    }
+  });
+
+  it('classifies a missed clue as its own kind and everything else by direction', () => {
+    expect(guessKind({ value: 4, feedback: 'higher', missedClue: { contradicts: 10 } })).toBe('missed_clue');
+    expect(guessKind({ value: 25, feedback: 'lower', missedClue: { contradicts: 20 } })).toBe('missed_clue');
+    expect(guessKind({ value: 10, feedback: 'higher' })).toBe('higher');
+    expect(guessKind({ value: 16, feedback: 'lower' })).toBe('lower');
+    expect(guessKind({ value: 14, feedback: 'correct' })).toBe('correct');
+  });
+
+  it('holds for every secret and every pair of guesses: flagged exactly when outside the range', () => {
+    for (let secret = 1; secret <= 30; secret++) {
+      for (let first = 1; first <= 30; first++) {
+        for (let second = 1; second <= 30; second++) {
+          if (first === second || first === secret) continue;
+          const afterFirst = play(createRound(secret), first);
+          const d = applyGuess(afterFirst, second);
+          if (!d.accepted) throw new Error('unexpected rejection');
+          const { low, high } = afterFirst.interval;
+          const outside = second < low || second > high;
+          const record = d.round.guesses[1]!;
+          const label = `secret ${secret}, guesses ${first} then ${second}`;
+          expect(record.missedClue !== undefined, label).toBe(outside);
+          if (outside) {
+            expect(d.round.interval, label).toEqual(afterFirst.interval);
+            expect(record.missedClue?.contradicts, label).toBe(first);
+            expect(record.feedback, label).not.toBe('correct');
+          }
+          expect(d.round.interval.low, label).toBeLessThanOrEqual(secret);
+          expect(d.round.interval.high, label).toBeGreaterThanOrEqual(secret);
+        }
+      }
+    }
+  });
+});
+
+describe('closeness', () => {
+  it(`flags a wrong guess within ${WARM_DISTANCE} of the secret and nothing else`, () => {
+    const flagged = (guess: number) => applyGuess(createRound(14), guess).round.guesses[0]?.close;
+    expect(WARM_DISTANCE).toBe(3);
+    expect([11, 12, 13, 15, 16, 17].map(flagged)).toEqual([true, true, true, true, true, true]);
+    expect([10, 18, 1, 30].map(flagged)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it('never flags the correct guess', () => {
+    expect(applyGuess(createRound(14), 14).round.guesses[0]).toEqual({ value: 14, feedback: 'correct' });
+  });
+
+  it('reaches the browser through the public view, but the secret does not', () => {
+    const view = toPublicView(applyGuess(createRound(14), 16).round);
+    expect(view.guesses[0]).toEqual({ value: 16, feedback: 'lower', close: true });
+    expect(view).not.toHaveProperty('secret');
   });
 });
 

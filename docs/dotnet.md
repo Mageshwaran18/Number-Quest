@@ -8,12 +8,24 @@ Number Quest also has a second backend written in C# for .NET 10. It is meant to
 | --- | --- |
 | C# game engine (`NumberQuest.Engine`) | Written. Passes the shared test cases and its own tests, with the same results as the TypeScript rules |
 | ASP.NET Core API (`NumberQuest.Api`) | Written. Tested **inside the test process** with `WebApplicationFactory` (routes, errors, SQLite, restart persistence, suggestions) |
-| xUnit tests | 219 passed, 0 failed |
+| xUnit tests | 221 passed, 0 failed |
 | Running the API as a real server | **Blocked on this machine.** Windows Application Control stopped `NumberQuest.Api.exe` from starting. See [The Windows restriction](#the-windows-restriction) |
 | Browser tests through the .NET server | **Not run.** `npm run test:e2e:dotnet` stopped at that error, so the full game has not been tried in a browser through .NET |
-| Comparing Node and .NET responses side by side | **Remaining.** It needs the .NET server running |
+| Comparing Node and .NET responses side by side | **Blocked.** It needs the .NET server running |
 
 So the .NET version is implemented and unit-tested, but its use together with the browser page is unverified. Do not treat it as finished until `npm run test:e2e:dotnet` has passed on a machine where the executable is allowed to run.
+
+## What the .NET backend does not have
+
+The multi-screen rebuild of the browser app (welcome, home and play screens, themes, points, streaks and the missed-clue answer) changed the TypeScript side only. `dotnet/` was deliberately left as it was, so the C# engine and API do **not** include:
+
+- **The missed-clue marker.** The C# engine accepts such a guess exactly as before (it costs a life and leaves the range alone), but its guess records carry no `missedClue` or `close` field, so the page shows an ordinary "too low" or "too high" answer for it.
+- **Points and streaks.** The C# history reply has no `totalPoints`, `currentStreak`, `bestStreak` or per-game `points`.
+- **The two newest name rules.** `Username.cs` does not drop the invisible marks (the combining grapheme joiner and the variation selectors) and still accepts a keycap or another enclosing mark at the end of a name. The page cleans a name itself before it sends it, so a player in the browser does not meet the difference; a direct call to the API can.
+
+The page copes: when those fields are missing it works the numbers out itself, both for the finished games in the history and for the round that has just ended (each game record has the secret and the guesses, so even missed clues can be counted by replaying them), so the result panel and the history agree. Nothing here has been run in a browser, because the .NET server cannot start on this machine (see below). The shared test fixture keeps the new fields in blocks that only the TypeScript tests read, so the 221 xUnit tests are unaffected.
+
+The browser tests that need the Node-only rules skip themselves when `NQ_BACKEND=dotnet`, so `npm run test:e2e:dotnet` is not expected to fail because of the missing features. It still cannot run here.
 
 ## The Windows restriction
 
@@ -26,7 +38,7 @@ An Application Control policy has blocked this file.
 What this means:
 
 - **It is a limit of that computer, not a bug in the code.** The policy was not changed and nothing was done to get around it.
-- **What still works:** building the C# projects and running the 219 xUnit tests with `dotnet test`. The tests run the API inside the test process, so no separate program has to start.
+- **What still works:** building the C# projects and running the 221 xUnit tests with `dotnet test`. The tests run the API inside the test process, so no separate program has to start.
 - **What could not be done:** starting the .NET server, using it from a browser, running `npm run test:e2e:dotnet`, and comparing its answers with the Node server's.
 - **How to finish the check:** on a computer where Windows lets the program run, follow [Running it](#running-it), then run `npm run test:e2e:dotnet`. Until that passes, the Node server is the version to use.
 

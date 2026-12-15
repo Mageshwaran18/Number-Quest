@@ -1,0 +1,7 @@
+# node scripts/contrast-check.mjs
+dark: 48 token pairs, lowest text ratio 5.09:1, lowest control ratio 3.19:1
+light: 48 token pairs, lowest text ratio 4.61:1, lowest control ratio 3.36:1
+dark: 1203 pieces of text in 32 states, 0 failing
+light: 1203 pieces of text in 32 states, 0 failing
+Measured 2406 pieces of text in total.
+exit code: 0

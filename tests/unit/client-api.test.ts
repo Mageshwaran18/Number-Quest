@@ -4,17 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { ApiError, createApiClient, parseView } from '../../src/client/api.js';
-import {
-  describeAccepted,
-  describeEvent,
-  describeGame,
-  describeView,
-  formatInterval,
-  formatWinRate,
-  historyRow,
-  numberWord,
-  resultSummary,
-} from '../../src/client/present.js';
+import { describeEvent, describeGame, formatInterval, numberWord } from '../../src/client/present.js';
 import { DEFAULT_CONFIG } from '../../src/shared/rules.js';
 
 const PLAYING = {
@@ -139,46 +129,9 @@ describe('game envelopes', () => {
 });
 
 describe('presentation helpers', () => {
-  it('formats the interval and headline without relying on colour', () => {
-    const view = parseView(PLAYING)!;
-    expect(formatInterval(view)).toBe('11–30');
-    // Wording from the UI redesign brief (docs/ui-design.md); was '↑ Try higher'.
-    expect(describeView(view)).toEqual({ text: '↑ Too Low: Try a higher number.', tone: 'info' });
-  });
-
-  it('summarises wins and losses', () => {
-    const won = parseView({ ...PLAYING, status: 'won', secret: 14, attemptsRemaining: 2, availableHints: [], hintsRemaining: 0 })!;
-    // Titles from the UI redesign brief (docs/ui-design.md); were 'You won!' and 'Out of attempts'.
-    // The win screen now also lists attempts and hints used, as the brief asks.
-    expect(resultSummary(won)).toEqual({
-      title: 'Congratulations! You Won!',
-      text: 'The number was 14. You found it in 3 guesses.',
-      details: [
-        { label: 'Attempts used', value: '3 of 5' },
-        { label: 'Hints used', value: '0' },
-      ],
-    });
-    const lost = parseView({ ...PLAYING, status: 'lost', secret: 7, attemptsRemaining: 0, availableHints: [], hintsRemaining: 0 })!;
-    expect(resultSummary(lost)).toEqual({
-      title: 'Game Over',
-      text: 'The number was 7. Have another go?',
-      details: [{ label: 'Attempts used', value: '5 of 5' }],
-    });
-  });
-
-  it('words every headline with an arrow or mark as well as text', () => {
-    const lower = parseView({ ...PLAYING, interval: { low: 11, high: 15 }, guesses: [{ value: 10, feedback: 'higher' }, { value: 16, feedback: 'lower' }], attemptsRemaining: 3 })!;
-    expect(describeView(lower).text).toBe('↓ Too High: Try a lower number.');
-    const won = parseView({ ...PLAYING, status: 'won', secret: 14, attemptsRemaining: 3, availableHints: [], hintsRemaining: 0, guesses: [{ value: 10, feedback: 'higher' }, { value: 14, feedback: 'correct' }] })!;
-    expect(describeView(won)).toEqual({ text: '✓ Correct: Congratulations! You found the number.', tone: 'success' });
-    const lost = parseView({ ...PLAYING, status: 'lost', secret: 7, attemptsRemaining: 0, availableHints: [], hintsRemaining: 0 })!;
-    expect(describeView(lost)).toEqual({ text: '✗ Game Over: The number was 7.', tone: 'danger' });
-  });
-
-  it('uses the server message only before the first guess', () => {
-    const fresh = parseView({ ...PLAYING, attemptsRemaining: 5, interval: { low: 1, high: 30 }, guesses: [] })!;
-    expect(describeAccepted(fresh, 'Guess a number.')).toEqual({ text: 'Guess a number.', tone: 'neutral' });
-    expect(describeAccepted(parseView(PLAYING)!, 'Try higher').text).toBe('↑ Too Low: Try a higher number.');
+  it('formats the range of numbers still possible', () => {
+    expect(formatInterval(parseView(PLAYING)!)).toBe('11–30');
+    expect(formatInterval(parseView({ ...PLAYING, interval: { low: 14, high: 14 } })!)).toBe('14');
   });
 
   it('derives the game description from the config, not fixed text', () => {
@@ -192,6 +145,16 @@ describe('presentation helpers', () => {
     const after = parseView(PLAYING)!;
     const text = describeEvent({ runId: 'r', sequence: 2, timestamp: 't', action: 'guess', input: '10', accepted: true, code: null, before: null, after });
     expect(text).toBe('#2 guess "10": accepted → playing, 4 attempts, 3 hints, range 11–30');
+  });
+
+  it('describes a refused action with its code and an action without input', () => {
+    const after = parseView(PLAYING)!;
+    expect(describeEvent({ runId: 'r', sequence: 3, timestamp: 't', action: 'guess', input: '10', accepted: false, code: 'DUPLICATE_GUESS', before: null, after })).toBe(
+      '#3 guess "10": rejected (DUPLICATE_GUESS) → playing, 4 attempts, 3 hints, range 11–30',
+    );
+    expect(describeEvent({ runId: 'r', sequence: 1, timestamp: 't', action: 'start', input: null, accepted: true, code: null, before: null, after })).toBe(
+      '#1 start: accepted → playing, 4 attempts, 3 hints, range 11–30',
+    );
   });
 });
 
@@ -245,7 +208,12 @@ describe('player and history calls', () => {
   });
 
   it('history validates the response shape', async () => {
-    expect(await createApiClient(fakeFetch(200, JSON.stringify(HISTORY))).history(PLAYER.id)).toEqual(HISTORY);
+    // A server that sends no points or streaks (the .NET backend) gets them worked out here:
+    // the loss is worth 5; the win took 3 guesses with 2 hints, so 50 + 2 lives x 20 + 1 unused hint x 10 = 100.
+    const parsed = await createApiClient(fakeFetch(200, JSON.stringify(HISTORY))).history(PLAYER.id);
+    expect(parsed.stats).toEqual({ ...HISTORY.stats, totalPoints: 105, currentStreak: 0, bestStreak: 1 });
+    expect(parsed.games.map((game) => game.points)).toEqual([5, 100]);
+    expect(parsed.player).toEqual(PLAYER);
     const broken = [
       { ...HISTORY, stats: { ...HISTORY.stats, wins: 2 } }, // wins + losses != played
       { ...HISTORY, games: [{ ...HISTORY.games[0], result: 'draw' }] },
@@ -256,19 +224,5 @@ describe('player and history calls', () => {
       const error = await rejection(createApiClient(fakeFetch(200, JSON.stringify(body))).history(PLAYER.id));
       expect(error.kind).toBe('malformed');
     }
-  });
-});
-
-describe('history presentation', () => {
-  it('formats the win rate', () => {
-    expect(formatWinRate({ gamesPlayed: 0, wins: 0, losses: 0, winPercentage: null })).toBe('–');
-    expect(formatWinRate({ gamesPlayed: 2, wins: 1, losses: 1, winPercentage: 50 })).toBe('50%');
-    expect(formatWinRate({ gamesPlayed: 3, wins: 2, losses: 1, winPercentage: 66.7 })).toBe('66.7%');
-  });
-
-  it('builds a table row with words for the result', () => {
-    const row = historyRow(HISTORY.games[1] as never, () => '11 Dec 2026, 09:05');
-    expect(row).toEqual(['11 Dec 2026, 09:05', '✓ Win', '14', '3', '10, 16, 14', '2']);
-    expect(historyRow(HISTORY.games[0] as never, () => 'd')[1]).toBe('✗ Loss');
   });
 });

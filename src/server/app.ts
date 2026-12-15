@@ -81,10 +81,12 @@ export function createApp(options: AppOptions) {
   return async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const started = Date.now();
     const method = req.method ?? 'GET';
-    const url = new URL(req.url ?? '/', 'http://localhost');
-    const path = url.pathname;
+    // For the log line only, until the address has been read: it is quoted, so odd characters cannot fake a line.
+    let path = JSON.stringify((req.url ?? '/').slice(0, 80));
 
     try {
+      const url = parseTarget(req.url);
+      path = url.pathname;
       await route(method, path, req, res, url);
     } catch (error) {
       if (error instanceof HttpError) {
@@ -302,6 +304,18 @@ function envelope(
 
 function notFound() {
   return new HttpError(404, 'SESSION_NOT_FOUND', 'That game session does not exist. Start a new game.');
+}
+
+/**
+ * Reads the request target. Node's HTTP parser passes some odd targets on unchanged (`//`, `//[`, `/\`), and
+ * the URL parser refuses them, so they are answered with a 400 instead of ending up as an unhandled error.
+ */
+function parseTarget(target: string | undefined): URL {
+  try {
+    return new URL(target ?? '/', 'http://localhost');
+  } catch {
+    throw new HttpError(400, 'MALFORMED_REQUEST', 'The web address of that request is not valid.');
+  }
 }
 
 function requireMethod(method: string, ...allowed: string[]) {

@@ -65,6 +65,17 @@ describe('service endpoints', () => {
   });
 });
 
+describe('odd request targets', () => {
+  // Node's HTTP parser hands these to the handler unchanged and the URL parser refuses them. They used to
+  // end in an unhandled error that stopped the whole server.
+  it.each(['//', '///', '//[', '//?x=1'])('answers a request for %s with a 400 and keeps serving', async (target) => {
+    const refused = await call(target);
+    expect(refused.status).toBe(400);
+    expect(refused.json).toMatchObject({ accepted: false, code: 'MALFORMED_REQUEST' });
+    expect(await call('/healthz')).toMatchObject({ status: 200, json: { status: 'ok' } });
+  });
+});
+
 describe('game flow over HTTP (secret 14)', () => {
   it('plays the example from the brief and never leaks the secret before the end', async () => {
     const id = await start();

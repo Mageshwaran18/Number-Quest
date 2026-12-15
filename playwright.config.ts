@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+// NQ_PORT and NQ_TAG let two runs side by side use their own server port and output folders.
+const PORT = Number(process.env.NQ_PORT ?? 4173);
+const tag = process.env.NQ_TAG ? `-${process.env.NQ_TAG}` : '';
 
 // By default the tests run against the Node server. Set NQ_BACKEND=dotnet
 // (or use "npm run test:e2e:dotnet") to run the same tests against the .NET API.
@@ -21,8 +23,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,
   workers: 1,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'test-results/playwright-report' }]],
-  outputDir: 'test-results/playwright-artifacts',
+  reporter: [['list'], ['html', { open: 'never', outputFolder: `test-results/playwright-report${tag}` }]],
+  outputDir: `test-results/playwright-artifacts${tag}`,
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'retain-on-failure',

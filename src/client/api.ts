@@ -19,7 +19,8 @@ import {
   type PlayerHistory,
   type PublicView,
 } from '../shared/models.js';
-import { suggestionFits } from './present.js';
+import { computeStreaks, scoreGame } from '../shared/points.js';
+import { suggestionFits } from '../shared/suggestion.js';
 
 export type ApiErrorKind = 'network' | 'http' | 'malformed' | 'unexpected';
 
@@ -28,6 +29,8 @@ export class ApiError extends Error {
     readonly kind: ApiErrorKind,
     message: string,
     readonly status?: number,
+    /** The server's own code for the problem, when it sent one (for example PLAYER_NOT_FOUND). */
+    readonly code?: string,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -58,6 +61,12 @@ export type SuggestionOutcome = { readonly ok: true; readonly suggestion: Sugges
 /** How long the browser waits for a suggestion before giving up. */
 export const SUGGESTION_TIMEOUT_MS = 4000;
 
+/**
+ * How long any other request may take before it counts as a lost connection. A server that accepts a request
+ * and never answers would otherwise leave the page "checking" for as long as the browser cares to wait.
+ */
+export const REQUEST_TIMEOUT_MS = 15000;
+
 export interface ApiClient {
   getConfig(): Promise<GameConfig>;
   /** Finds or creates the player with this name. */
@@ -85,21 +94,29 @@ export function createApiClient(fetchFn: FetchLike = (i, init) => fetch(i, init)
     path: string,
     init?: RequestInit,
   ): Promise<{ status: number; body: unknown; readable: boolean }> {
-    let response: Response;
+    // A caller that brings its own signal (the suggestion, with its shorter limit) keeps it.
+    const limit = init?.signal ? null : new AbortController();
+    const timer = limit ? setTimeout(() => limit.abort(), REQUEST_TIMEOUT_MS) : null;
     try {
-      response = await fetchFn(`${baseUrl}${path}`, {
-        ...init,
-        headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
-      });
-    } catch {
-      throw new ApiError('network', 'Could not reach the game server. Check your connection and try again.');
-    }
+      let response: Response;
+      try {
+        response = await fetchFn(`${baseUrl}${path}`, {
+          ...init,
+          ...(limit ? { signal: limit.signal } : {}),
+          headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
+        });
+      } catch {
+        throw new ApiError('network', 'Could not reach the game server. Check your connection and try again.');
+      }
 
-    const text = await response.text().catch(() => '');
-    try {
-      return { status: response.status, body: JSON.parse(text), readable: true };
-    } catch {
-      return { status: response.status, body: undefined, readable: false };
+      const text = await response.text().catch(() => '');
+      try {
+        return { status: response.status, body: JSON.parse(text), readable: true };
+      } catch {
+        return { status: response.status, body: undefined, readable: false };
+      }
+    } finally {
+      if (timer !== null) clearTimeout(timer);
     }
   }
 
@@ -167,7 +184,10 @@ export function createApiClient(fetchFn: FetchLike = (i, init) => fetch(i, init)
     async history(playerId) {
       const { status, body, readable } = await send(`/api/players/${enc(playerId)}/history`);
       if (status >= 500) throw serverError(status, body);
-      if (status !== 200) throw new ApiError('http', `Could not load your game history (HTTP ${status}).`, status);
+      if (status !== 200) {
+        const code = isObject(body) && typeof body.code === 'string' ? body.code : undefined;
+        throw new ApiError('http', `Could not load your game history (HTTP ${status}).`, status, code);
+      }
       if (!readable) throw unreadable(status);
       const history = parseHistory(body);
       if (!history) throw new ApiError('malformed', 'The game history from the server was in an unexpected format.');
@@ -236,7 +256,20 @@ const FEEDBACK: readonly Feedback[] = ['correct', 'higher', 'lower'];
 function parseGuessRecord(value: unknown): GuessRecord | null {
   if (!isObject(value) || !isInt(value.value)) return null;
   if (!FEEDBACK.includes(value.feedback as Feedback)) return null;
-  return { value: value.value, feedback: value.feedback as Feedback };
+  const record: GuessRecord = { value: value.value, feedback: value.feedback as Feedback };
+
+  // Both extras are optional: a server that predates them simply never sends them.
+  let missedClue: GuessRecord['missedClue'];
+  if (value.missedClue !== undefined) {
+    if (!isObject(value.missedClue) || !isInt(value.missedClue.contradicts)) return null;
+    missedClue = { contradicts: value.missedClue.contradicts };
+  }
+  let close: GuessRecord['close'];
+  if (value.close !== undefined) {
+    if (value.close !== true) return null;
+    close = true;
+  }
+  return { ...record, ...(missedClue ? { missedClue } : {}), ...(close ? { close } : {}) };
 }
 
 function parseHintResult(value: unknown): HintResult | null {
@@ -327,6 +360,10 @@ export function parseHistory(value: unknown): PlayerHistory | null {
   if (!isInt(gamesPlayed) || !isInt(wins) || !isInt(losses)) return null;
   if (wins + losses !== gamesPlayed) return null;
   if (winPercentage !== null && typeof winPercentage !== 'number') return null;
+  // Points and streaks come from this app's own server. Another backend may not send them,
+  // so they are optional here (and worked out below), but a value that is sent must be sound.
+  const sent = [value.stats.totalPoints, value.stats.currentStreak, value.stats.bestStreak];
+  if (sent.some((n) => n !== undefined && (!isInt(n) || n < 0))) return null;
 
   const games: GameRecord[] = [];
   for (const g of value.games) {
@@ -335,20 +372,36 @@ export function parseHistory(value: unknown): PlayerHistory | null {
     if (g.result !== 'win' && g.result !== 'loss') return null;
     if (!isInt(g.secret) || !isInt(g.attemptsUsed) || !isInt(g.hintsUsed)) return null;
     if (!Array.isArray(g.guesses) || !g.guesses.every(isInt)) return null;
-    games.push({
-      gameId: g.gameId,
-      startedAt: g.startedAt,
-      finishedAt: g.finishedAt,
+    if (g.points !== undefined && (!isInt(g.points) || g.points < 0)) return null;
+    const facts = {
       result: g.result as GameResult,
       secret: g.secret,
       attemptsUsed: g.attemptsUsed,
       guesses: g.guesses as number[],
       hintsUsed: g.hintsUsed,
+    };
+    games.push({
+      gameId: g.gameId,
+      startedAt: g.startedAt,
+      finishedAt: g.finishedAt,
+      ...facts,
+      points: isInt(g.points) ? g.points : scoreGame(facts).total,
     });
   }
+
+  const streaks = computeStreaks(games.map((g) => g.result));
+  const [totalPoints, currentStreak, bestStreak] = sent;
   return {
     player,
-    stats: { gamesPlayed, wins, losses, winPercentage: winPercentage as number | null },
+    stats: {
+      gamesPlayed,
+      wins,
+      losses,
+      winPercentage: winPercentage as number | null,
+      totalPoints: isInt(totalPoints) ? totalPoints : games.reduce((sum, g) => sum + g.points, 0),
+      currentStreak: isInt(currentStreak) ? currentStreak : streaks.current,
+      bestStreak: isInt(bestStreak) ? bestStreak : streaks.best,
+    },
     games,
   };
 }

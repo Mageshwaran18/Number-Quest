@@ -183,6 +183,12 @@ export class GameService {
 
   private recordFinishedRound(session: StoredSession, round: Round): void {
     if (!this.history || !session.playerId) return; // rounds created without a player are not recorded
+    if (!this.history.getPlayer(session.playerId)) {
+      // The history database no longer has this player (it was replaced while the round was open). The game
+      // cannot be recorded and trying again cannot change that, so the answer is "enter your name again",
+      // not "try again".
+      throw new PlayerError('PLAYER_NOT_FOUND', 'That player could not be found. Enter your name again.');
+    }
     this.history.recordCompletedGame({
       gameId: session.id,
       playerId: session.playerId,

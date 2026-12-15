@@ -1,6 +1,6 @@
 {
-  "description": "Number Quest contract cases with literal expected outcomes. Written by hand from the game contract, not generated from the implementation. Shared by the TypeScript tests and the C# xUnit tests, which must give identical results.",
-  "version": 3,
+  "description": "Number Quest contract cases with literal expected outcomes. Written by hand from the game contract, not generated from the implementation. Shared by the TypeScript tests and the C# xUnit tests, which must give identical results. A step may also carry a \"v2\" object with extra expectations that only the TypeScript engine meets (missed clues, closeness); the C# tests ignore it and keep the earlier behaviour.",
+  "version": 4,
   "config": {"min":1,"max":30,"maxAttempts":5},
   "hints": [
     {"secret":1,"parity":"odd","primality":"neither","divisibleBy3":false,"divisibleBy5":false},
@@ -39,9 +39,9 @@
       "name": "example playthrough (secret 14)",
       "secret": 14,
       "steps": [
-        {"action":"guess","input":10,"accepted":true,"status":"playing","attemptsRemaining":4,"hintsRemaining":3,"interval":[11,30],"lastFeedback":"higher","message":"Try higher"},
+        {"action":"guess","input":10,"accepted":true,"status":"playing","attemptsRemaining":4,"hintsRemaining":3,"interval":[11,30],"lastFeedback":"higher","message":"Try higher","v2":{"close":false}},
         {"action":"hint","input":"parity","accepted":true,"status":"playing","attemptsRemaining":4,"hintsRemaining":2,"interval":[11,30],"hintText":"Even","message":"Hint: Even."},
-        {"action":"guess","input":16,"accepted":true,"status":"playing","attemptsRemaining":3,"hintsRemaining":2,"interval":[11,15],"lastFeedback":"lower","message":"Try lower"},
+        {"action":"guess","input":16,"accepted":true,"status":"playing","attemptsRemaining":3,"hintsRemaining":2,"interval":[11,15],"lastFeedback":"lower","message":"Try lower","v2":{"close":true}},
         {"action":"hint","input":"prime","accepted":true,"status":"playing","attemptsRemaining":3,"hintsRemaining":1,"interval":[11,15],"hintText":"Not prime","message":"Hint: Not prime."},
         {"action":"guess","input":14,"accepted":true,"status":"won","attemptsRemaining":2,"hintsRemaining":0,"interval":[14,14],"lastFeedback":"correct","revealedSecret":14,"message":"Correct! The number was 14. You found it in 3 guesses."},
         {"action":"guess","input":15,"accepted":false,"code":"GAME_OVER","status":"won","attemptsRemaining":2,"hintsRemaining":0,"interval":[14,14],"message":"This round is over. Choose Play Again to start a new one."}
@@ -66,7 +66,7 @@
         {"action":"guess","input":30,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[2,29],"message":"Try lower"},
         {"action":"guess","input":2,"accepted":true,"status":"playing","attemptsRemaining":2,"interval":[3,29],"message":"Try higher"},
         {"action":"guess","input":29,"accepted":true,"status":"playing","attemptsRemaining":1,"interval":[3,28],"message":"Try lower"},
-        {"action":"guess","input":8,"accepted":true,"status":"lost","attemptsRemaining":0,"hintsRemaining":0,"interval":[3,7],"lastFeedback":"lower","revealedSecret":7,"message":"Try lower, but that was your last attempt. The number was 7."},
+        {"action":"guess","input":8,"accepted":true,"status":"lost","attemptsRemaining":0,"hintsRemaining":0,"interval":[3,7],"lastFeedback":"lower","revealedSecret":7,"message":"Try lower, but that was your last attempt. The number was 7.","v2":{"close":true}},
         {"action":"hint","input":"parity","accepted":false,"code":"GAME_OVER","status":"lost","attemptsRemaining":0,"message":"Hints are unavailable because this round is over."}
       ]
     },
@@ -104,8 +104,31 @@
       "name": "a guess outside the current interval is legal and never widens it",
       "secret": 12,
       "steps": [
-        {"action":"guess","input":10,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[11,30],"message":"Try higher"},
-        {"action":"guess","input":4,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[11,30],"lastFeedback":"higher","message":"Try higher"}
+        {"action":"guess","input":10,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[11,30],"message":"Try higher","v2":{"kind":"higher","missedClue":null,"close":true}},
+        {"action":"guess","input":4,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[11,30],"lastFeedback":"higher","v2":{"kind":"missed_clue","missedClue":10,"close":false,"message":"Missed clue: you already knew it is higher than 10, so 4 can't be it. That cost an attempt."}}
+      ]
+    },
+    {
+      "name": "missed clues cost an attempt, name the guess they contradict, and still allow a win",
+      "secret": 14,
+      "steps": [
+        {"action":"guess","input":20,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[1,19],"lastFeedback":"lower","message":"Try lower","v2":{"kind":"lower","missedClue":null,"close":false}},
+        {"action":"guess","input":25,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[1,19],"lastFeedback":"lower","v2":{"kind":"missed_clue","missedClue":20,"close":false,"message":"Missed clue: you already knew it is lower than 20, so 25 can't be it. That cost an attempt."}},
+        {"action":"guess","input":5,"accepted":true,"status":"playing","attemptsRemaining":2,"interval":[6,19],"lastFeedback":"higher","message":"Try higher","v2":{"kind":"higher","missedClue":null,"close":false}},
+        {"action":"guess","input":3,"accepted":true,"status":"playing","attemptsRemaining":1,"interval":[6,19],"lastFeedback":"higher","v2":{"kind":"missed_clue","missedClue":5,"close":false,"message":"Missed clue: you already knew it is higher than 5, so 3 can't be it. That cost an attempt."}},
+        {"action":"guess","input":3,"accepted":false,"code":"DUPLICATE_GUESS","status":"playing","attemptsRemaining":1,"interval":[6,19],"message":"You already guessed 3. Try a different number."},
+        {"action":"guess","input":14,"accepted":true,"status":"won","attemptsRemaining":0,"interval":[14,14],"lastFeedback":"correct","revealedSecret":14,"message":"Correct! The number was 14. You found it in 5 guesses.","v2":{"kind":"correct","missedClue":null,"close":false}}
+      ]
+    },
+    {
+      "name": "a missed clue on the last attempt loses the round",
+      "secret": 14,
+      "steps": [
+        {"action":"guess","input":10,"accepted":true,"status":"playing","attemptsRemaining":4,"interval":[11,30],"lastFeedback":"higher","message":"Try higher"},
+        {"action":"guess","input":20,"accepted":true,"status":"playing","attemptsRemaining":3,"interval":[11,19],"lastFeedback":"lower","message":"Try lower"},
+        {"action":"guess","input":12,"accepted":true,"status":"playing","attemptsRemaining":2,"interval":[13,19],"lastFeedback":"higher","message":"Try higher","v2":{"close":true}},
+        {"action":"guess","input":16,"accepted":true,"status":"playing","attemptsRemaining":1,"interval":[13,15],"lastFeedback":"lower","message":"Try lower","v2":{"close":true}},
+        {"action":"guess","input":25,"accepted":true,"status":"lost","attemptsRemaining":0,"interval":[13,15],"lastFeedback":"lower","revealedSecret":14,"v2":{"kind":"missed_clue","missedClue":16,"close":false,"message":"Missed clue: you already knew it is lower than 16, so 25 can't be it. That was your last attempt. The number was 14."}}
       ]
     },
     {

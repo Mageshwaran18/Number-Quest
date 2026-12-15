@@ -1,13 +1,36 @@
 // Runs the language-neutral fixture file against the TypeScript rules. The C#
 // xUnit tests (dotnet/NumberQuest.Tests) run the very same file, so the two
 // implementations are compared case by case.
+//
+// A step may carry a `v2` block: expectations that only this TypeScript engine
+// meets, because the C# engine does not have missed clues or closeness. The
+// C# tests never read it, so the shared part of every step stays valid for both.
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cases, show } from './cases.js';
 import type { Round } from '../../src/shared/models.js';
-import { applyGuess, applyHint, computeHint, createRound, parseGuess, toPublicView } from '../../src/shared/rules.js';
+import {
+  applyGuess,
+  applyHint,
+  computeHint,
+  createRound,
+  guessKind,
+  parseGuess,
+  toPublicView,
+} from '../../src/shared/rules.js';
 import { validateUsername } from '../../src/shared/username.js';
+
+interface StepV2 {
+  /** The guess's kind: a direction, or `missed_clue`. */
+  kind?: string;
+  /** The earlier guess a missed clue contradicts, or null when the guess must not be a missed clue. */
+  missedClue?: number | null;
+  /** Whether the guess must be flagged as within 3 of the secret. */
+  close?: boolean;
+  /** Replaces the shared `message` for this engine. */
+  message?: string;
+}
 
 interface Step {
   action: 'guess' | 'hint';
@@ -22,6 +45,7 @@ interface Step {
   hintText?: string;
   revealedSecret?: number;
   message?: string;
+  v2?: StepV2;
 }
 
 interface Fixture {
@@ -69,7 +93,8 @@ describe('shared fixture: rounds', () => {
         expect(decision.code, label).toBe(step.code);
         expect(decision.round, `${label} must leave state unchanged`).toEqual(before);
       }
-      if (step.message !== undefined) expect(decision.message, label).toBe(step.message);
+      const expectedMessage = step.v2?.message ?? step.message;
+      if (expectedMessage !== undefined) expect(decision.message, label).toBe(expectedMessage);
       expect(view.status, label).toBe(step.status);
       expect(view.attemptsRemaining, label).toBe(step.attemptsRemaining);
       if (step.hintsRemaining !== undefined) expect(view.hintsRemaining, label).toBe(step.hintsRemaining);
@@ -80,6 +105,13 @@ describe('shared fixture: rounds', () => {
         expect(view.status !== 'playing' && view.secret, label).toBe(step.revealedSecret);
       }
       if (view.status === 'playing') expect(view, label).not.toHaveProperty('secret');
+
+      const last = view.guesses.at(-1);
+      if (step.v2?.kind !== undefined) expect(last && guessKind(last), label).toBe(step.v2.kind);
+      if (step.v2?.missedClue !== undefined) {
+        expect(last?.missedClue?.contradicts ?? null, label).toBe(step.v2.missedClue);
+      }
+      if (step.v2?.close !== undefined) expect(last?.close === true, label).toBe(step.v2.close);
 
       round = decision.round;
     });
